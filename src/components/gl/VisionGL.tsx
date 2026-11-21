@@ -15,6 +15,7 @@ import { fitHeroScale, LOGO_PLANE_HEIGHT, PHONE_LOGO, svgInkSize } from './model
 import { mobileCurrentPageAtom } from '@/atoms';
 import { useAtomValue } from 'jotai';
 import { SVGLoader } from 'three-stdlib';
+import { setHeroExiting } from '@/motion/phoneHandover';
 
 function DesktopVisionGL() {
   const size = useThree((state) => state.size);
@@ -68,7 +69,15 @@ function PhoneVisionGL() {
     [size.width, size.height, logoInk],
   );
 
+  // The section shown before this one: the exit below plays only when leaving Mission (a load straight onto another
+  // section never shows the hero).
+  const previousRef = useRef(currentPage.id);
+  const exitingRef = useRef(false);
   useEffect(() => {
+    const leavingMission = previousRef.current === NAV_LIST[0].id;
+    previousRef.current = currentPage.id;
+    exitingRef.current = false;
+    setHeroExiting(false);
     if (currentPage.id === NAV_LIST[0].id) {
       // 如果存在正在执行的动画，先清除
       if (timelineRef.current) {
@@ -122,7 +131,7 @@ function PhoneVisionGL() {
       timelineRef.current = gsap.timeline();
 
       // 出场动画
-      if (modelRef.current) {
+      if (modelRef.current && leavingMission) {
         timelineRef.current
           .to(modelRef.current.position, {
             y: 10,
@@ -132,6 +141,17 @@ function PhoneVisionGL() {
           })
           // (A Group has no opacity: the old opacity tween here only made GSAP warn, MOT-14.)
           .to(modelRef.current.rotation, { x: -Math.PI / 4, duration: PHONE.heroOut.duration, ease: PHONE.heroOut.ease }, '<');
+        // The original's exit, played (MOT-05): it hid the hero in the same update that started this timeline, so the
+        // wordmark and dragon never flew out and the next section's first frames were empty. They are hidden when it
+        // ends instead.
+        const model = modelRef.current;
+        exitingRef.current = timelineRef.current.duration() > 0;
+        if (exitingRef.current) setHeroExiting(true);
+        timelineRef.current.eventCallback('onComplete', () => {
+          exitingRef.current = false;
+          model.visible = false;
+          setHeroExiting(false);
+        });
       }
     }
 
@@ -143,12 +163,12 @@ function PhoneVisionGL() {
     };
   }, [currentPage]);
 
-  // 只在 Vision 页面显示模型，其他页面立即隐藏
+  // Shown on Mission; elsewhere hidden, once the exit above has played (at once when there is none running).
   useEffect(() => {
     if (!modelRef.current) return;
     if (currentPage.id === NAV_LIST[0].id) {
       modelRef.current.visible = true;
-    } else {
+    } else if (!exitingRef.current) {
       modelRef.current.visible = false;
     }
   }, [currentPage]);

@@ -18,6 +18,7 @@ import FrameDriver from '@/components/gl/FrameDriver';
 import { AdaptiveDprMonitor, useAdaptiveDpr } from '@/components/gl/AdaptiveDpr';
 import { useGpuTier } from '@/motion/gpuTier';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
+import { useHeroExiting } from '@/motion/phoneHandover';
 
 // The performance overlay is a development tool (NEXT_PUBLIC_ENABLE_PREF=1 npm run dev). NODE_ENV is a build-time
 // constant, so a production build drops this branch and the overlay never reaches the bundle.
@@ -43,7 +44,9 @@ export default function ExperienceCanvas() {
   const variant = phone ? 'phone' : 'desktop';
   preloadHeroAssets(variant);
   const currentPage = useAtomValue(mobileCurrentPageAtom);
-  const shownOnPhone = currentPage.id === NAV.vision_page.id || currentPage.id === NAV.connect_page.id;
+  // ... and while the hero's exit plays after leaving Mission (MOT-05, src/motion/phoneHandover.ts).
+  const heroExiting = useHeroExiting();
+  const shownOnPhone = currentPage.id === NAV.vision_page.id || currentPage.id === NAV.connect_page.id || heroExiting;
   // Every device starts at the original's quality (src/motion/gpuTier.ts); the pixel ratio steps down once the canvas
   // has failed to hold 30 fps for 2 s and back up when it holds 50 fps (AdaptiveDpr). Context attributes as originally.
   const { tier, budget } = useGpuTier();

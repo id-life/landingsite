@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 /**
  * The phone deck's hand-over between two sections (MOT-05: no frame where neither is visible). The phone deck shows one
  * section at a time and hid the one being left in the same update that showed the next, so where the next section's
@@ -46,3 +48,29 @@ export function leftInnerPage() {
 
 /** The longest any hand-over holds the section being left, should the next section never announce itself. */
 export const HANDOVER_LIMIT_MS = 1500;
+
+// The phone canvas shows only on Mission and Connect (as on the original). While the hero's exit plays after leaving
+// Mission, it stays shown too, or the exit would play on a hidden canvas.
+let heroExiting = false;
+const heroListeners = new Set<() => void>();
+
+/** The hero's exit has started (true) or ended or been cut short (false). */
+export function setHeroExiting(value: boolean) {
+  if (heroExiting === value) return;
+  heroExiting = value;
+  heroListeners.forEach((listener) => listener());
+}
+
+/** Whether the hero's exit is playing; re-renders the caller when that changes. */
+export function useHeroExiting() {
+  return useSyncExternalStore(
+    (listener) => {
+      heroListeners.add(listener);
+      return () => {
+        heroListeners.delete(listener);
+      };
+    },
+    () => heroExiting,
+    () => false,
+  );
+}
