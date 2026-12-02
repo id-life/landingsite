@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
 import { LLMS_CHINESE_SUMMARY, LLMS_HEADER, LLMS_SECTIONS, llmsSection } from '@/app/llms.txt/content';
-import { getPortfolioJsonLd, portfolio, portfolioMarkdownLines } from '@/app/portfolio/_components/portfolioData';
+import { portfolio } from '@/app/portfolio/_components/portfolioData';
+import { getPortfolioJsonLd, portfolioMarkdownLines } from '@/app/portfolio/_components/portfolioProfiles';
 import { spectrumBaseData } from '@/app/spectrum/_components/spectrumData';
 
 // spectrumData draws section icons from the SVG barrel (svgr imports); the test only reads the names.
@@ -64,7 +65,7 @@ describe('portfolio', () => {
   test('the portfolio JSON-LD and the llms.txt list come from the same data', () => {
     const jsonLd = getPortfolioJsonLd();
     expect(jsonLd.numberOfItems).toBe(portfolio.length);
-    expect(jsonLd.itemListElement.map((entry) => entry.item.name)).toEqual(titles);
+    expect(jsonLd.itemListElement.map((entry) => entry.item.alternateName ?? entry.item.name)).toEqual(titles);
     expect(portfolioMarkdownLines()).toHaveLength(portfolio.length);
   });
 

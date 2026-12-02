@@ -4,7 +4,7 @@ import ExperienceHeader from '@/components/site/ExperienceHeader';
 import type { Metadata } from 'next';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { pageMeta } from '@/content/pages';
-import { getPortfolioJsonLd } from './_components/portfolioData';
+import { getPortfolioJsonLd } from './_components/portfolioProfiles';
 import PortfolioSEO from './_components/PortfolioSEO';
 import JsonLd from '@/components/seo/JsonLd';
 import HeroPreloads from '@/components/gl/HeroPreloads';

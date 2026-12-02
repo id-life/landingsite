@@ -162,12 +162,35 @@ const desktopDriver: SectionDriver = {
       return null;
     }
     const reduced = isReducedMotion();
+    if (source === 'nav' || source === 'menu') {
+      jumpTo(y);
+      const ready = coverHoldFor(to);
+      if (!ready) return null;
+      const el = getCover();
+      gsap.killTweensOf(el);
+      gsap.set(el, { backgroundColor: themeColour(to), opacity: 1, visibility: 'visible' });
+      const reveal = gsap.timeline({ paused: true });
+      reveal.call(() => {
+        reveal.pause();
+        void ready.then(() => {
+          if (reveal.eventCallback('onComplete')) reveal.resume();
+        });
+      });
+      reveal.to(el, { opacity: 0, duration: reduced ? REDUCED_FADE : SECTION_COVER.fade });
+      reveal.set(el, { visibility: 'hidden' });
+      return { transition: reveal, reversible: false };
+    }
     if (!reduced && Math.abs(to - from) <= 1) {
       // Tween the smoother's scrollTop rather than the window: its setter renders the content at once, so the
       // section rests when the tween ends instead of trailing it by the smoother's 0.5 s lag.
       const tween = gsap.to(smoother, {
         scrollTop: y,
-        duration: DURATION.section,
+        duration:
+          source === 'wheel'
+            ? Math.max(to, from) >= NAV_LIST.findIndex((item) => item.id === 'twin_page')
+              ? 3
+              : 2
+            : DURATION.section,
         ease: EASE.inOut,
         paused: true,
       });

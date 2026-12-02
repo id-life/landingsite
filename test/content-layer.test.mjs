@@ -7,7 +7,8 @@ import { z } from 'zod';
 import * as content from '@/content';
 import { Company, FundFacts, ShippableApproval, defineContent } from '@/content/schema';
 import { ORGANIZATION } from '@/constants/entity';
-import { getPortfolioJsonLd, portfolio, portfolioGetSourceImgInfos } from '@/app/portfolio/_components/portfolioData';
+import { portfolio, portfolioGetSourceImgInfos } from '@/app/portfolio/_components/portfolioData';
+import { getPortfolioJsonLd } from '@/app/portfolio/_components/portfolioProfiles';
 
 vi.mock('@/components/svg', () => {
   const Stub = () => null;

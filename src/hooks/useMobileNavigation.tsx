@@ -33,7 +33,7 @@ function show(item: NavItem) {
  * wins). To the controller it is a transition that ends when the section is shown, so a step or a nav tap in
  * the meantime retargets it instead of being dropped.
  */
-function afterThemeTransition(item: NavItem): SectionTransition {
+function afterThemeTransition(item: NavItem, delayMs: number): SectionTransition {
   let onComplete: (() => void) | null = null;
   let unsubscribe: (() => void) | null = null;
   const done = () => {
@@ -42,15 +42,21 @@ function afterThemeTransition(item: NavItem): SectionTransition {
     show(item);
     onComplete?.();
   };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const whenThemeReady = () => {
+    if (!jotaiStore.get(mobileThemeTransitioningAtom)) return done();
+    unsubscribe = jotaiStore.sub(mobileThemeTransitioningAtom, () => {
+      if (!jotaiStore.get(mobileThemeTransitioningAtom)) done();
+    });
+  };
   return {
     play: () => {
-      if (!jotaiStore.get(mobileThemeTransitioningAtom)) return done();
-      unsubscribe = jotaiStore.sub(mobileThemeTransitioningAtom, () => {
-        if (!jotaiStore.get(mobileThemeTransitioningAtom)) done();
-      });
+      if (delayMs) timer = setTimeout(whenThemeReady, delayMs);
+      else whenThemeReady();
     },
     reverse: () => undefined,
     kill: () => {
+      clearTimeout(timer);
       unsubscribe?.();
       unsubscribe = null;
     },
@@ -67,13 +73,14 @@ const phoneDriver: SectionDriver = {
     const next = phoneDriver.current() + dir;
     return next >= 0 && next < NAV_LIST.length ? next : null;
   },
-  move(to) {
+  move(to, { source }) {
+    const delayMs = source === 'menu' ? 600 : 0;
     const item = NAV_LIST[to];
-    if (!jotaiStore.get(mobileThemeTransitioningAtom)) {
+    if (!delayMs && !jotaiStore.get(mobileThemeTransitioningAtom)) {
       show(item);
       return null;
     }
-    return { transition: afterThemeTransition(item), reversible: false };
+    return { transition: afterThemeTransition(item, delayMs), reversible: false };
   },
 };
 
@@ -87,7 +94,7 @@ export function usePhoneSectionDriver(enabled = true) {
  * menu, arrows, START, swipes and Spectrum links keep one call; new code can call goToSection() directly.
  */
 export function useMobileNavigation() {
-  const mobileNavChange = useCallback((item: NavItem, source: SectionSource = 'menu') => {
+  const mobileNavChange = useCallback((item: NavItem, source: SectionSource = 'link') => {
     goToSection(item.id, source);
   }, []);
   return { mobileNavChange };

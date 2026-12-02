@@ -40,8 +40,7 @@ export default function SiteMenu({
     return () => clearTimeout(id);
   }, [open]);
 
-  // Navigation starts on the tap; the menu's exit animation runs at the same time (it used to wait 600 ms, and a
-  // tap during a theme transition was dropped).
+  // The phone driver lets the menu close for 600 ms before switching sections.
   const onItem = (event: MouseEvent<HTMLAnchorElement>, item: (typeof SITE_NAV)[number]) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();

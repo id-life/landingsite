@@ -1,7 +1,5 @@
 import { cn } from '@/utils';
-import { absoluteUrl } from '@/constants/site';
 import { COMPANIES } from '@/content/companies';
-import { ItemList, WithContext } from 'schema-dts';
 
 import type { JSX } from 'react';
 
@@ -62,29 +60,6 @@ export const portfolio: PortfolioItemInfo[] = COMPANIES.map((company) => ({
 }));
 
 /** Markdown list lines ("- [Name](link): description") for text renderings such as llms.txt and the homepage profile. */
-export const portfolioMarkdownLines = () =>
-  portfolio.map(({ title, description, link }) => `- ${link ? `[${title}](${link})` : title}: ${description}`);
-
-export const getPortfolioJsonLd = (): WithContext<ItemList> => ({
-  '@context': 'https://schema.org',
-  '@type': 'ItemList',
-  // His site's own name and count for the list, word for word (the count is the portfolio's 16: question 12f).
-  name: 'IMMORTAL DRAGONS Portfolio',
-  url: absoluteUrl('/portfolio'),
-  numberOfItems: portfolio.length,
-  itemListElement: portfolio.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    item: {
-      '@type': 'Organization',
-      name: item.title,
-      description: item.description,
-      logo: absoluteUrl(item.logoUrl),
-      ...(item.link && { url: item.link }),
-    },
-  })),
-});
-
 // Mobile particle scale multiplier - adjust this to uniformly control mobile particle size
 // Higher = larger particles, Lower = smaller particles
 const MOBILE_PARTICLE_SCALE = 0.3;

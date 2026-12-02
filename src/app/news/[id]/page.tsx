@@ -8,7 +8,7 @@ import Markdown from 'react-markdown';
 import { markdownRehypePlugins, markdownRemarkPlugins } from '@/utils/markdown';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { fetchNewsContent } from '@/apis';
-import { formatKeywords } from '@/utils';
+import { formatKeywords, isNumericId } from '@/utils';
 import { NOT_FOUND_TITLE } from '@/lib/seo/metadata';
 import { isApiNotFound } from '@/apis/request';
 import 'github-markdown-css/github-markdown-light.css';
@@ -27,6 +27,7 @@ export const dynamicParams = true;
 export const dynamic = 'force-static';
 
 const getCacheNewsContent = cache(async (id: string) => {
+  if (!isNumericId(id)) return undefined;
   try {
     const res = await fetchNewsContent(id);
     return res.code == 200 ? res.data : undefined;
