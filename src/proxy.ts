@@ -39,7 +39,7 @@ function recordCrawler(request: NextRequest, event: NextFetchEvent) {
  *   redirect would carry the query over).
  * - /podcast?c=<anything else>: one URL per page, so 308 to /podcast without the parameter.
  * - /podcast/056: one URL per episode, so 308 to the id without leading zeros (/podcast/56).
- * The matcher limits this to those URLs; no other request runs the proxy (Next 16's name for middleware).
+ * Known crawler visits also enter this proxy for server-side measurement on production.
  */
 export function proxy(request: NextRequest, event: NextFetchEvent) {
   recordCrawler(request, event);

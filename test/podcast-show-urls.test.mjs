@@ -1,6 +1,7 @@
 // SEO-09: the Long Talk show has a path of its own, the old query URL answers 308, and the sitemap lists only
 // canonical query-free URLs with dates that come from the content (never the build time).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { unstable_doesMiddlewareMatch as matches } from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 
 const apis = vi.hoisted(() => ({
@@ -28,8 +29,13 @@ describe('/podcast?c=lt', () => {
     expect(res.headers.get('location')).toBe('https://www.id.life/podcast/long-talk?utm_source=x');
   });
 
-  test('runs only for the redirected URLs, so /podcast stays a static page', () => {
-    expect(config.matcher).toEqual([{ source: '/podcast', has: [{ type: 'query', key: 'c' }] }, '/podcast/:id(0\\d+)']);
+  test('only redirects and known crawler visits enter the proxy', () => {
+    for (const url of ['/podcast', '/podcast/56', '/portfolio']) {
+      expect(matches({ config, url })).toBe(false);
+      expect(matches({ config, url, headers: { 'user-agent': 'Example GPTBot' } })).toBe(true);
+    }
+    expect(matches({ config, url: '/podcast?c=lt' })).toBe(true);
+    expect(matches({ config, url: '/podcast/056' })).toBe(true);
     expect(proxy(new NextRequest('https://www.id.life/podcast')).headers.get('location')).toBeNull();
     expect(proxy(new NextRequest('https://www.id.life/podcast/56')).headers.get('location')).toBeNull();
   });

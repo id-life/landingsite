@@ -30,9 +30,9 @@ import { getRestScroll } from '@/utils/section-step';
  *   wheel events (GSAP Observer's onStop), or when it turns around, however long its momentum lasts and however
  *   long the transition takes. Input is never dropped: a gesture during a transition either continues it (same
  *   direction) or reverses it.
- * - A neighbour gets a DURATION.section scroll on EASE.inOut through the smoother's own scrollTop, so the content
- *   rests when the scroll does. A jump of two or more sections fades a cover in the target's theme
- *   colour, jumps under it and fades it out.
+ * - The desktop wheel uses the original 2 s scroll (3 s around Digital Twin and Connect). Header links
+ *   cut directly to the destination, with a cover only while waiting for that section's assets. Other
+ *   neighbour moves use DURATION.section; other far jumps fade through a cover.
  * - The nav is never dimmed or disabled.
  */
 const GESTURE_GAP_MS = 200;

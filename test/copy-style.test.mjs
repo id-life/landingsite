@@ -45,7 +45,11 @@ const BANNED = {
 const PENDING = {
   // CON-15 tagline drafts (src/content/drafts/taglines.ts).
   Allogenic: { pattern: /\bAllogenic\b/, files: ['src/content/companies.ts'] },
-  LongBio: { pattern: /\bLongBio\b/, files: ['src/content/companies.ts'] },
+  // Production company profile copy also quotes this term in English and Chinese.
+  LongBio: {
+    pattern: /\bLongBio\b/,
+    files: ['src/app/portfolio/_components/portfolioProfiles.ts', 'src/content/companies.ts'],
+  },
   // CON-05 / CON-20 slogan drafts: keep "Igniting" or "Catalysing"; US spelling once approved.
   Catalysing: { pattern: /\bCatalysing\b/, files: ['src/content/slogans.ts'] },
   // CON-20 copy-edit draft (Spectrum group label).

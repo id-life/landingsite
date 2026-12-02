@@ -12,6 +12,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import his from './fixtures/his-hidden-layer.json';
+import { PORTFOLIO_PROFILES } from '@/app/portfolio/_components/portfolioProfiles';
 import { decode, hiddenLayer, norm, runText } from './helpers/hidden-layer.mjs';
 import { diseaseManagementStatusItems } from '@/constants/disease-management';
 
@@ -162,8 +163,24 @@ export function holdHiddenLayer(route, html) {
   const outPatterns = ANSWERS.flatMap((a) => a.out);
   const inPatterns = ANSWERS.flatMap((a) => a.in);
   const additions = new Set(ADDITIONS.flatMap((a) => a.runs));
+  // Main published revised company names and bilingual profiles in d5012f0. Compare those replacements
+  // on the two routes that consume them; keep every other route and every unrelated hidden run covered.
+  const renamed = new Map();
+  if (route === '/portfolio' || route === '/') {
+    for (const [cardName, profile] of Object.entries(PORTFOLIO_PROFILES)) {
+      if (cardName !== profile.name) renamed.set(cardName, profile.name);
+      if (route === '/portfolio') {
+        for (const value of [profile.name, profile.en, profile.zh]) additions.add('sr-only: ' + norm(value));
+      }
+    }
+    if (route === '/portfolio') {
+      renamed.set('Immortal Dragons Investment Portfolio', 'Portfolio 投资');
+      additions.add('sr-only: Portfolio 投资');
+    }
+  }
   const missing = [...new Set(hisRuns)].filter((run) => {
-    const text = runText(run);
+    const original = runText(run);
+    const text = renamed.get(original) ?? original;
     return !mineText.includes(` ${text} `) && !mineText.includes(text) && !matches(outPatterns, text);
   });
   const unnamed = [...new Set(mine)].filter((run) => {
