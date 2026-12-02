@@ -8,6 +8,7 @@
   "ignore": [
     // Runtime assets fetched by URL (the Draco decoder), not imported.
     "public/**",
+    "e2e/**",
   ],
   "ignoreDependencies": [
     // Webpack loaders named as strings in next.config.mjs.

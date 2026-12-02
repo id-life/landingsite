@@ -131,7 +131,7 @@ const restrictedSyntaxWithoutNavList = restrictedSyntax.filter(
 export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/**']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/**', 'e2e/**']),
   {
     // eslint-plugin-jsx-a11y's recommended rules (ENG-01), as warnings with their recommended options. They report
     // existing problems; scripts/eslint-ratchet.mjs (eslint-warnings.json) keeps the count from growing.

@@ -1,0 +1,171 @@
+{
+ "about": "Console errors the original produces while every control of a page is pressed once (specs/browser/wave1-sweep.lp.spec.mjs), per device and route, normalised (first line; addresses, numbers and quoted values blanked); a build may produce these, on any page, and no others. extra: lines the original wrote in later runs, with where they were seen.",
+ "measured": {
+  "date": "2026-11-16",
+  "site": "http://127.0.0.1:4540",
+  "commit": "6a90671"
+ },
+ "pressed": {
+  "laptop": {
+   "/": 4,
+   "/connect": 4,
+   "/digitaltwin": 71,
+   "/insights": 100,
+   "/news": 120,
+   "/news/immortal-dragons-news-and-updates": 7,
+   "/podcast": 6,
+   "/podcast?c=lt": 6,
+   "/podcast/56": 9,
+   "/portfolio": 31,
+   "/presence": 27,
+   "/spectrum": 6,
+   "/spectrum/disease-management": 2,
+   "/spectrum/influence-network": 7
+  },
+  "phone": {
+   "/": 3,
+   "/connect": 6,
+   "/digitaltwin": 28,
+   "/insights": 116,
+   "/news": 120,
+   "/news/immortal-dragons-news-and-updates": 3,
+   "/podcast": 6,
+   "/podcast?c=lt": 6,
+   "/podcast/56": 9,
+   "/portfolio": 11,
+   "/presence": 69,
+   "/spectrum": 3,
+   "/spectrum/disease-management": 17,
+   "/spectrum/influence-network": 8
+  }
+ },
+ "console": {
+  "laptop": {
+   "/": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/connect": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/digitaltwin": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/insights": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled.",
+    "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+   ],
+   "/news": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled.",
+    "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+   ],
+   "/news/immortal-dragons-news-and-updates": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/podcast": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/podcast?c=lt": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/podcast/56": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled.",
+    "THREE.GLTFLoader: Couldn't load texture blob:<url>"
+   ],
+   "/portfolio": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/presence": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled.",
+    "Error: <feComposite> attribute operator: Unrecognized enumerated value, <s>."
+   ],
+   "/spectrum": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/spectrum/disease-management": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/spectrum/influence-network": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ]
+  },
+  "phone": {
+   "/": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/connect": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/digitaltwin": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/insights": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/news": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled.",
+    "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+   ],
+   "/news/immortal-dragons-news-and-updates": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/podcast": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/podcast?c=lt": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/podcast/56": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/portfolio": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/presence": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/spectrum": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/spectrum/disease-management": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ],
+   "/spectrum/influence-network": [
+    "Failed to load resource: the server responded with a status of <n> (Not Found)",
+    "Refused to execute script from <s>text/html') is not executable, and strict MIME type checking is enabled."
+   ]
+  }
+ },
+ "extra": [
+  {
+   "text": "THREE.WebGLProgram: Shader Error <n> - VALIDATE_STATUS false",
+   "seen": "4540 (6a90671), phone /insights, after pressing a news card, 6 times; sweep run of 2026-11-17 about 17:15 UTC with two workers (the round-j sweep run with two workers); not in the three runs before it"
+  }
+ ]
+}

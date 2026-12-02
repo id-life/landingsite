@@ -1,0 +1,18 @@
+{
+  "_note": "Hosts the experience and content pages contacted during the discovery pass of 2026-11-14 (scripts/discovery/discover.spec.mjs, reports/discovery/*.json), laptop and phone. Excluded: www.ddw-online.com, cdn.tailwindcss.com, cdn.jsdelivr.net, p.visitorqueue.com, which came from an external article the discovery click opened in a new tab, not from id.life. Shrinking this list is always fine; growing it needs a reason in the commit message. 2026-11-15: Clarity and c.bing.com removed (DATA-02 retired Clarity).",
+  "hosts": [
+    "www.id.life",
+    "cdn.id.life",
+    "resources.id.life",
+    "id-platform.id.life",
+    "img.youtube.com",
+    "www.googletagmanager.com",
+    "analytics.google.com",
+    "www.google-analytics.com",
+    "stats.g.doubleclick.net",
+    "www.google.com",
+    "www.google.com.sg",
+    "*.ingest.us.sentry.io",
+    "*.ingest.sentry.io"
+  ]
+}

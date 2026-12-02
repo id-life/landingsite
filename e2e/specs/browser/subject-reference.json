@@ -1,0 +1,340 @@
+{
+ "about": "Reference of the subject guard (specs/browser/wave1-subject.lp.spec.mjs). method \"canvas\": the 3D worker's measure (every element but the canvases transparent; the share of the region that differs from its most common colour by more than 24), with the 3D worker's regions and two runs on the original (where an entry's source says so, the runs are the guard's own read instead: the hero shows one of six glass looks at random, which two runs cannot cover). method \"elements\": the share of the region whose pixels change when the elements that draw the subject (hide) are hidden, from scripts/subject-reference.mjs (runs: one per run, deep link and deck; noise: two shots with them hidden). A build passes at 75 % of the original's lowest run.",
+ "measured": {
+  "date": "2026-11-17",
+  "site": "http://127.0.0.1:4540",
+  "commit": "6a90671",
+  "delta": 24,
+  "runs": 24
+ },
+ "subjects": {
+  "presence": {
+   "laptop": {
+    "hide": "canvas, svg[class*=\"world-map\"], img[src*=\"world-map\"]",
+    "region": [
+     0.417,
+     0.125,
+     1,
+     0.813
+    ],
+    "original": {
+     "min": 0.108,
+     "max": 0.115,
+     "runs": [
+      0.115,
+      0.108,
+      0.113,
+      0.115,
+      0.115,
+      0.115
+     ],
+     "arrivals": [
+      "deck",
+      "deck",
+      "deck",
+      "deep link",
+      "deep link",
+      "deep link"
+     ]
+    },
+    "noise": 0.003,
+    "method": "elements",
+    "canvasOnOriginal": "0.00 % of the 3D worker's region: too little for a canvas measure"
+   },
+   "phone": {
+    "hide": "canvas, svg[class*=\"world-map\"], img[src*=\"world-map\"]",
+    "region": [
+     0,
+     0.25,
+     1,
+     0.75
+    ],
+    "original": {
+     "min": 0.109,
+     "max": 0.11,
+     "runs": [
+      0.109,
+      0.11,
+      0.11,
+      0.109,
+      0.109,
+      0.11
+     ],
+     "arrivals": [
+      "deck",
+      "deck",
+      "deck",
+      "deep link",
+      "deep link",
+      "deep link"
+     ]
+    },
+    "noise": 0.004,
+    "method": "elements",
+    "canvasOnOriginal": "0.00 % of the 3D worker's region: too little for a canvas measure"
+   }
+  },
+  "spectrum": {
+   "phone": {
+    "hide": "canvas",
+    "region": [
+     0.417,
+     0.438,
+     0.625,
+     0.563
+    ],
+    "original": {
+     "min": 0.054,
+     "max": 0.056,
+     "runs": [
+      0.055,
+      0.055,
+      0.055,
+      0.054,
+      0.056,
+      0.055
+     ],
+     "arrivals": [
+      "deck",
+      "deck",
+      "deck",
+      "deep link",
+      "deep link",
+      "deep link"
+     ]
+    },
+    "noise": 0.001,
+    "method": "elements",
+    "canvasOnOriginal": "0.14 % of the 3D worker's region: too little for a canvas measure"
+   },
+   "laptop": {
+    "method": "canvas",
+    "region": [
+     0.05,
+     0.12,
+     0.95,
+     0.85
+    ],
+    "original": {
+     "min": 0.0159,
+     "max": 0.016,
+     "runs": [
+      0.016,
+      0.0159
+     ],
+     "source": "the 3D worker's runs on the original of 2026-11-15, original-a.json, original-b.json (canvas-subject.mjs)"
+    }
+   }
+  },
+  "twin": {
+   "phone": {
+    "hide": "canvas, img[src*=\"/twin/model/\"], img[src*=\"%2Ftwin%2Fmodel%2F\"], video",
+    "region": [
+     0.292,
+     0.188,
+     0.708,
+     0.813
+    ],
+    "original": {
+     "min": 0.522,
+     "max": 0.522,
+     "runs": [
+      0.522,
+      0.522,
+      0.522,
+      0.522,
+      0.522,
+      0.522
+     ],
+     "arrivals": [
+      "deck",
+      "deck",
+      "deck",
+      "deep link",
+      "deep link",
+      "deep link"
+     ]
+    },
+    "noise": 0.003,
+    "method": "elements",
+    "canvasOnOriginal": "0.06 % of the 3D worker's region: too little for a canvas measure"
+   },
+   "laptop": {
+    "method": "canvas",
+    "region": [
+     0.3,
+     0.1,
+     0.62,
+     0.95
+    ],
+    "original": {
+     "min": 0.2676,
+     "max": 0.2676,
+     "runs": [
+      0.2676,
+      0.2676
+     ],
+     "source": "the 3D worker's runs on the original of 2026-11-15, original-a.json, original-b.json (canvas-subject.mjs)"
+    }
+   }
+  },
+  "hero": {
+   "laptop": {
+    "method": "canvas",
+    "region": [
+     0.12,
+     0.1,
+     0.88,
+     0.8
+    ],
+    "original": {
+     "min": 0.2448,
+     "max": 0.5063,
+     "runs": [
+      0.2459,
+      0.5063,
+      0.2775,
+      0.2807,
+      0.2814,
+      0.2767,
+      0.5059,
+      0.5058,
+      0.292,
+      0.2819,
+      0.2547,
+      0.2793,
+      0.2865,
+      0.2858,
+      0.2525,
+      0.2451,
+      0.2451,
+      0.2553,
+      0.2448,
+      0.2449,
+      0.245,
+      0.2615,
+      0.2451,
+      0.2556
+     ],
+     "source": "24 runs of the subject guard's own read on the original (deck and deep link, 2026-11-17): the best read of each run, as a build is judged"
+    }
+   },
+   "phone": {
+    "method": "canvas",
+    "region": [
+     0,
+     0.3,
+     1,
+     0.65
+    ],
+    "original": {
+     "min": 0.1627,
+     "max": 0.3465,
+     "runs": [
+      0.2006,
+      0.1864,
+      0.1987,
+      0.1745,
+      0.1631,
+      0.1627,
+      0.1714,
+      0.3465,
+      0.1882,
+      0.189,
+      0.1889,
+      0.2003,
+      0.345,
+      0.3452,
+      0.189,
+      0.1706,
+      0.3455,
+      0.1968,
+      0.163,
+      0.2052,
+      0.1912,
+      0.1908,
+      0.1629,
+      0.3455
+     ],
+     "source": "24 runs of the subject guard's own read on the original (deck and deep link, 2026-11-17): the best read of each run, as a build is judged"
+    }
+   }
+  },
+  "portfolio": {
+   "laptop": {
+    "method": "canvas",
+    "region": [
+     0.05,
+     0.12,
+     0.95,
+     0.85
+    ],
+    "original": {
+     "min": 0.0594,
+     "max": 0.0627,
+     "runs": [
+      0.0594,
+      0.0627
+     ],
+     "source": "the 3D worker's runs on the original of 2026-11-15, original-a.json, original-b.json (canvas-subject.mjs)"
+    }
+   },
+   "phone": {
+    "method": "canvas",
+    "region": [
+     0,
+     0.15,
+     1,
+     0.9
+    ],
+    "original": {
+     "min": 0.0648,
+     "max": 0.0657,
+     "runs": [
+      0.0657,
+      0.0648
+     ],
+     "source": "the 3D worker's runs on the original of 2026-11-15, original-a.json, original-b.json (canvas-subject.mjs)"
+    }
+   }
+  },
+  "connect": {
+   "laptop": {
+    "method": "canvas",
+    "region": [
+     0.3,
+     0.3,
+     0.72,
+     0.95
+    ],
+    "original": {
+     "min": 0.3447,
+     "max": 0.3578,
+     "runs": [
+      0.3578,
+      0.3447
+     ],
+     "source": "the 3D worker's runs on the original of 2026-11-15, original-a.json, original-b.json (canvas-subject.mjs)"
+    }
+   },
+   "phone": {
+    "method": "canvas",
+    "region": [
+     0,
+     0.1,
+     1,
+     0.65
+    ],
+    "original": {
+     "min": 0.5165,
+     "max": 0.5189,
+     "runs": [
+      0.5165,
+      0.5189
+     ],
+     "source": "the 3D worker's runs on the original of 2026-11-15, original-a.json, original-b.json (canvas-subject.mjs)"
+    }
+   }
+  }
+ }
+}

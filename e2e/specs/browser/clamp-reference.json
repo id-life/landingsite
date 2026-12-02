@@ -1,0 +1,799 @@
+{
+ "about": "Text the original cuts at rest (line clamp, ellipsis, overflow hidden, a trailing ellipsis), per device and route ({ text, how }), made by scripts/clamp-reference.mjs from runs of specs/browser/wave1-clamp.all.spec.mjs on the original.",
+ "site": "http://127.0.0.1:4540",
+ "commit": "6a90671",
+ "date": "2026-11-16",
+ "cut": {
+  "laptop": {
+   "/": [],
+   "/connect": [],
+   "/digitaltwin": [],
+   "/insights": [
+    {
+     "text": "\"本期节目是避孕药诞生史的姐妹篇。 在上期正片故事里，我们留下了很多科学疑点：比如避孕药其实是欺骗大脑以为自己怀孕了，比如“21+7”的吃法其实是为了哄教会开心的marketing手段…… 受限于篇幅，这些问题没有展开细聊。 为了解决大家听完故事后留下的满头问号，便有了这期番外篇。 本期嘉宾 Aiden，是科班出身的医生，拥有丰富的一线临床经验。今天他将从医学视角，通过快问快答，帮我们扫清关于避孕",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "[36kr] 人类给自己换了3000年“零件”，终于在2026年成为一门科学",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "Clinical Trial Delays: FDA’s Expedited IND Pilot vs China’s 818 Decree",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "E15 攻克衰老，从消除恐惧开始 ♾️ Aubrey de Grey: 损伤修复能让我们永葆青春吗？| 他山之石",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E16 伟.哥 | 从不举到不老的营销神话 (肉身实测) ·《医药群星》01",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E17 所谓的“延寿”可能只是假象♾️ Brian Kennedy：锐评生物黑客的迷思与抗衰的真实困境 | 他山之石",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E18 番外｜避孕药科普 · 医生揭秘“假月经”与副作用真相",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E19 避孕药 | 从手搓禁药到借壳上市，一部女性创业爽文 ·《医药群星》02",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "GLP-1 逆转衰老年龄，器官钟引发争议",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "OSK 重编程获人体数据，犬衰老揭示体型机制",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "Sundial Initiative Advisor Boyang Wang Sponsors Nakauchi Lab's Work on \"Bodyoids\"",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "When the world’s first solid-tumour CAR-T gets approved in China",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "关于伟哥的辟谣、阳谋和荒诞发家史（内含真实测评）",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "在1950年代的美国，这几个被主流社会抛弃的边缘人相遇了... 玛格丽特·桑格：为女权坐过牢打过枪的70岁老太 平克斯：被哈佛大学扫地出门的科学怪人 张民觉：流浪在美利坚的黑户科学家 凯瑟琳·麦考密克：为了复仇而散尽家财的豪门寡妇 约翰·洛克：信奉天主教却偷偷帮女性避孕的妇科医生 他们组成了联盟。目标只有一个：送口服避孕药出道。 他们要发动一场革命：无枪无炮，只关乎性，且多多益善。不必结婚的性。不",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "如果人类真的能活很久，世界会不会人口爆炸？独裁者会不会永生？生命会不会变得无聊？Aubrey de Grey 说，我们首先要搞清楚一件事：抗衰老研究的核心，是让你在 80 岁时也能和孙子孙女在舞池里蹦迪，而不是躺在病床上多活几年。 在本期节目中，Aubrey 将从最根本的定义出发，拨正我们对长寿的普遍误解。他认为，我们目前所做的一切，都只是医学研究，目标是消除老年疾病、让人们保持健康，而寿命的延长",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "抗衰老领域正处于一个爆发期，我们有了越来越多的干预手段（钥匙）和生物标志物（锁），但最大的尴尬在于：我们还不知道哪把钥匙能开哪把锁。 在本期节目中，Brian Kennedy 教授以一种非常接地气的方式，梳理了该领域面临的几大核心挑战。他首先提出了一个极具洞察力的概念区分：“寿命正常化”与“寿命延长”。很多实验中所谓的延寿，可能只是把生病的小鼠治好了，让它们活到了该活的岁数，这和突破物种寿命极限是",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "衰老机制研究转向线粒体与免疫细节",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "长生周报LW60-20261009",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "长生周报LW61-20261012",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "长生周报LW62-20261016",
+     "how": "line clamp 1"
+    }
+   ],
+   "/news/immortal-dragons-news-and-updates": [],
+   "/news": [],
+   "/podcast/56": [],
+   "/podcast?c=lt": [
+    {
+     "text": "上一期节目中我们介绍了 Blueprint 对于玉米症等所谓的精神疾病的理解和看法，算是一个比较独特的角度吧。那么本期将会是对于Don't Die 本番部分的最后一期，我们直接进入正题。这只是细胞生理学的问题，不是吗？就像如果人们一周不睡觉就会死一样，这只是废物处理的问题。",
+     "how": "line clamp 2"
+    }
+   ],
+   "/podcast": [
+    {
+     "text": "\"本期节目是避孕药诞生史的姐妹篇。 在上期正片故事里，我们留下了很多科学疑点：比如避孕药其实是欺骗大脑以为自己怀孕了，比如“21+7”的吃法其实是为了哄教会开心的marketing手段…… 受限于篇幅，这些问题没有展开细聊。 为了解决大家听完故事后留下的满头问号，便有了这期番外篇。 本期嘉宾 Aiden，是科班出身的医生，拥有丰富的一线临床经验。今天他将从医学视角，通过快问快答，帮我们扫清关于避孕",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "E17 所谓的“延寿”可能只是假象♾️ Brian Kennedy：锐评生物黑客的迷思与抗衰的真实困境 | 他山之石",
+     "how": "ellipsis"
+    },
+    {
+     "text": "在1950年代的美国，这几个被主流社会抛弃的边缘人相遇了... 玛格丽特·桑格：为女权坐过牢打过枪的70岁老太 平克斯：被哈佛大学扫地出门的科学怪人 张民觉：流浪在美利坚的黑户科学家 凯瑟琳·麦考密克：为了复仇而散尽家财的豪门寡妇 约翰·洛克：信奉天主教却偷偷帮女性避孕的妇科医生 他们组成了联盟。目标只有一个：送口服避孕药出道。 他们要发动一场革命：无枪无炮，只关乎性，且多多益善。不必结婚的性。不",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "如果人类真的能活很久，世界会不会人口爆炸？独裁者会不会永生？生命会不会变得无聊？Aubrey de Grey 说，我们首先要搞清楚一件事：抗衰老研究的核心，是让你在 80 岁时也能和孙子孙女在舞池里蹦迪，而不是躺在病床上多活几年。 在本期节目中，Aubrey 将从最根本的定义出发，拨正我们对长寿的普遍误解。他认为，我们目前所做的一切，都只是医学研究，目标是消除老年疾病、让人们保持健康，而寿命的延长",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "抗衰老领域正处于一个爆发期，我们有了越来越多的干预手段（钥匙）和生物标志物（锁），但最大的尴尬在于：我们还不知道哪把钥匙能开哪把锁。 在本期节目中，Brian Kennedy 教授以一种非常接地气的方式，梳理了该领域面临的几大核心挑战。他首先提出了一个极具洞察力的概念区分：“寿命正常化”与“寿命延长”。很多实验中所谓的延寿，可能只是把生病的小鼠治好了，让它们活到了该活的岁数，这和突破物种寿命极限是",
+     "how": "line clamp 2"
+    }
+   ],
+   "/portfolio": [],
+   "/presence": [],
+   "/spectrum/disease-management": [
+    {
+     "text": "A chronic inflammatory reaction of the nasal mucosa to allergens, leading to nasal congestion and sneezing.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Abnormal accumulation of skin pigment cells (e.g., cafe-au-lait spots, Mongolian spots).",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Acute inflammation of the bronchus, usually caused by a viral infection.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "An abnormal reaction of the immune system to harmless substances causes a variety of symptoms.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Attention deficit hyperactivity disorder",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Autosomal recessive intermediate Charcot-Marie-Tooth disease type B",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Benign idiopathic neonatal seizures",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Breast tissue malignant tumors, early detection of the prognosis is better.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Carney complex-trismus-pseudocamptodactyly syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Chronic inflammation of the pilosebaceous glands, commonly seen in adolescents.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Gastric adenocarcinoma and proximal polyposis of the stomach",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Genetic non-syndromic obesity",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Inflammation of joints, including osteoarthritis and rheumatoid arthritis.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Insufficient number or function of red blood cells due to various causes (e.g., iron deficiency, chronic diseases).",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Intellectual disability-strabismus syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Lipid plaque builds up on the arterial walls, leading to narrowing or hardening of the vessels.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Neurodevelopmental disorder characterized by inattention and hyperactivity.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Periodic fever-immunodeficiency-thrombocytopenia syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Primary condylar hyperplasia",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Rupture of a blood vessel under the skin causes local cyanosis, which usually clears up spontaneously.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Scarring in glaucoma filtration surgical procedures",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Subependymal giant cell astrocytoma",
+     "how": "ellipsis"
+    }
+   ],
+   "/spectrum/influence-network": [],
+   "/spectrum": []
+  },
+  "phone": {
+   "/": [],
+   "/connect": [],
+   "/digitaltwin": [],
+   "/insights": [
+    {
+     "text": "\"本期节目是避孕药诞生史的姐妹篇。 在上期正片故事里，我们留下了很多科学疑点：比如避孕药其实是欺骗大脑以为自己怀孕了，比如“21+7”的吃法其实是为了哄教会开心的marketing手段…… 受限于篇幅，这些问题没有展开细聊。 为了解决大家听完故事后留下的满头问号，便有了这期番外篇。 本期嘉宾 Aiden，是科班出身的医生，拥有丰富的一线临床经验。今天他将从医学视角，通过快问快答，帮我们扫清关于避孕",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "[36kr] 人类给自己换了3000年“零件”，终于在2026年成为一门科学",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "Clinical Trial Delays: FDA’s Expedited IND Pilot vs China’s 818 Decree",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E18 番外｜避孕药科普 · 医生揭秘“假月经”与副作用真相",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "E19 避孕药 | 从手搓禁药到借壳上市，一部女性创业爽文 ·《医药群星》02",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "Extending Human Lifespans",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "OSK 重编程获人体数据，犬衰老揭示体型机制",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "When the world’s first solid-tumour CAR-T gets approved in China",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "一管血重构阿尔茨海默病早期检测：从PET、腰穿走向常规检验",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "在1950年代的美国，这几个被主流社会抛弃的边缘人相遇了... 玛格丽特·桑格：为女权坐过牢打过枪的70岁老太 平克斯：被哈佛大学扫地出门的科学怪人 张民觉：流浪在美利坚的黑户科学家 凯瑟琳·麦考密克：为了复仇而散尽家财的豪门寡妇 约翰·洛克：信奉天主教却偷偷帮女性避孕的妇科医生 他们组成了联盟。目标只有一个：送口服避孕药出道。 他们要发动一场革命：无枪无炮，只关乎性，且多多益善。不必结婚的性。不",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "脑机接口加速走向临床：一场解码大脑的“路线竞速”",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "衰老机制研究转向线粒体与免疫细节",
+     "how": "line clamp 1"
+    }
+   ],
+   "/news/immortal-dragons-news-and-updates": [],
+   "/news": [
+    {
+     "text": "[36kr] 人类给自己换了3000年“零件”，终于在2026年成为一门科学",
+     "how": "ellipsis"
+    }
+   ],
+   "/podcast/56": [],
+   "/podcast?c=lt": [
+    {
+     "text": "E19 DON'T DIE by ZERO丨换血富豪的个人哲学 P4",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E20 DON'T DIE by ZERO丨换血富豪的个人哲学 P5",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E21 DON'T DIE by ZERO丨换血富豪的个人哲学 P6",
+     "how": "ellipsis"
+    },
+    {
+     "text": "上一期节目中，Blueprint以塞壬的歌声这个神话作为类别，讨论了去夺走自我意识一部分的权利，限制其做决定的这一行为的可取性。随后又从这里扩展衍生到了人类历史上的某些事件和一些科幻故事，表达了对于这种哲学的扩展和可能受到滥用的担忧。",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "上一期节目中，我们详细介绍了Blueprint的意识形态，其中很主要的一个部分就是The demotion of the conscious mind，自我意识的降级这个概念，上一期的讨论大多都还是非常理论化和抽象的。",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "上一期节目中我们介绍了 Blueprint 对于玉米症等所谓的精神疾病的理解和看法，算是一个比较独特的角度吧。那么本期将会是对于Don't Die 本番部分的最后一期，我们直接进入正题。这只是细胞生理学的问题，不是吗？就像如果人们一周不睡觉就会死一样，这只是废物处理的问题。",
+     "how": "line clamp 2"
+    }
+   ],
+   "/podcast": [
+    {
+     "text": "\"本期节目是避孕药诞生史的姐妹篇。 在上期正片故事里，我们留下了很多科学疑点：比如避孕药其实是欺骗大脑以为自己怀孕了，比如“21+7”的吃法其实是为了哄教会开心的marketing手段…… 受限于篇幅，这些问题没有展开细聊。 为了解决大家听完故事后留下的满头问号，便有了这期番外篇。 本期嘉宾 Aiden，是科班出身的医生，拥有丰富的一线临床经验。今天他将从医学视角，通过快问快答，帮我们扫清关于避孕",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "E17 所谓的“延寿”可能只是假象♾️ Brian Kennedy：锐评生物黑客的迷思与抗衰的真实困境 | 他山之石",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E18 番外｜避孕药科普 · 医生揭秘“假月经”与副作用真相",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E19 避孕药 | 从手搓禁药到借壳上市，一部女性创业爽文 ·《医药群星》02",
+     "how": "ellipsis"
+    },
+    {
+     "text": "在1950年代的美国，这几个被主流社会抛弃的边缘人相遇了... 玛格丽特·桑格：为女权坐过牢打过枪的70岁老太 平克斯：被哈佛大学扫地出门的科学怪人 张民觉：流浪在美利坚的黑户科学家 凯瑟琳·麦考密克：为了复仇而散尽家财的豪门寡妇 约翰·洛克：信奉天主教却偷偷帮女性避孕的妇科医生 他们组成了联盟。目标只有一个：送口服避孕药出道。 他们要发动一场革命：无枪无炮，只关乎性，且多多益善。不必结婚的性。不",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "抗衰老领域正处于一个爆发期，我们有了越来越多的干预手段（钥匙）和生物标志物（锁），但最大的尴尬在于：我们还不知道哪把钥匙能开哪把锁。 在本期节目中，Brian Kennedy 教授以一种非常接地气的方式，梳理了该领域面临的几大核心挑战。他首先提出了一个极具洞察力的概念区分：“寿命正常化”与“寿命延长”。很多实验中所谓的延寿，可能只是把生病的小鼠治好了，让它们活到了该活的岁数，这和突破物种寿命极限是",
+     "how": "line clamp 2"
+    }
+   ],
+   "/portfolio": [],
+   "/presence": [],
+   "/spectrum/disease-management": [
+    {
+     "text": "Acute bronchitis",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Acute inflammation of the bronchus, usually caused by a viral infection.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Age-related hearing loss",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Chronic inflammation of the pilosebaceous glands, commonly seen in adolescents.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "High-frequency hearing loss that occurs gradually with aging.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Pus builds up in tissues and is usually caused by a bacterial infection.",
+     "how": "ellipsis"
+    }
+   ],
+   "/spectrum/influence-network": [],
+   "/spectrum": []
+  },
+  "tablet": {
+   "/": [],
+   "/connect": [],
+   "/digitaltwin": [],
+   "/insights": [
+    {
+     "text": "\"本期节目是避孕药诞生史的姐妹篇。 在上期正片故事里，我们留下了很多科学疑点：比如避孕药其实是欺骗大脑以为自己怀孕了，比如“21+7”的吃法其实是为了哄教会开心的marketing手段…… 受限于篇幅，这些问题没有展开细聊。 为了解决大家听完故事后留下的满头问号，便有了这期番外篇。 本期嘉宾 Aiden，是科班出身的医生，拥有丰富的一线临床经验。今天他将从医学视角，通过快问快答，帮我们扫清关于避孕",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "[36kr] 人类给自己换了3000年“零件”，终于在2026年成为一门科学",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "Clinical Trial Delays: FDA’s Expedited IND Pilot vs China’s 818 Decree",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "E15 攻克衰老，从消除恐惧开始 ♾️ Aubrey de Grey: 损伤修复能让我们永葆青春吗？| 他山之石",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E16 伟.哥 | 从不举到不老的营销神话 (肉身实测) ·《医药群星》01",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E17 所谓的“延寿”可能只是假象♾️ Brian Kennedy：锐评生物黑客的迷思与抗衰的真实困境 | 他山之石",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E18 番外｜避孕药科普 · 医生揭秘“假月经”与副作用真相",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "E19 避孕药 | 从手搓禁药到借壳上市，一部女性创业爽文 ·《医药群星》02",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "GLP-1 逆转衰老年龄，器官钟引发争议",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "HARNESSING COLLECTIVE RECOGNITION OF THE SIGNIFICANCE OF LONGEVITY",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "OSK 重编程获人体数据，犬衰老揭示体型机制",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "Sundial Initiative Advisor Boyang Wang Sponsors Nakauchi Lab's Work on \"Bodyoids\"",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "When the world’s first solid-tumour CAR-T gets approved in China",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "关于伟哥的辟谣、阳谋和荒诞发家史（内含真实测评）",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "在1950年代的美国，这几个被主流社会抛弃的边缘人相遇了... 玛格丽特·桑格：为女权坐过牢打过枪的70岁老太 平克斯：被哈佛大学扫地出门的科学怪人 张民觉：流浪在美利坚的黑户科学家 凯瑟琳·麦考密克：为了复仇而散尽家财的豪门寡妇 约翰·洛克：信奉天主教却偷偷帮女性避孕的妇科医生 他们组成了联盟。目标只有一个：送口服避孕药出道。 他们要发动一场革命：无枪无炮，只关乎性，且多多益善。不必结婚的性。不",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "如果人类真的能活很久，世界会不会人口爆炸？独裁者会不会永生？生命会不会变得无聊？Aubrey de Grey 说，我们首先要搞清楚一件事：抗衰老研究的核心，是让你在 80 岁时也能和孙子孙女在舞池里蹦迪，而不是躺在病床上多活几年。 在本期节目中，Aubrey 将从最根本的定义出发，拨正我们对长寿的普遍误解。他认为，我们目前所做的一切，都只是医学研究，目标是消除老年疾病、让人们保持健康，而寿命的延长",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "抗衰老领域正处于一个爆发期，我们有了越来越多的干预手段（钥匙）和生物标志物（锁），但最大的尴尬在于：我们还不知道哪把钥匙能开哪把锁。 在本期节目中，Brian Kennedy 教授以一种非常接地气的方式，梳理了该领域面临的几大核心挑战。他首先提出了一个极具洞察力的概念区分：“寿命正常化”与“寿命延长”。很多实验中所谓的延寿，可能只是把生病的小鼠治好了，让它们活到了该活的岁数，这和突破物种寿命极限是",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "衰老机制研究转向线粒体与免疫细节",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "长生周报LW60-20261009",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "长生周报LW61-20261012",
+     "how": "line clamp 1"
+    },
+    {
+     "text": "长生周报LW62-20261016",
+     "how": "line clamp 1"
+    }
+   ],
+   "/news/immortal-dragons-news-and-updates": [],
+   "/news": [
+    {
+     "text": "Sundial Initiative Advisor Boyang Wang Sponsors Nakauchi Lab's Work on \"Bodyoids\"",
+     "how": "line clamp 2"
+    }
+   ],
+   "/podcast/56": [],
+   "/podcast?c=lt": [
+    {
+     "text": "上一期节目中，Blueprint以塞壬的歌声这个神话作为类别，讨论了去夺走自我意识一部分的权利，限制其做决定的这一行为的可取性。随后又从这里扩展衍生到了人类历史上的某些事件和一些科幻故事，表达了对于这种哲学的扩展和可能受到滥用的担忧。",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "上一期节目中我们介绍了 Blueprint 对于玉米症等所谓的精神疾病的理解和看法，算是一个比较独特的角度吧。那么本期将会是对于Don't Die 本番部分的最后一期，我们直接进入正题。这只是细胞生理学的问题，不是吗？就像如果人们一周不睡觉就会死一样，这只是废物处理的问题。",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "我家小猫咪果果开始疯狂呕吐拉肚子的时候，我做了一件很奇葩的事——买了个显微镜，然后果果一拉屎我就追着取样去看虫子。听起来很变态？但没办法，谁让三毛滴虫这玩意儿要用\"水货\"罗硝唑治疗，还得戴手套因为致癌。 最神奇的是，折腾了几个月各种方法都试过，最后竟然是一个电热毯解决了问题......",
+     "how": "line clamp 2"
+    }
+   ],
+   "/podcast": [
+    {
+     "text": "\"本期节目是避孕药诞生史的姐妹篇。 在上期正片故事里，我们留下了很多科学疑点：比如避孕药其实是欺骗大脑以为自己怀孕了，比如“21+7”的吃法其实是为了哄教会开心的marketing手段…… 受限于篇幅，这些问题没有展开细聊。 为了解决大家听完故事后留下的满头问号，便有了这期番外篇。 本期嘉宾 Aiden，是科班出身的医生，拥有丰富的一线临床经验。今天他将从医学视角，通过快问快答，帮我们扫清关于避孕",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "E12 压缩你的生病时间，延长你的健康寿命 ♾️ Brian Kennedy：AKG人体临床试验揭秘 | 他山之石",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E14 死亡只是暂停键 (下) ♾️ Emil Kendziorra：详解人体低温保存的解冻全流程 | 他山之石",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E15 攻克衰老，从消除恐惧开始 ♾️ Aubrey de Grey: 损伤修复能让我们永葆青春吗？| 他山之石",
+     "how": "ellipsis"
+    },
+    {
+     "text": "E17 所谓的“延寿”可能只是假象♾️ Brian Kennedy：锐评生物黑客的迷思与抗衰的真实困境 | 他山之石",
+     "how": "ellipsis"
+    },
+    {
+     "text": "在1950年代的美国，这几个被主流社会抛弃的边缘人相遇了... 玛格丽特·桑格：为女权坐过牢打过枪的70岁老太 平克斯：被哈佛大学扫地出门的科学怪人 张民觉：流浪在美利坚的黑户科学家 凯瑟琳·麦考密克：为了复仇而散尽家财的豪门寡妇 约翰·洛克：信奉天主教却偷偷帮女性避孕的妇科医生 他们组成了联盟。目标只有一个：送口服避孕药出道。 他们要发动一场革命：无枪无炮，只关乎性，且多多益善。不必结婚的性。不",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "在上一期，我们聊了人体低温保存领域的发展过程和现状，听 Emil 介绍了自己的个人经历以及对这个领域的很多看法，也了解了这个领域的资金和物流管理，那么现在让我们来谈谈真正的技术细节问题 —— 详解低温保存的解冻全流程。 当一个人被宣告法律死亡，对于低温保存机构来说，工作才刚刚开始。这是一场怎样的生命接力？在移动手术室般的特制救护车里，一支待命团队将如何与细胞衰败赛跑？",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "如果人类真的能活很久，世界会不会人口爆炸？独裁者会不会永生？生命会不会变得无聊？Aubrey de Grey 说，我们首先要搞清楚一件事：抗衰老研究的核心，是让你在 80 岁时也能和孙子孙女在舞池里蹦迪，而不是躺在病床上多活几年。 在本期节目中，Aubrey 将从最根本的定义出发，拨正我们对长寿的普遍误解。他认为，我们目前所做的一切，都只是医学研究，目标是消除老年疾病、让人们保持健康，而寿命的延长",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "如果生命可以被暂停，你会按下这个按钮吗？人体低温保存（Cryopreservation）听起来像是科幻小说的情节，常常被误解为简单的冷冻，甚至被贴上伪科学的标签。但 Tomorrow Bio 的 CEO Emil Kendziorra 告诉我们，这项技术的关键恰恰在于不结冰：通过一种名为玻璃化的技术，用医用级防冻液替换全身水分，将身体在分子层面暂停下来，从而为生命搭建一座通往未来的桥梁。 本期，E",
+     "how": "line clamp 2"
+    },
+    {
+     "text": "抗衰老领域正处于一个爆发期，我们有了越来越多的干预手段（钥匙）和生物标志物（锁），但最大的尴尬在于：我们还不知道哪把钥匙能开哪把锁。 在本期节目中，Brian Kennedy 教授以一种非常接地气的方式，梳理了该领域面临的几大核心挑战。他首先提出了一个极具洞察力的概念区分：“寿命正常化”与“寿命延长”。很多实验中所谓的延寿，可能只是把生病的小鼠治好了，让它们活到了该活的岁数，这和突破物种寿命极限是",
+     "how": "line clamp 2"
+    }
+   ],
+   "/portfolio": [
+    {
+     "text": "HARNESSING COLLECTIVE RECOGNITION OF THE SIGNIFICANCE OF LONGEVITY",
+     "how": "line clamp 2"
+    }
+   ],
+   "/presence": [],
+   "/spectrum/disease-management": [
+    {
+     "text": "A bacterial or viral infection of the middle ear, commonly seen in children.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "A burning sensation caused by reflux of stomach acid into the esophagus.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "A chronic inflammatory reaction of the nasal mucosa to allergens, leading to nasal congestion and sneezing.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "A chronic inflammatory skin condition characterized by pruritus and erythema.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "A collective term for abnormalities in the structure or function of the heart (e.g., coronary heart disease, cardiomyopathy).",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Abnormal accumulation of skin pigment cells (e.g., cafe-au-lait spots, Mongolian spots).",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Acute inflammation of the bronchus, usually caused by a viral infection.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "An abnormal reaction of the immune system to harmless substances causes a variety of symptoms.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Attention deficit hyperactivity disorder",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Autoimmune abnormalities, environmental factors, genetic susceptibility",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Autoimmune interstitial lung disease-arthritis syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Autosomal recessive intermediate Charcot-Marie-Tooth disease type B",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Benign idiopathic neonatal seizures",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Blackheads or whiteheads caused by blockage of pilosebaceous glands.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Breast tissue malignant tumors, early detection of the prognosis is better.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Carney complex-trismus-pseudocamptodactyly syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Cerebrotendinous xanthomatosis",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Chronic inflammation of the pilosebaceous glands, commonly seen in adolescents.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Combined immunodeficiency due to CD27 deficiency",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Congenital limb malformation",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Conjunctival congestion, which can be caused by infection, allergies, or fatigue.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Coronavirus disease 2019 (COVID-19)",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Epigastric discomfort, often caused by diet or gastroesophageal reflux.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Gastric adenocarcinoma and proximal polyposis of the stomach",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Gastroesophageal reflux disease",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Genetic mutation distal duplication of the long arm of chromosome 20",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Genetic non-syndromic obesity",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Idiopathic recurrent pericarditis",
+     "how": "ellipsis"
+    },
+    {
+     "text": "igh blood pressure in adults – hypertension",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Increased body temperature, usually as a result of infection or inflammation.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Increased or loose bowel movements, often caused by infection or food intolerance.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Inflammation of joints, including osteoarthritis and rheumatoid arthritis.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Inflammation of the conjunctiva, which may be caused by viruses, bacteria, or allergies.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Inflammation of the skin on the buttocks of infants caused by dampness or friction.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Insufficient number or function of red blood cells due to various causes (e.g., iron deficiency, chronic diseases).",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Intellectual disability-strabismus syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Isolated Pierre Robin sequence",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Lethal omphalocele-cleft palate syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Lipid plaque builds up on the arterial walls, leading to narrowing or hardening of the vessels.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Local or allergic reactions caused by bites from mosquitoes, bees, etc.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Long-term blood pressure increases, damaging the heart and blood vessels.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Marinesco-Sj gren syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Menstrual cycle-dependent periodic fever",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Metachromatic leukodystrophy, juvenile form",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Mutations in the GBA gene cause glucoencephalosidase deficiency",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Neurodevelopmental disorder characterized by inattention and hyperactivity.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Occlusion of the coronary artery leads to ischemic necrosis of the myocardium.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Periodic fever-immunodeficiency-thrombocytopenia syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Persistent tiredness, which may be caused by anemia, thyroid disease, etc.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Pituitary deficiency due to Rathke cleft cysts",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Pontocerebellar hypoplasia type 1",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Primary condylar hyperplasia",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Primary melanoma of the central nervous system",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Pseudoxanthoma elasticum-like papillary dermal elastolysis",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Respiratory tract infections caused by influenza viruses are self-healing.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Ring chromosome 21 syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Rupture of a blood vessel under the skin causes local cyanosis, which usually clears up spontaneously.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Scarring in glaucoma filtration surgical procedures",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2) infection, which affects the respiratory tract and other organs.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Spontaneous intracranial hypotension",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Subependymal giant cell astrocytoma",
+     "how": "ellipsis"
+    },
+    {
+     "text": "The pumping function of the heart is reduced and it cannot meet the needs of the body.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "The skin of the lips is dry and desquamated, mostly due to the dry environment or the habit of licking lips.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "There are various types of malignant tumors formed by abnormal proliferation of cells.",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Upper limb defect-eye and ear abnormalities syndrome",
+     "how": "ellipsis"
+    },
+    {
+     "text": "X-linked central congenital hypothyroidism with late-onset testicular enlargement",
+     "how": "ellipsis"
+    },
+    {
+     "text": "Young adult-onset distal hereditary motor neuropathy",
+     "how": "ellipsis"
+    }
+   ],
+   "/spectrum/influence-network": [],
+   "/spectrum": []
+  }
+ }
+}
