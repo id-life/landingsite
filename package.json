@@ -79,6 +79,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "0.169.0",
+    "@typescript-eslint/parser": "8.72.2",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
