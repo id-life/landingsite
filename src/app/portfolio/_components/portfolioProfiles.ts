@@ -34,11 +34,7 @@ export const PORTFOLIO_PROFILES: Record<string, PortfolioProfile> = {
     en: 'Unlimited Bio develops gene therapies, including combination therapies, for muscle, circulation, hair and longevity. Its VEGF therapy is available now, its follistatin therapy is recruiting for a trial, and Klotho and BDNF therapies are in development. The therapies are experimental and not approved by the FDA, and are administered by independent clinics in Próspera ZEDE (Honduras), Mexico and the Bahamas.',
     zh: 'Unlimited Bio 开发针对肌肉、血液循环、毛发和长寿的基因疗法，包括多种基因疗法的组合。目前 VEGF 疗法已可提供，卵泡抑素（follistatin）疗法正在招募试验受试者，Klotho 和 BDNF 疗法在研发中。这些疗法属于实验性疗法，未获美国 FDA 批准，由洪都拉斯 Próspera 特区、墨西哥和巴哈马的独立诊所施用。',
   },
-  'R3 Bio': {
-    name: 'R3 Bio',
-    en: 'R3 Bio is an early-stage biotechnology company operating in stealth mode. It has not publicly disclosed details of its technology or programs.',
-    zh: 'R3 Bio 是一家处于隐身阶段（stealth mode）的早期生物科技公司，尚未公开披露技术和项目细节。',
-  },
+  // R3 Bio uses the owner's approved card description on every surface.
   'Immune Bridge': {
     name: 'Immune Bridge',
     en: 'Immune Bridge is a San Francisco-based biotech company building a cell therapy platform on umbilical cord blood stem cells, drawing on cord blood units already frozen in public banks. It combines an ML-powered screening system with proprietary stem cell expansion technology to manufacture hematopoietic stem cells, NK cells, T cells and other cell types at scale. In 2026 it began opening this screening and manufacturing platform to outside co-development partners.',
