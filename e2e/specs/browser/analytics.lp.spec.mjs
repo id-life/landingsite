@@ -9,7 +9,7 @@ import { acceptIfAsked, preConsentAllowed } from '../../lib/consent.mjs';
 import { ANALYTICS_BUILD, ANALYTICS_SKIP } from '../../lib/site.mjs';
 import { mockNewsletter, newsletterHits } from '../../lib/newsletter.mjs';
 
-const GA_ID = 'G-QZFDSGKKYC';
+const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID || 'G-QZFDSGKKYC';
 
 test.describe('analytics on a first visit', () => {
   // The guard that asserted gtm.js AND gtag/js both load was removed in wave 1: it contradicted DATA-08 (one Google
