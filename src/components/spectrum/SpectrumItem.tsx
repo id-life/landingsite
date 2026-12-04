@@ -1,124 +1,131 @@
-import { GA_EVENT_NAMES } from '@/constants/ga';
 import { SpectrumItemInfo, SpectrumLinkItem } from '@/hooks/spectrum/useSpectrumData';
-import { useGA } from '@/hooks/useGA';
 import { cn } from '@/utils';
+import { FITTED_TAP_AREA, useFittedTapArea } from '@/hooks/useFittedTapArea';
 import { AnimatePresence, motion } from 'motion/react';
-import { cloneElement, forwardRef, HTMLAttributes, memo, useCallback, useMemo, useState } from 'react';
-import { ArrowSVG } from '../svg';
-import { generateSpectrumUrl, SpectrumRouteConfig } from '@/hooks/spectrum/useSpectrumRouter';
+import { cloneElement, forwardRef, memo, useCallback, useMemo } from 'react';
+import { atom, useAtom } from 'jotai';
+import { jotaiStore } from '@/atoms/store';
+import { noteInnerPage, registerInnerPage } from '@/motion/innerPages';
+import { spectrumLinkProps } from './spectrumLinkProps';
+import ArrowSVG from '@/../public/svgs/arrow.svg?component';
+import { SpectrumRouteConfig } from '@/hooks/spectrum/useSpectrumRouter';
+import { trackSpectrumLink } from '@/lib/analytics/spectrum';
+import { DURATION } from '@/motion/tokens';
+import { SECTIONS } from '@/motion/original';
+
+/**
+ * The page of each group's links ("more" steps through them, 21 at a time), by group title: one of Spectrum's inner
+ * pages (NAV-02), kept in the history entry and put back when Back, Forward or a reload brings it back. Every group on
+ * its first page is the start.
+ */
+const linkPagesAtom = atom<Record<string, number>>({});
+if (typeof window !== 'undefined') {
+  registerInnerPage(
+    'spectrum_page',
+    'more',
+    () => {
+      const pages = Object.entries(jotaiStore.get(linkPagesAtom)).filter(([, page]) => page > 0);
+      return pages.length ? Object.fromEntries(pages) : undefined;
+    },
+    (value) => {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        const pages: Record<string, number> = {};
+        for (const [title, page] of Object.entries(value)) if (typeof page === 'number' && page > 0) pages[title] = page;
+        jotaiStore.set(linkPagesAtom, pages);
+      }
+      return true;
+    },
+  );
+  jotaiStore.sub(linkPagesAtom, () => noteInnerPage('spectrum_page'));
+}
 
 interface SpectrumItemProps {
   item: SpectrumItemInfo;
   link?: string;
   className?: string;
-  onClick?: HTMLAttributes<HTMLDivElement>['onClick'];
   onHover?: () => void;
   executeSpectrumRoute?: (key: string) => void;
   updateUrlAndExecute?: (key: string) => void;
   routeConfigs?: SpectrumRouteConfig[];
   isSponsor?: boolean;
+  /** False until the section is approached: logo images keep their boxes but fetch nothing yet (PERF). */
+  loadImages?: boolean;
 }
+
+// A 1x1 transparent GIF: an image box that is laid out at its final height but makes no request.
+const NO_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 export const SpectrumLink = memo(
   ({
     item,
     executeSpectrumRoute,
-    updateUrlAndExecute,
-    routeConfigs,
+    loadImage = true,
   }: {
     item: SpectrumLinkItem;
     executeSpectrumRoute?: (key: string) => void;
     updateUrlAndExecute?: (key: string) => void;
     routeConfigs?: SpectrumRouteConfig[];
+    loadImage?: boolean;
   }) => {
-    const { trackEvent } = useGA();
-
-    const { key, label, link, isComingSoon, onClick, icon, labelClassName, routeKey, size } = item;
+    const { key, label, link, isComingSoon, icon, labelClassName, routeKey, size } = item;
+    // A logo's touch area reaches only into space that is nobody's: never over the logo beside or below it.
+    const logoRef = useFittedTapArea<HTMLAnchorElement>();
     const hasLink = Boolean(link);
-    const routeConfig = routeConfigs?.find((config) => config.key === routeKey);
-    const { pathname, useHash } = routeConfig ?? {};
+    const anchorProps = spectrumLinkProps({
+      link,
+      routeKey,
+      executeSpectrumRoute,
+      onTrack: () => trackSpectrumLink({ key, label, link }),
+    });
 
-    const url = useMemo(() => {
-      if (!hasLink) return undefined;
-      if (link) return link;
-      // routeKey
-      return generateSpectrumUrl(item?.routeKey ?? '', pathname, useHash);
-    }, [hasLink, item?.routeKey, pathname, useHash, link]);
-
-    const handleClick = useCallback(
-      (event?: React.MouseEvent) => {
-        if (!hasLink) return;
-        event?.preventDefault();
-        event?.stopPropagation();
-
-        trackEvent({
-          name: GA_EVENT_NAMES.SPECTRUM_CLICK,
-          label: key ?? label,
-        });
-
-        if (link) {
-          window.open(link, '_blank');
-          return;
-        }
-
-        if (event?.metaKey || event?.ctrlKey) {
-          // cmd + click
-          if (url) window.open(url, '_blank');
-        } else {
-          // normal click
-          if (routeKey) {
-            // Normal click - update URL and execute action in current page
-            if (updateUrlAndExecute) {
-              updateUrlAndExecute(routeKey);
-            } else if (executeSpectrumRoute) {
-              executeSpectrumRoute(routeKey);
-            }
-            return;
-          }
-          onClick?.();
-        }
-
-        if (link) window.open(link, '_blank');
-      },
-      [hasLink, trackEvent, key, label, onClick, link, routeKey, executeSpectrumRoute, updateUrlAndExecute, url],
+    const content = icon ? (
+      <div className={cn('relative flex items-center gap-1', hasLink ? 'cursor-pointer' : 'cursor-default')}>
+        <img src={loadImage ? icon : NO_IMAGE} alt={`${label} logo`} className={cn('duration-300 hover:scale-110', size)} />
+      </div>
+    ) : (
+      // With a mouse (a fine pointer) a text link is its words: the blank part of its line takes no press (a paper's
+      // line is as wide as its column, and "more" moves away from a pointer that then rests on that blank). Only the
+      // words' own boxes take pointer events, with 3 px of air above and below (whole px: a fractional padding moved
+      // the text's rendering). On a touch screen the whole row is the link again, as the owner's build has it: a finger
+      // aims at a row, and the place rule in SpectrumInitiatives already protects the spot where "more" was. Nothing
+      // drawn changes, and the keyboard still focuses the whole link.
+      <div
+        className={cn(
+          'relative flex items-center gap-1',
+          hasLink ? 'pointer-events-none cursor-pointer coarse:pointer-events-auto' : 'cursor-default',
+        )}
+      >
+        <p
+          className={cn(
+            'spectrum-link-text group relative whitespace-nowrap font-text text-xs/5 font-medium capitalize',
+            hasLink &&
+              'after:absolute after:inset-x-0 after:bottom-0 after:block after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition after:duration-300 hover:after:scale-x-100',
+            labelClassName,
+          )}
+        >
+          {hasLink ? <span className="pointer-events-auto py-[3px] mobile:py-[0.1875rem]">{label}</span> : label}
+        </p>
+        {isComingSoon && (
+          <span className="flex-center inline-block h-5 whitespace-nowrap rounded-sm bg-white/20 px-1 font-display text-xs capitalize text-white/50 backdrop-blur-2xl">
+            coming soon
+          </span>
+        )}
+      </div>
     );
 
-    const renderContent = useCallback(() => {
-      if (icon) {
-        return (
-          <div className={cn('relative flex items-center gap-1', hasLink ? 'cursor-pointer' : 'cursor-default')}>
-            <img src={icon} onClick={handleClick} alt={`${label} logo`} className={cn('duration-300 hover:scale-110', size)} />
-          </div>
-        );
-      }
-      return (
-        <div className={cn('relative flex items-center gap-1', hasLink ? 'cursor-pointer' : 'cursor-default')}>
-          <p
-            onClick={handleClick}
-            className={cn(
-              'spectrum-link-text group relative whitespace-nowrap font-poppins text-xs/5 font-medium capitalize',
-              hasLink &&
-                'after:absolute after:inset-x-0 after:bottom-0 after:block after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition after:duration-300 hover:after:scale-x-100',
-              labelClassName,
-            )}
-          >
-            {label}
-          </p>
-          {isComingSoon && (
-            <span className="flex-center inline-block h-5 whitespace-nowrap rounded-sm bg-white/20 px-1 font-oxanium text-xs capitalize text-white/50 backdrop-blur-2xl">
-              coming soon
-            </span>
-          )}
-        </div>
-      );
-    }, [icon, hasLink, handleClick, labelClassName, label, isComingSoon, size]);
-
-    return hasLink ? (
-      <a href={url} target="_blank" rel="noopener noreferrer">
-        {renderContent()}
+    // A logo link keeps its box and grows its hit area towards 44 px on coarse pointers (RWD-06), only into space that is
+    // nobody's (useFittedTapArea).
+    return anchorProps ? (
+      // With a mouse, a text link's own box takes no press either (only its words do, above).
+      <a
+        {...anchorProps}
+        ref={icon ? logoRef : undefined}
+        className={icon ? `relative block tap-area ${FITTED_TAP_AREA}` : 'pointer-events-none coarse:pointer-events-auto'}
+      >
+        {content}
       </a>
     ) : (
-      renderContent()
+      content
     );
   },
 );
@@ -127,19 +134,16 @@ SpectrumLink.displayName = 'SpectrumLink';
 
 const SpectrumItem = memo(
   forwardRef<HTMLDivElement, SpectrumItemProps>(
-    ({ item, onClick, onHover, className, executeSpectrumRoute, updateUrlAndExecute, routeConfigs, isSponsor }, ref) => {
+    (
+      { item, onHover, className, executeSpectrumRoute, updateUrlAndExecute, routeConfigs, isSponsor, loadImages = true },
+      ref,
+    ) => {
       const { title, titleCn, icon, links, linksClassName, className: itemClassName } = item;
-      const [currentPage, setCurrentPage] = useState(0);
+      const [linkPages, setLinkPages] = useAtom(linkPagesAtom);
+      const currentPage = linkPages[title] ?? 0;
       const linksPerPage = 21;
-
-      const { trackEvent } = useGA();
-
       const onMouseEnter = () => {
         onHover?.();
-        trackEvent({
-          name: GA_EVENT_NAMES.SPECTRUM_HOVER,
-          label: title,
-        });
       };
 
       const totalLinks = links?.length ?? 0;
@@ -151,9 +155,9 @@ const SpectrumItem = memo(
           e.preventDefault();
           e.stopPropagation();
           if (totalPages === 0) return;
-          setCurrentPage((prev) => (prev + 1) % totalPages);
+          setLinkPages((pages) => ({ ...pages, [title]: ((pages[title] ?? 0) + 1) % totalPages }));
         },
-        [totalPages],
+        [totalPages, setLinkPages, title],
       );
 
       const { visibleLinks, showMoreButton, buttonText } = useMemo(() => {
@@ -188,9 +192,9 @@ const SpectrumItem = memo(
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.3,
+              duration: DURATION.base,
               delay: index * 0.05,
-              ease: 'easeOut',
+              ease: SECTIONS.spectrumLinksEase,
             }}
           >
             <SpectrumLink
@@ -198,10 +202,11 @@ const SpectrumItem = memo(
               executeSpectrumRoute={executeSpectrumRoute}
               updateUrlAndExecute={updateUrlAndExecute}
               routeConfigs={routeConfigs}
+              loadImage={loadImages}
             />
           </motion.div>
         ));
-      }, [visibleLinks, safePage, executeSpectrumRoute, updateUrlAndExecute, routeConfigs]);
+      }, [visibleLinks, safePage, executeSpectrumRoute, updateUrlAndExecute, routeConfigs, loadImages]);
 
       // Keep the supporting institutions visible together in three rows.
       const sponsorFirstRowLinks = useMemo(() => {
@@ -212,9 +217,9 @@ const SpectrumItem = memo(
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.3,
+              duration: DURATION.base,
               delay: index * 0.05,
-              ease: 'easeOut',
+              ease: SECTIONS.spectrumLinksEase,
             }}
           >
             <SpectrumLink
@@ -222,15 +227,16 @@ const SpectrumItem = memo(
               executeSpectrumRoute={executeSpectrumRoute}
               updateUrlAndExecute={updateUrlAndExecute}
               routeConfigs={routeConfigs}
+              loadImage={loadImages}
             />
           </motion.div>
         ));
-      }, [isSponsor, visibleLinks, safePage, executeSpectrumRoute, updateUrlAndExecute, routeConfigs]);
+      }, [isSponsor, visibleLinks, safePage, executeSpectrumRoute, updateUrlAndExecute, routeConfigs, loadImages]);
 
       return (
+        // Not a control: its links and "more" are. (It took a click handler that no item ever set.)
         <div
           ref={ref}
-          onClick={onClick}
           onMouseEnter={onMouseEnter}
           className={cn(
             'spectrum-item relative cursor-pointer overflow-visible p-4 text-foreground',
@@ -261,7 +267,7 @@ const SpectrumItem = memo(
               <h4 className={cn('spectrum-title-cn bilingual-font mt-2 text-xl/6 font-bold capitalize', isSponsor && 'hidden')}>
                 {titleCn}
               </h4>
-              <div className={cn('spectrum-links-container flex flex-col', isSponsor ? 'mt-6 w-full' : 'mt-5')}>
+              <div className={cn('spectrum-links-container flex flex-col', isSponsor ? 'mt-6 w-full wideShort:mt-3' : 'mt-5')}>
                 <AnimatePresence mode="wait">
                   {isSponsor ? (
                     <motion.div
@@ -269,10 +275,11 @@ const SpectrumItem = memo(
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
+                      transition={{ duration: DURATION.fast }}
                       className="flex w-full flex-col"
                     >
-                      <div className="grid w-full grid-cols-7 items-center justify-items-center gap-x-5 gap-y-6 [&_img]:max-h-14 [&_img]:max-w-full [&_img]:object-contain">
+                      {/* Seven logos a row, as the original, at every width of the laptop deck. */}
+                      <div className="grid w-full grid-cols-7 items-center justify-items-center gap-x-5 gap-y-6 wideShort:gap-y-3 [&_img]:max-h-14 [&_img]:max-w-full [&_img]:object-contain">
                         {sponsorFirstRowLinks}
                       </div>
                     </motion.div>
@@ -282,7 +289,7 @@ const SpectrumItem = memo(
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
+                      transition={{ duration: DURATION.fast }}
                       className={linksClassName || 'flex flex-col'}
                     >
                       {spectrumLinks}
@@ -293,7 +300,7 @@ const SpectrumItem = memo(
                   <motion.button
                     onClick={handleMoreClick}
                     className={cn(
-                      'mt-1 flex items-center gap-1 font-poppins text-xs/5 font-medium text-blue opacity-90 transition-colors hover:text-blue/80 hover:opacity-100',
+                      'mt-1 flex items-center gap-1 font-text text-xs/5 font-medium text-data-sky opacity-90 transition-colors tap hover:text-data-sky/80 hover:opacity-100',
                       isSponsor && 'mt-4 self-center',
                     )}
                   >

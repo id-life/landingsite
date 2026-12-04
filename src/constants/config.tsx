@@ -5,62 +5,71 @@ import VisionDecorationLogo_4 from '@/../public/svgs/vision/vision-decoration-lo
 import VisionDecorationLogo_5 from '@/../public/svgs/vision/vision-decoration-logo-5.svg?component';
 import VisionDecorationLogo_6 from '@/../public/svgs/vision/vision-decoration-logo-6.svg?component';
 import { NAV_LIST } from '@/components/nav/nav';
+import { SLOGANS } from '@/content/slogans';
+import { themes } from '@/styles/tokens';
 import { ReactNode } from 'react';
 
-export const CAROUSEL_ITEMS: { text?: string; cnText?: string; icon: ReactNode; textClass?: string }[] = [
-  {
-    text: 'Immortal Dragons is a purpose-driven longevity fund',
-    icon: <VisionDecorationLogo_1 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
-    textClass: 'mobile:w-[16.25rem] w-[18.125rem]',
+type CarouselItemData = { text?: string; cnText?: string; icon: ReactNode; textClass?: string };
+
+/**
+ * Slogan presentation (icon, width), keyed by the slogan id in src/content/slogans.ts. The desktop widths are in em:
+ * they were drawn for the slogan's own size, so each line breaks where the original design broke it whatever size the
+ * type role gives (in layout units the lines stayed narrow while the text grew, and the last words were cut off).
+ */
+const SLOGAN_VIEW: Record<string, Omit<CarouselItemData, 'text' | 'cnText'>> = {
+  'purpose-driven-fund': {
+    icon: <VisionDecorationLogo_1 className="size-[48px] fill-foreground mobile:size-10" />,
+    textClass: 'mobile:w-[16.25rem] w-[18.125em]',
   },
-  {
-    cnText: '破解永生密码',
-    icon: <VisionDecorationLogo_1 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'crack-immortality-code': {
+    icon: <VisionDecorationLogo_1 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-  {
-    text: 'Igniting longevity revolution',
-    icon: <VisionDecorationLogo_2 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'igniting-revolution': {
+    icon: <VisionDecorationLogo_2 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-  {
-    cnText: '解码生命永恒密码',
-    icon: <VisionDecorationLogo_2 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'decode-eternal-life': {
+    icon: <VisionDecorationLogo_2 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-  {
-    text: 'Catalysing longevity revolution',
-    icon: <VisionDecorationLogo_3 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'catalysing-revolution': {
+    icon: <VisionDecorationLogo_3 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-  {
-    cnText: '突破衰老科学边界',
-    icon: <VisionDecorationLogo_3 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'break-aging-frontiers': {
+    icon: <VisionDecorationLogo_3 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-  {
-    text: 'Setting forth unlimited human healthy lifespan',
-    icon: <VisionDecorationLogo_4 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
-    textClass: 'mobile:w-[15.125rem] w-[17.25rem]',
+  'setting-forth-lifespan': {
+    icon: <VisionDecorationLogo_4 className="size-[48px] fill-foreground mobile:size-10" />,
+    textClass: 'mobile:w-[15.125rem] w-[17.25em]',
   },
-  {
-    cnText: '重塑人类寿命极限',
-    icon: <VisionDecorationLogo_4 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'reshape-lifespan-limit': {
+    icon: <VisionDecorationLogo_4 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-  {
-    text: 'Bringing global awareness of longevity',
-    icon: <VisionDecorationLogo_5 className="size-[48px] fill-foreground stroke-foreground mobile:h-10 mobile:w-[40px]" />,
-    textClass: 'mobile:w-[13.625rem] w-[17.125rem]',
+  'global-awareness': {
+    icon: <VisionDecorationLogo_5 className="size-[48px] fill-foreground stroke-foreground mobile:size-10" />,
+    textClass: 'mobile:w-[13.625rem] w-[17.125em]',
   },
-  {
-    cnText: '连接全球创新网络',
-    icon: <VisionDecorationLogo_5 className="size-[48px] fill-foreground stroke-foreground mobile:h-10 mobile:w-[40px]" />,
+  'connect-innovation-network': {
+    icon: <VisionDecorationLogo_5 className="size-[48px] fill-foreground stroke-foreground mobile:size-10" />,
   },
-  {
-    text: 'Harnessing collective recognition of the significance of Longevity',
-    icon: <VisionDecorationLogo_6 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
-    textClass: 'mobile:w-[17.375rem w-[19.875rem]',
+  'collective-recognition': {
+    icon: <VisionDecorationLogo_6 className="size-[48px] fill-foreground mobile:size-10" />,
+    textClass: 'mobile:w-[17.375rem] w-[19.875em]',
   },
-  {
-    cnText: '加速长寿技术革命',
-    icon: <VisionDecorationLogo_6 className="size-[48px] fill-foreground mobile:h-10 mobile:w-[40px]" />,
+  'accelerate-longevity-tech': {
+    icon: <VisionDecorationLogo_6 className="size-[48px] fill-foreground mobile:size-10" />,
   },
-];
+};
+
+/** Every hero slogan, English and Chinese. */
+export const ALL_CAROUSEL_ITEMS: CarouselItemData[] = SLOGANS.map(({ id, locale, text }) => ({
+  ...(locale === 'en' ? { text } : { cnText: text }),
+  ...SLOGAN_VIEW[id],
+}));
+
+/**
+ * The hero carousel: all twelve slogans, six English and six Chinese, which VerticalCarousel shuffles on every visit,
+ * as on the original (the owner's answer 1A, reversing CON-12).
+ */
+export const CAROUSEL_ITEMS: CarouselItemData[] = ALL_CAROUSEL_ITEMS;
 
 export const CONNECT_PAGE_INDEX = NAV_LIST.findIndex((item) => item.id === 'connect_page');
 export const SPECTRUM_PAGE_INDEX = NAV_LIST.findIndex((item) => item.id === 'spectrum_page');
@@ -76,66 +85,12 @@ export type ValueOf<T> = T[keyof T];
 
 export type BackgroundTheme = ValueOf<typeof BACKGROUND_THEME>;
 
+// Every theme sets every property any of them sets: the phone deck tweens from whatever the last theme left on <html>,
+// so a property one theme omits keeps the previous section's value (Spectrum's 300deg stayed on Insights, Portfolio
+// and the rest after leaving it, where a fresh load draws the gradient at the stylesheet's 90deg).
 export const BACKGROUND_COLORS = {
-  [BACKGROUND_THEME.LIGHT]: {
-    '--gradient-from': '#FFFFFF',
-    '--gradient-to': '#CBD6EA',
-    '--background': '#F0F0F0',
-    '--foreground': '#000000',
-    '--gradient-via': '#e5ebf5',
-    '--gradient-via-percent': '50%',
-    '--audio-player': '#2E2F31',
-    '--audio-content': '#E2E8F4',
-    '--audio-border': '#EEF4FF',
-    '--audio-order': '#ffffff',
-    '--audio-desc': '#222222',
-    '--subscribe-border': '#ffffff',
-    '--subscribe-bg': '#ffffff33',
-  },
-  [BACKGROUND_THEME.BLACK]: {
-    '--gradient-from': '#000000',
-    '--gradient-to': '#000000',
-    '--background': '#000000',
-    '--foreground': '#FFFFFF',
-    '--gradient-via': '#000000',
-    '--gradient-via-percent': '50%',
-    '--audio-player': '#F0F0F0',
-    '--audio-content': '#101010',
-    '--audio-border': '#1C1C1C',
-    '--audio-order': '#222222',
-    '--audio-desc': '#999999',
-    '--subscribe-border': '#57595C80',
-    '--subscribe-bg': '#00000033',
-  },
-  [BACKGROUND_THEME.BLACK_RED]: {
-    '--gradient-from': '#000000',
-    '--gradient-to': '#C111114C',
-    '--background': '#000000',
-    '--foreground': '#F0F0F0',
-    '--gradient-via': '#1E0000',
-    '--gradient-via-percent': '50%',
-    '--audio-player': '#F0F0F0',
-    '--audio-content': '#101010',
-    '--audio-border': '#1C1C1C',
-    '--audio-order': '#222222',
-    '--audio-desc': '#999999',
-    '--subscribe-border': '#57595C80',
-    '--subscribe-bg': '#00000033',
-  },
-  [BACKGROUND_THEME.BLACK_RED_2]: {
-    '--gradient-from': '#000000',
-    '--gradient-to': '#C111114C',
-    '--background': '#000000',
-    '--foreground': '#F0F0F0',
-    '--gradient-via': '#C1111111',
-    '--gradient-via-percent': '80%',
-    '--gradient-rotate': '300deg',
-    '--audio-player': '#F0F0F0',
-    '--audio-content': '#101010',
-    '--audio-border': '#1C1C1C',
-    '--audio-order': '#222222',
-    '--audio-desc': '#999999',
-    '--subscribe-border': '#57595C80',
-    '--subscribe-bg': '#00000033',
-  },
+  [BACKGROUND_THEME.LIGHT]: { ...themes.light, '--gradient-via-percent': '50%', '--gradient-rotate': '90deg' },
+  [BACKGROUND_THEME.BLACK]: { ...themes.black, '--gradient-via-percent': '50%', '--gradient-rotate': '90deg' },
+  [BACKGROUND_THEME.BLACK_RED]: { ...themes.blackRed, '--gradient-via-percent': '50%', '--gradient-rotate': '90deg' },
+  [BACKGROUND_THEME.BLACK_RED_2]: { ...themes.blackRed2, '--gradient-via-percent': '80%', '--gradient-rotate': '300deg' },
 } as const;

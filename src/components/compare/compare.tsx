@@ -5,6 +5,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@/utils';
 import { IconDotsVertical } from '@tabler/icons-react';
 import gsap from 'gsap';
+import Image from 'next/image';
+import { reportMediaError } from '@/lib/report';
+import { DURATION, EASE } from '@/motion/tokens';
+
+import { color } from '@/styles/tokens';
+import { TWIN } from '@/motion/original';
 
 interface CompareProps {
   firstImage?: string;
@@ -113,15 +119,15 @@ export const Compare = ({
                   if (fillRef.current) {
                     gsap.to(fillRef.current, {
                       width: '100%',
-                      duration: 0.5,
-                      ease: 'none',
+                      duration: TWIN.compareGlide,
+                      ease: EASE.linear,
                     });
                   }
                   if (inverseTextRef.current) {
                     gsap.to(inverseTextRef.current, {
                       clipPath: 'inset(0 0% 0 0)',
-                      duration: 0.5,
-                      ease: 'none',
+                      duration: TWIN.compareGlide,
+                      ease: EASE.linear,
                     });
                   }
 
@@ -131,12 +137,12 @@ export const Compare = ({
                   }, 100);
                 })
                 .catch((error) => {
-                  console.error('视频播放失败:', error);
+                  reportMediaError(error, { area: 'media', component: 'compare' });
                   setIsLoading(false);
                 });
             });
           } catch (error) {
-            console.error('视频播放失败:', error);
+            reportMediaError(error, { area: 'media', component: 'compare' });
             setIsLoading(false);
           }
         }
@@ -269,9 +275,26 @@ export const Compare = ({
     [handleMove, autoplay],
   );
 
+  // The keyboard's way to the same comparison (ENG-03): arrows step the divide by 5 %, Home and End go to the ends.
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? 100 : null;
+    if (step === undefined && to === null) return;
+    e.preventDefault();
+    setSliderXPercent((x) => Math.min(100, Math.max(0, to ?? x + (step ?? 0))));
+  }, []);
+
   return (
+    // A slider (ENG-03): named "Compare" for screen readers (nothing drawn), its value the divide's place in percent.
     <div
       ref={sliderRef}
+      role="slider"
+      tabIndex={0}
+      aria-label="Compare"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(sliderXPercent)}
+      onKeyDown={handleKeyDown}
       className={cn('h-[400px] w-[400px] overflow-hidden', className)}
       style={{
         position: 'relative',
@@ -289,7 +312,7 @@ export const Compare = ({
       {isLoading && (
         <div className="absolute inset-0 z-50 flex items-center justify-center">
           <div className="relative h-12 w-44">
-            <div className="loading-text absolute flex h-full w-full items-center justify-center text-[2rem]/[2.5rem] font-semibold text-red-600">
+            <div className="loading-text absolute flex h-full w-full items-center justify-center text-[2rem]/[2.5rem] font-semibold text-accent">
               Loading...
             </div>
             <div
@@ -299,7 +322,7 @@ export const Compare = ({
             >
               Loading...
             </div>
-            <div ref={fillRef} className="absolute z-20 h-full w-0 bg-red-600"></div>
+            <div ref={fillRef} className="absolute z-20 h-full w-0 bg-accent"></div>
           </div>
         </div>
       )}
@@ -307,16 +330,16 @@ export const Compare = ({
       {!isLoading && (
         <AnimatePresence initial={false}>
           <motion.div
-            className="absolute top-0 z-30 m-auto h-full w-[2px] bg-gradient-to-b from-transparent from-[15%] via-[#c11111] to-transparent to-[95%]"
+            className="absolute top-0 z-30 m-auto h-full w-[2px] bg-gradient-to-b from-transparent from-[15%] via-accent to-transparent to-[95%]"
             style={{
               left: `${sliderXPercent}%`,
               top: '0',
               zIndex: 40,
             }}
-            transition={{ duration: 0 }}
+            transition={{ duration: DURATION.instant }}
           >
-            <div className="absolute left-0 top-[43%] z-20 h-full w-36 -translate-y-1/2 bg-gradient-to-r from-[#c11111] via-transparent to-transparent opacity-50 [mask-image:radial-gradient(100px_at_left,white,transparent)]" />
-            <div className="absolute left-0 top-[43%] z-10 h-1/2 w-10 -translate-y-1/2 bg-gradient-to-r from-[#c11111] via-transparent to-transparent opacity-100 [mask-image:radial-gradient(50px_at_left,white,transparent)]" />
+            <div className="absolute left-0 top-[43%] z-20 h-full w-36 -translate-y-1/2 bg-gradient-to-r from-accent via-transparent to-transparent opacity-50 [mask-image:radial-gradient(100px_at_left,white,transparent)]" />
+            <div className="absolute left-0 top-[43%] z-10 h-1/2 w-10 -translate-y-1/2 bg-gradient-to-r from-accent via-transparent to-transparent opacity-100 [mask-image:radial-gradient(50px_at_left,white,transparent)]" />
             <div className="absolute -right-10 top-[43%] h-3/4 w-10 -translate-y-1/2 [mask-image:radial-gradient(100px_at_left,white,transparent)]">
               <MemoizedSparklesCore
                 background="transparent"
@@ -324,7 +347,7 @@ export const Compare = ({
                 maxSize={1}
                 particleDensity={1200}
                 className="h-full w-full"
-                particleColor="#c11111"
+                particleColor={color.accent}
               />
             </div>
             {showHandlebar && (
@@ -347,7 +370,7 @@ export const Compare = ({
               style={{
                 clipPath: `inset(0 ${100 - sliderXPercent}% 0 0)`,
               }}
-              transition={{ duration: 0 }}
+              transition={{ duration: DURATION.instant }}
             >
               {isVideo ? (
                 <video
@@ -363,9 +386,11 @@ export const Compare = ({
                   x-webkit-airplay="allow"
                 />
               ) : (
-                <img
+                <Image
                   alt="first image"
                   src={firstImage}
+                  fill
+                  sizes="220px"
                   className={cn('absolute inset-0 z-20 h-full w-full shrink-0 select-none rounded-2xl', firstImageClassName)}
                   draggable={false}
                 />
@@ -382,7 +407,7 @@ export const Compare = ({
             style={{
               clipPath: `inset(0 0 0 ${sliderXPercent}%)`,
             }}
-            transition={{ duration: 0 }}
+            transition={{ duration: DURATION.instant }}
           >
             {isVideo ? (
               <video
@@ -398,9 +423,11 @@ export const Compare = ({
                 x-webkit-airplay="allow"
               />
             ) : (
-              <img
+              <Image
                 alt="second image"
                 src={secondImage}
+                fill
+                sizes="220px"
                 className={cn('absolute inset-0 h-full w-full shrink-0 select-none rounded-2xl', secondImageClassname)}
                 draggable={false}
               />

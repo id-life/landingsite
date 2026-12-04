@@ -2,27 +2,114 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
+/* Focus: no ring for mouse and touch, a visible ring for keyboard users (WCAG 2.4.7). */
+:focus:not(:focus-visible) {
   outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Without WebGL (the inline probe sets <html data-webgl="0"> while the page is parsed) the poster is the hero and the
+   experience's bar is drawn from the first paint; with WebGL nothing of the first screen is drawn before the loader
+   (owner's answer 7A), so both wait for the experience. */
+/* Without WebGL there is no loader: the server's copy of it (ServerLoader) is never drawn. */
+html[data-webgl='0'] #server-loader {
+  display: none;
+}
+
+html[data-webgl='0'] #hero-poster {
+  visibility: visible;
+  opacity: 1;
+}
+html[data-webgl='0'] header[data-experience-header] {
+  opacity: 1;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -100px;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font:
+    600 14px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  border-radius: 6px;
+}
+
+/* The music player's touch areas (RWD-06): sized to the room around the player (src/components/audio/tapRoom.ts), so they
+   never reach over a neighbouring control. Touch screens only; nothing is drawn. */
+@media (pointer: coarse) {
+  .player-tap::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--tap-t, 0px));
+    right: calc(-1 * var(--tap-r, 0px));
+    bottom: calc(-1 * var(--tap-b, 0px));
+    left: calc(-1 * var(--tap-l, 0px));
+  }
+}
+
+/* 44 px tall to touch, like every control (RWD-06). */
+@media (pointer: coarse) {
+  .skip-link {
+    min-height: 44px;
+  }
+}
+
+/* The phone deck: 14 px in its unit, so it grows with the deck above phone width (two versions, RWD-02). */
+@media (max-width: 768.98px), (max-height: 479.98px), (orientation: portrait) and (max-width: 1024.98px) {
+  .skip-link {
+    font-size: 0.875rem;
+  }
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
+/* Visitors who ask the system for less motion get state changes without CSS animation (MOT-02); src/motion/preference.ts
+   mirrors the same setting for JavaScript (and sets .motion-reduced on <html>). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The deck's page, its scrolled content and everything in it take no transition at all. The rule above gives every
+     element a 0.01 ms transition of every property (the default transition-property is all), so whatever GSAP set and
+     measured at once was still the old value when it was read: a ScrollTrigger refresh measured every section shifted
+     by the scroll, the body kept its old height (the native scroll was clamped short of Connect's new rest), and a
+     1 px resize on Spectrum put the deck on Connect. Swiper's rows keep their 0.01 ms transition: Swiper waits for
+     its transitionend to take the next page. */
+  html,
+  body,
+  #wrapper,
+  #content,
+  #content * {
+    transition: none !important;
+  }
+  #content .swiper-wrapper {
+    transition: transform 0.01ms !important;
+  }
 }
 
 @layer base {
   :root {
-    --background: #f0f0f0;
-    --foreground: #000000;
-    --nav: #f0f0f0;
-    --gradient-from: #ffffff;
-    --gradient-via: #e5ebf5;
-    --gradient-via-percent: 50%;
-    --gradient-to: #cbd6ea;
-    --gradient-rotate: 90deg;
-    --audio-player: #2e2f31;
-    --audio-content: #e2e8f4;
-    --audio-border: #eef4ff;
-    --audio-order: #ffffff;
-    --audio-desc: #222222;
-    --subscribe-border: #ffffff;
-    --subscribe-bg: #ffffff33;
+    /* The section theme (--background, --foreground, --gradient-*, --subscribe-*) and the reading size
+       (--read-body, RWD-09) are tokens: tokens.css. */
     --sqrt2: 1.4142135623730951;
   }
 
@@ -30,23 +117,41 @@
     width: 0.375rem;
   }
 
-  @media (max-width: 768px) {
+  /* The phone tree query (PHONE_TREE_QUERY in src/styles/device-classes.ts; test/device-classes.test.mjs). */
+  @media (max-width: 768.98px), (max-height: 479.98px), (orientation: portrait) and (max-width: 1024.98px) {
     *::-webkit-scrollbar {
       width: 2px;
     }
   }
   *::-webkit-scrollbar-thumb {
-    background-color: #ffffff66;
+    background-color: color-mix(in srgb, var(--color-white) 40%, transparent);
     backdrop-filter: blur(40px);
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #ffffff90;
+    background-color: color-mix(in srgb, var(--color-white) 56.5%, transparent);
+  }
+
+  :root {
+    /* The type unit (scripts/postcss-layout-unit.js): the layout unit, so text has the original's size. The tablet
+       tiers of the experience fix it at 12 px, the original's 1440 px size ((home) Style.tsx). */
+    --t: var(--u);
   }
 
   body {
-    color: #222222;
-    @apply font-poppins;
+    color: var(--color-tone-800);
+    /* Unsized text inherits the type unit, as it inherited the viewport-scaled root before RWD-01. */
+    font-size: var(--t);
+    @apply font-text;
+  }
+
+  /* Chinese runs: CJK punctuation spacing on, Latin-only letter-spacing and case transforms off. Only on .zh-run
+     (the Chinese half of a bilingual label and the few Chinese lines that had it), not on every part marked
+     lang="zh-CN": marking a part for screen readers (ENG-03) restyles nothing. */
+  .zh-run {
+    text-autospace: normal;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .base-background1 {
@@ -59,13 +164,14 @@
   }
 
   .base-background2 {
-    background-image: radial-gradient(#ffffff7f 2px, transparent 0px);
+    background-image: radial-gradient(color-mix(in srgb, var(--color-white) 49.8%, transparent) 2px, transparent 0px);
     background-size: 8px 8px;
   }
 }
 
 @layer components {
-  .nav-item {
+  .nav-item,
+  .nav-page-item {
     &::after {
       content: '';
       position: absolute;
@@ -96,7 +202,7 @@
       width: 0;
       transform: translateX(-50%);
       transition: width 0.3s;
-      background: #ffffff;
+      background: var(--color-white);
     }
 
     &.audio-tab-active,
@@ -117,7 +223,7 @@
       width: 0;
       transform: translateX(-50%);
       transition: width 0.3s;
-      background: #222;
+      background: var(--color-tone-800);
     }
 
     &.podcast-tab-active,
@@ -148,34 +254,51 @@
   }
 
   .list-mark-red-disc li {
-    @apply list-inside list-disc marker:text-2xl/5 marker:text-red-600 marker:content-['->_'] mobile:marker:text-xs/3.5;
+    @apply list-inside list-disc marker:text-2xl/5 marker:text-accent marker:content-['->_'] mobile:marker:text-xs/3.5;
   }
 
   .vision-title {
-    @apply absolute left-1/2 top-20 w-3/4 -translate-x-1/2 text-center font-xirod text-3xl/12;
+    @apply absolute left-1/2 top-20 w-3/4 -translate-x-1/2 text-center font-title text-3xl/12;
     @apply mobile:top-12 mobile:w-[calc(100%-2.5rem)] mobile:p-3 mobile:text-sm/5;
   }
 
   .svg-border {
-    @apply transition-all duration-300 ease-in group-hover:fill-red-600 group-hover:stroke-red-600;
+    @apply transition-all duration-300 ease-in group-hover:fill-accent group-hover:stroke-accent;
   }
 
   .svg-text {
-    @apply transition-all duration-300 ease-in group-hover:fill-red-600;
+    @apply transition-all duration-300 ease-in group-hover:fill-accent;
   }
 
   .svg-icon {
-    @apply transition-all duration-300 ease-in group-hover:stroke-red-600;
+    @apply transition-all duration-300 ease-in group-hover:stroke-accent;
   }
 
+  /* Display strings (nav, section titles, slogans, Connect and Spectrum labels: src/styles/display-strings.ts) in
+     the display face, their Chinese in the Source Han subset, then the system CJK faces (VIS-07). */
   .bilingual-font {
-    /* 设置字体优先级：先尝试 Oxanium (英文)，然后是思源黑体 (中文)，最后是系统默认字体 */
-    font-family: var(--font-oxanium), var(--font-source-han-sans-cn), sans-serif;
+    font-family: var(--font-role-brand);
   }
 
   .bilingual-font-poppins {
-    /* 设置字体优先级：先尝试 poppins (英文)，然后是思源黑体 (中文)，最后是系统默认字体 */
-    font-family: var(--font-poppins), var(--font-source-han-sans-cn), sans-serif;
+    font-family: var(--font-role-brand-text);
+  }
+
+  /* Presence map dots behind the active one (VIS-02): the dot dims, its label stays readable. The label used to take
+     the same 25 % / 50 % opacity, 2.0:1 on the black map; panel-ink-muted is 8.6:1. */
+  /* The label is .map-label (a <p> on the scrolled deck, a <div> holding the badges on the phone, where the old `p`
+     selector dimmed it to 25 % and failed contrast). */
+  .map-dot-dim-soft > :not(.map-label) {
+    opacity: 0.5;
+  }
+
+  .map-dot-dim-strong > :not(.map-label) {
+    opacity: 0.25;
+  }
+
+  .map-dot-dim-soft > .map-label,
+  .map-dot-dim-strong > .map-label {
+    color: var(--color-panel-ink-muted);
   }
 
   .corner-button::before,
@@ -184,7 +307,7 @@
   .corner-button span::after {
     content: '';
     display: block;
-    border-color: var(--corner-border-color, #979797);
+    border-color: var(--corner-border-color, var(--color-tone-380));
     height: var(--corner-border-size, 0.75rem);
     width: var(--corner-border-size, 0.75rem);
     border-width: var(--corner-border-width, 0.125rem);
@@ -211,7 +334,7 @@
   .corner-button:hover::after,
   .corner-button:hover span::before,
   .corner-button:hover span::after {
-    border-color: var(--corner-border-hover-color, #ffffff);
+    border-color: var(--corner-border-hover-color, var(--color-white));
   }
 
   .corner-button-top {
@@ -231,14 +354,14 @@
   }
 
   .corner-button-top:hover {
-    @apply fill-[#b41010] text-[#b41010];
+    @apply fill-accent-hover text-accent-hover;
   }
 
   .corner-button-top:hover::before,
   .corner-button-top:hover::after,
   .corner-button-top:hover span::before,
   .corner-button-top:hover span::after {
-    @apply border-[#b41010];
+    @apply border-accent-hover;
   }
 }
 
@@ -252,7 +375,7 @@
   }
 
   .page-title {
-    @apply font-xirod text-[2.5rem]/[4.5rem] uppercase;
+    @apply font-title text-[2.5rem]/[4.5rem] uppercase;
     @apply whitespace-pre-wrap mobile:-mr-3 mobile:text-xl/7.5;
   }
 
@@ -261,7 +384,7 @@
   }
 
   .processes-clip {
-    background: #222222;
+    background: var(--color-tone-800);
     clip-path: polygon(0.875rem 0, 100% 0, 100% 100%, 0 100%, 0 0.875rem);
   }
 
@@ -279,7 +402,7 @@
 
   .submit-btn {
     clip-path: polygon(0.875rem 0, 100% 0, 100% 100%, 0 100%, 0 0.875rem);
-    @apply relative w-full cursor-pointer bg-red-600 py-3 text-base/5 font-semibold text-white;
+    @apply relative w-full cursor-pointer bg-accent py-3 text-base/5 font-semibold text-white;
     @apply hover:after:opacity-20;
 
     &::after {
@@ -293,7 +416,7 @@
 
   .clip-box {
     position: relative;
-    background: #22222299;
+    background: color-mix(in srgb, var(--color-tone-800) 60%, transparent);
     cursor: pointer;
     transform: rotateY(-5deg) rotateX(8deg);
 
@@ -327,8 +450,9 @@
     transform: translate(-50%, -50%);
     border: 0.7px solid black;
     border-radius: 9999px;
-    width: 7.625rem;
-    height: 2.5rem;
+    /* The SCROLL button's own box (ScrollButton: px floors on tablets, RWD-01). */
+    width: 100%;
+    height: 100%;
   }
 
   .back-button-ripple-init {
@@ -368,10 +492,142 @@
   .podcast-card-clip-inner {
     clip-path: polygon(var(--corner-size) 0, 100% 0, 100% 100%, 0 100%, 0 var(--corner-size));
   }
-  @media (max-width: 768px) {
+  /* The phone tree query (PHONE_TREE_QUERY in src/styles/device-classes.ts; test/device-classes.test.mjs). */
+  @media (max-width: 768.98px), (max-height: 479.98px), (orientation: portrait) and (max-width: 1024.98px) {
     .podcast-card-clip {
       --corner-size: 16px;
       --border-width: 1px;
+    }
+  }
+}
+
+/*
+ * Insights on a short laptop window (RWD-03): the column fits between the nav and the footer slogan, continuously, with
+ * no step at any height. Kept here, in the one style sheet the layout loads: a style sheet imported by the component
+ * reordered the compiled CSS chunks and moved other rules by a pixel.
+ *
+ * Only where the original's column does not fit there. The whole block sits behind one media query that is exactly that
+ * condition, on the laptop deck below 1540 px wide (where the wrapper has no scale of its own): the column's text
+ * (INSIGHTS_TEXT units) plus the nav and slogan bands (7.75 units and 48 px) is taller than the window, with the unit
+ * 0.8333vw. Everywhere else nothing below applies, not even an identity scale (a scale of 1 still makes the wrapper its
+ * own layer, and the browser rasterises the dot background under it a shade differently).
+ *
+ * 1. The room: the nav's drawn bottom is 5.25 units; the slogan is 2.5 units from the bottom and 48 px tall.
+ * 2. The shortfall: the column's drawn text height minus the room.
+ * 3. Spacing first, on the three real gaps only, down to his smallest gap (0.75 units, his heading-to-cards in the
+ *    bottom rows), in fixed shares of the 2.25 units they can give: the column gap 2.25 -> 0.75, NEWS & TALKS heading to
+ *    cards 1.25 -> 0.75, the news card row gap 1 -> 0.75. The news slide's height is not spacing and is untouched.
+ * 4. Then a uniform scale of the column for what spacing cannot give, room / text, never below 0.935. A length ratio
+ *    in pure CSS: tan(atan2(a, b)) = a / b (Safari 15.4, Chrome 111, Firefox 108); a browser without it gets the spacing
+ *    alone.
+ * 5. Then the column moves (translate) only as far as needed to keep its text between the nav and the slogan. Below the
+ *    floor the text starts under the nav and the rest stays under the slogan (1366 wide: under about 639 px tall; 1280
+ *    wide: under about 602 px).
+ *
+ * INSIGHTS_TEXT = 49.51 units: the column's drawn text height at full spacing, from the NEWS & TALKS heading's top to
+ * the last line of the bottom rows, measured on the original and the build (563.6 px at 1366 wide). It is written twice,
+ * in the media query (a media query cannot read a custom property) and in --insights-text; test/insights-fit.test.mjs
+ * keeps the two equal. It is tied to the feed: the news slide is as tall as the tallest news page, today page 6 with
+ * 199.2 px cards where the others have 185. If a longer title makes that page's cards taller, the column is that much
+ * taller than this constant says and the fit is off by as much: at 1366x641 a card may grow by about 1 px before the
+ * text reaches the nav or the slogan again. Re-measure it at 1366x641 on the tallest news page when the feed changes.
+ */
+@media screen(notMobile) {
+  @media (max-width: 1539.98px) and (max-height: calc((49.51 + 7.75) * 0.8333vw + 48px)) {
+    .insights-fit {
+      --insights-text: calc(var(--u) * 49.51);
+      /* Where the text lies against the column's content box: it starts 2.24 units above it (the news row's pull-up
+         less the heading's own line) and ends 1.22 units above its bottom (the bottom cards' inner room). */
+      --insights-text-above: calc(var(--u) * 2.24);
+      --insights-text-below: calc(var(--u) * 1.22);
+
+      --insights-room: calc(100vh - var(--u) * 7.75 - 48px);
+      --insights-short: max(0px, calc(var(--insights-text) - var(--insights-room)));
+      --insights-give: min(var(--insights-short), calc(var(--u) * 2.25));
+      --insights-col-gap: calc(var(--u) * 2.25 - var(--insights-give) * 1.5 / 2.25);
+      --insights-news-gap: calc(var(--u) * 1.25 - var(--insights-give) * 0.5 / 2.25);
+      --insights-card-gap: calc(var(--u) - var(--insights-give) * 0.25 / 2.25);
+      --insights-fit: 1;
+    }
+
+    @supports (scale: tan(atan2(1px, 1px))) {
+      .insights-fit {
+        --insights-fit: clamp(0.935, tan(atan2(var(--insights-room), calc(var(--insights-text) - var(--insights-give)))), 1);
+      }
+    }
+
+    .insights-fit {
+      /* The content box after spacing, its centre on the column's centre (the original's), and the text's reach above
+         and below that centre once scaled. */
+      --insights-box: calc(
+        var(--insights-text) - var(--insights-give) - var(--insights-text-above) + var(--insights-text-below)
+      );
+      --insights-up: calc(var(--insights-fit) * (var(--insights-box) / 2 + var(--insights-text-above)));
+      --insights-down: calc(var(--insights-fit) * (var(--insights-box) / 2 - var(--insights-text-below)));
+      --insights-centre: calc(50vh + var(--u) * 0.5);
+      /* On the column's wrapper, which is the column's box (the column's top margin collapses into it), so the scale
+         is about the column's centre. */
+      translate: 0
+        clamp(
+          calc(var(--u) * 5.25 - var(--insights-centre) + var(--insights-up)),
+          0px,
+          calc(100vh - var(--u) * 2.5 - 48px - var(--insights-centre) - var(--insights-down))
+        );
+      scale: var(--insights-fit);
+    }
+  }
+}
+
+/*
+ * Insights on a very wide window (RWD-03), from 1920 px wide where the column carries his 0.85 scale. The column's text
+ * scales with the width and is centred on the window's height, so on a window wider than about 2.3:1 (3440x1440,
+ * 2560x1080, 1920x800) NEWS & TALKS reaches the nav's labels, while the podcast cards already reach the section arrows:
+ * there is no room to move the column, only to close it up. There, and only there, its three gaps give way as on a
+ * short laptop window (the column gap 2.25 -> 0.75 units, heading to cards 1.25 -> 0.75, card rows 1 -> 0.75, in the
+ * same shares), symmetrically about its centre, just enough to leave one unit between the nav and the heading. Measured
+ * on the original and the build, in units of the laptop deck (0.8333vw): the drawn text starts 20.70 units above the
+ * window's centre and the nav's labels end 4.42 units from the top, so the gaps start to give where the window is
+ * 2 x (20.70 + 4.42 + 1) = 52.24 units tall; up to there nothing below applies. A gap closed by g draws 0.85 g shorter,
+ * half of it at the top. Once the gaps are at 0.75 units (shorter than 48.33 units: 3440x1380, 2560x1030) the heading
+ * comes closer again and then meets the nav. test/insights-fit.test.mjs keeps the media query and the give equal.
+ */
+@media screen(notMobile) {
+  @media (min-width: 1920px) and (max-height: calc(2 * (20.7 + 4.42 + 1) * 0.8333vw)) {
+    .insights-fit {
+      --insights-give: clamp(0px, calc((var(--u) * (20.7 + 4.42 + 1) - 50vh) * 2 / 0.85), calc(var(--u) * 2.25));
+      --insights-col-gap: calc(var(--u) * 2.25 - var(--insights-give) * 1.5 / 2.25);
+      --insights-news-gap: calc(var(--u) * 1.25 - var(--insights-give) * 0.5 / 2.25);
+      --insights-card-gap: calc(var(--u) - var(--insights-give) * 0.25 / 2.25);
+    }
+  }
+}
+
+/*
+ * Portfolio on a very wide window (RWD-03). The column scales with the width and is centred on the window's height, so
+ * a window wider than 2.188:1 (2560x1080, 3440x1440) is short for it the way a short laptop window is: the original's
+ * heading runs under the nav labels and its contact pill under the section arrows. There, and only there, the column
+ * takes the short-window layout of Portfolio.tsx: it is centred under the header, its heading and row gaps close to
+ * half, and the pill moves right of the arrows, by 12.25 units (half the arrows, half the pill and the 2.9-unit gap
+ * that 140 px leaves at 1366 wide). 2.188 is where the pill meets the arrows, measured in units of the laptop deck
+ * (0.8333vw): the pill's bottom is 22.17 units below the window's centre and the arrows' top 5.25 units above its
+ * bottom, so they meet where the window is 2 x 27.42 = 54.84 units tall (the heading meets the nav later, from 2.31).
+ * Written here rather than as Tailwind variants in Portfolio.tsx: those variants reordered the compiled utilities and
+ * moved unrelated text by a fraction of a pixel.
+ */
+@media screen(notMobile) {
+  @media (max-height: calc(54.84 * 0.8333vw)) {
+    .portfolio-wide {
+      padding-top: var(--site-header-h, 0px);
+    }
+    .portfolio-wide > .page2-fund {
+      margin-top: calc(var(--u) * 1.5);
+    }
+    .portfolio-wide > .page2-fund > div {
+      gap: var(--u);
+    }
+    .portfolio-wide > .page2-contact {
+      position: relative;
+      left: calc(var(--u) * 12.25);
     }
   }
 }

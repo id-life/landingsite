@@ -1,4 +1,4 @@
-import { P5CanvasInstance } from '@p5-wrapper/react';
+import type { P5CanvasInstance } from './P5Canvas';
 import P5 from 'p5';
 import { MySketchProps } from './DynamicParticleGL';
 
@@ -179,6 +179,16 @@ export class Particle {
     this.currentSize = p5.lerp(this.currentSize, targetSize, 0.1);
     p5.strokeWeight(this.currentSize);
     p5.point(this.pos.x, this.pos.y);
+  }
+
+  /** Reduced motion (MOT-02): the particle as it rests at its target, without the flight there or the wander. */
+  public settle() {
+    this.pos.x = this.target.x;
+    this.pos.y = this.target.y;
+    this.vel.mult(0);
+    this.distToTarget = 0;
+    this.currentColor = this.endColor;
+    this.currentSize = this.config.particleSize;
   }
 
   public kill() {

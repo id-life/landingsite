@@ -1,0 +1,28 @@
+name: End-to-end preview checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DEPLOY_ENV: uat
+      NEXT_PUBLIC_ANALYTICS_ENABLED: '0'
+      NEXT_TELEMETRY_DISABLED: '1'
+      AUDIT_SITE: http://127.0.0.1:3000
+      SITE_REPO: ${{ github.workspace }}
+      IDLIFE_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci && npm ci --prefix e2e
+      - run: npx --prefix e2e playwright install --with-deps chromium
+      - run: npm run build
+      - name: Run against the local production build
+        run: |
+          npm start -- -H 127.0.0.1 > "$RUNNER_TEMP/site.log" 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 2 --fail --silent "$AUDIT_SITE" --output /dev/null
+          npm --prefix e2e test -- --grep @guard

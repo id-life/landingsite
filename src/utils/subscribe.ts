@@ -1,29 +1,46 @@
-import { GA_EVENT_NAMES } from '@/constants/ga';
-import { trackEvent } from '@/hooks/useGA';
-import jsonp from '@/utils/jsonp';
+import { parseSubscribeAnswer, SUBSCRIBE_MESSAGES, SubscribeResult } from '@/lib/newsletter/result';
+import { getTurnstileToken } from '@/lib/newsletter/turnstile-client';
 
-const MAILCHIMP_ENDPOINT = 'https://life.us11.list-manage.com/subscribe/post-json';
+export type { SubscribeCode, SubscribeResult } from '@/lib/newsletter/result';
 
-type SubscribeResult = 'success' | 'already_subscribed' | 'error' | 'timeout';
+/** The browser gives up after 6 s: past that a visitor should see that it failed instead of watching a spinner. */
+export const SUBSCRIBE_TIMEOUT_MS = 6000;
 
-function resultOf(response: { result?: string; msg?: string } | undefined): SubscribeResult {
-  if (response?.result === 'success') return 'success';
-  return /already subscribed/i.test(response?.msg ?? '') ? 'already_subscribed' : 'error';
-}
+export type SubscribeFields = {
+  email: string;
+  /** Honeypot value (people leave it empty). */
+  website?: string;
+  placement?: string;
+  token?: string;
+};
 
 /**
- * Send a newsletter sign-up to Mailchimp and record how it ended.
- *
- * `subscribe_letter` fires when the form is submitted, whatever happens next, so on its own it
- * overstates sign-ups. `subscribe_result` says whether Mailchimp accepted the address.
- * The returned promise behaves exactly like the underlying JSONP request.
+ * Submit one address to the site's own POST /api/subscribe (ENG-09) and report the typed result. The browser no
+ * longer contacts Mailchimp (the old JSONP GET put the address in a script URL). Never throws.
  */
-export function postSubscribe(querystring: string, source: string): Promise<any> {
-  const request = jsonp(`${MAILCHIMP_ENDPOINT}?${querystring}`);
-  const track = (result: SubscribeResult) => trackEvent({ name: GA_EVENT_NAMES.SUBSCRIBE_RESULT, label: source, result });
-  request.then(
-    (response) => track(resultOf(response)),
-    () => track('timeout'),
-  );
-  return request;
+export async function subscribeNewsletter(fields: SubscribeFields): Promise<SubscribeResult> {
+  const token = fields.token ?? (await getTurnstileToken());
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SUBSCRIBE_TIMEOUT_MS);
+  try {
+    const res = await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...fields, token }),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      body = null;
+    }
+    return parseSubscribeAnswer(body);
+  } catch (error) {
+    if (controller.signal.aborted) return { ok: false, code: 'timeout', message: SUBSCRIBE_MESSAGES.timeout };
+    return { ok: false, code: 'error', message: SUBSCRIBE_MESSAGES.error };
+  } finally {
+    clearTimeout(timer);
+  }
 }

@@ -13,9 +13,11 @@ import { useMutationCharacterRelation } from '@/hooks/useMutationCharacterRelati
 import CloseSVG from '@/../public/svgs/close-3.svg?component';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { isBePartOfItShowAtom, isBePartOfItSubmittedAtom } from '@/atoms/character-relation';
-import { useGA } from '@/hooks/useGA';
-import { GA_EVENT_NAMES } from '@/constants/ga';
+import { trackOutbound } from '@/lib/analytics/outbound';
+import { track } from '@/lib/analytics/track';
+import HoneypotField from '@/components/forms/HoneypotField';
 import { Form, FormSubmitHandler, useForm } from 'react-hook-form';
+import { u } from '@/utils/layout-unit';
 
 const CHARACTER_RELATION_PLAIN_DATA: CharacterRelation = {
   character: '',
@@ -29,15 +31,19 @@ interface BePartOfItProps {
 
 interface BePartOfItFormValues {
   visitor: string;
+  /** Honeypot (ENG-09): people never fill it; a filled one means a bot, and nothing is sent. */
+  website?: string;
   [key: `introducer_${number}`]: string;
 }
 
 const REQUIRED_ERROR_MESSAGE = 'Please enter name';
+/** Names are trimmed and capped before they are sent (the API also feeds a public graph). */
+const MAX_NAME_LENGTH = 80;
+const cleanName = (name: string) => name.trim().replace(/\s+/g, ' ').slice(0, MAX_NAME_LENGTH);
 
 const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
   const { onCountdownEnd, onClose } = props;
 
-  const { trackEvent } = useGA();
   const isMobile = useIsMobile();
   const isBePartOfItShow = useAtomValue(isBePartOfItShowAtom);
   const setIsBePartOfItSubmitted = useSetAtom(isBePartOfItSubmittedAtom);
@@ -86,21 +92,27 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
   const onFormSubmit: FormSubmitHandler<BePartOfItFormValues> = ({ data, event }) => {
     event?.preventDefault();
     if (isMutationPending || isMutationSuccess) return;
+    if (data.website) return;
 
     const relationData: CharacterRelationData = {
-      character,
-      relation: relation.filter((rel) => !!rel.character),
+      character: cleanName(character),
+      relation: relation.map((rel) => ({ ...rel, character: cleanName(rel.character) })).filter((rel) => !!rel.character),
     };
-
-    trackEvent({ name: GA_EVENT_NAMES.IN_SUBMIT });
+    if (!relationData.character) return;
 
     addCharacterRelationData(relationData, {
+      // DATA-03: counted only once the API accepted it (it used to fire on every attempt).
+      onSuccess: () => track('relation_submit'),
       onSettled: () => (isSubmittingRef.current = false),
     });
   };
 
   const handleLinkClick = () => {
-    trackEvent({ name: GA_EVENT_NAMES.IN_LINK });
+    trackOutbound('https://agingbiotech.info/people/', 'outbound_click', {
+      link_type: 'other',
+      item_id: 'agingbiotech_people',
+      placement: 'influence_network',
+    });
   };
 
   const handleClose = () => {
@@ -127,14 +139,14 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
       submittedMsgTimelineRef.current.clear();
       if (isMobile) {
         submittedMsgTimelineRef.current.to(submittedMsgRef.current, {
-          bottom: '4.875rem',
+          bottom: u(4.875),
           translateY: '100%',
           opacity: 1,
           zIndex: 30,
         });
       } else {
         submittedMsgTimelineRef.current.to(submittedMsgRef.current, {
-          top: '2.5rem',
+          top: u(2.5),
           opacity: 1,
         });
       }
@@ -162,17 +174,21 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
       className={cn(
         isMobile ? '' : 'be-part-of-it-clip',
         'fixed -bottom-[16.5rem] left-1/2 z-[20] translate-x-[-50%] border-2 border-solid border-white bg-white/40 p-10 pt-9 backdrop-blur',
-        '-bottom-full mobile:w-full mobile:p-8 mobile:py-5',
+        // Never wider than the window.
+        '-bottom-full max-w-[calc(100vw_-_2rem)] mobile:w-full mobile:max-w-none mobile:p-8 mobile:py-5',
+        // A phone on its side: the panel fills the window and reaches the page's header (z 100), so it lies over it,
+        // as on the original's phone version (else the logo is drawn over its title and the menu over its close).
+        'shortScreen:z-[101]',
         isMobile && isMutationSuccess && 'mobile:z-[30]',
       )}
     >
-      <div className="font-oxanium text-3xl font-bold tracking-normal">BE PART OF IT</div>
+      <div className="font-display text-3xl font-bold tracking-normal">BE PART OF IT</div>
 
       {/* submit msg */}
       <div
         ref={submittedMsgRef}
         className={cn(
-          'fixed -top-17 left-1/2 z-[30] w-max -translate-x-1/2 rounded-full bg-[#148D02] px-5 py-1 text-center font-poppins text-xs/5 font-semibold tracking-normal text-white opacity-0',
+          'fixed -top-17 left-1/2 z-[30] w-max -translate-x-1/2 rounded-full bg-data-leaf px-5 py-1 text-center font-text text-xs/5 font-semibold tracking-normal text-white opacity-0',
           'mobile:bottom-0 mobile:left-1/2 mobile:top-auto mobile:-z-10 mobile:min-w-[19.4375rem] mobile:max-w-[calc(100%-4rem)] mobile:-translate-x-1/2',
         )}
       >
@@ -183,16 +199,24 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
         </span>
       </div>
 
-      {/* close */}
-      <div
-        className={cn('absolute right-6 top-6 flex cursor-pointer fill-black', isMutationPending && 'cursor-not-allowed')}
+      {/* close: a real button (keyboard and name), drawn as the div was; a 44 px box on a touch screen (RWD-06) */}
+      <button
+        type="button"
+        aria-label="Close"
+        className={cn(
+          'absolute right-6 top-6 flex cursor-pointer items-center justify-center fill-black tap',
+          isMutationPending && 'cursor-not-allowed',
+        )}
         onClick={handleClose}
         onPointerDown={() => (isSubmittingRef.current = true)}
       >
-        <CloseSVG className="size-5" />
-      </div>
+        <CloseSVG className="size-5" aria-hidden="true" />
+      </button>
 
-      <Form control={form.control} className="mt-6 flex w-full flex-col items-end mobile:mt-4" onSubmit={onFormSubmit}>
+      <Form control={form.control} className="relative mt-6 flex w-full flex-col items-end mobile:mt-4" onSubmit={onFormSubmit}>
+        <HoneypotField {...form.register('website')} />
+        {/* Medium windows (600-839 px): the two inputs share the panel's width instead of keeping 409 px each, which
+            pushed the second one out of the window at 820 px. */}
         <div className={cn('flex w-full gap-x-[4.75rem]', 'mobile:flex-col')}>
           <BePartOfItInput
             key="visitor-input"
@@ -200,7 +224,7 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
             placeholder="Enter your name"
             value={character}
             disabled={isMutationPending || isMutationSuccess}
-            wrapperClassName={form.formState.errors.visitor && 'mobile:mt-5'}
+            wrapperClassName={cn(form.formState.errors.visitor && 'mobile:mt-5')}
             error={form.formState.errors.visitor}
             {...form.register('visitor', {
               required: REQUIRED_ERROR_MESSAGE,
@@ -231,15 +255,17 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
         </div>
 
         <div className={cn('flex w-full items-center justify-between gap-x-10', 'mobile:flex-col-reverse')}>
-          <div className="font-poppins text-xs font-medium tracking-normal text-black/50 mobile:mt-3">
+          <div className="font-text text-xs font-medium tracking-normal text-ink-muted mobile:mt-3">
             This page is a derived work from{' '}
             <a
               href="https://agingbiotech.info/people/"
               target="_blank"
               onClick={handleLinkClick}
               className={cn(
-                'relative text-red-600',
-                'after:absolute after:inset-x-0 after:bottom-0 after:block after:h-px after:origin-left after:scale-x-0 after:bg-red-600 after:transition after:duration-300 hover:after:scale-x-100',
+                // Inline in the sentence, as the original; the hit area grows to 44 px on touch screens through
+                // ::before (RWD-06), so the line spacing stays the original's.
+                'relative text-accent tap-area',
+                'after:absolute after:inset-x-0 after:bottom-0 after:block after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition after:duration-300 hover:after:scale-x-100',
               )}
             >
               https://agingbiotech.info/people/
@@ -249,18 +275,18 @@ const BePartOfIt = forwardRef<HTMLDivElement, BePartOfItProps>((props, ref) => {
 
           <div
             className={cn(
-              'footer-submit-clip relative mt-1.5 w-[10.5rem] flex-shrink-0 bg-red-600 text-white mobile:w-[5.625rem]',
+              'footer-submit-clip relative mt-1.5 w-[10.5rem] flex-shrink-0 bg-accent text-white mobile:w-[5.625rem]',
               'mobile:mt-3.5 mobile:w-full',
             )}
             onPointerDown={() => (isSubmittingRef.current = true)}
           >
             {isMutationPending ? (
-              <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center bg-red-600">
+              <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center bg-accent">
                 <LoadingSVG className="w-6 animate-spin stroke-white stroke-[3]" />
               </div>
             ) : null}
             {isMutationSuccess ? (
-              <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center bg-red-600 font-bold">
+              <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center bg-accent font-bold">
                 <CheckedSVG className="w-6 stroke-white stroke-[3]" /> Success
               </div>
             ) : null}

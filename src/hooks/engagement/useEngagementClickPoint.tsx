@@ -1,9 +1,15 @@
-import { activeBookDotAtom, activeMeetingDotAtom, activeSponsorDotAtom, toggleDotIndex } from '@/atoms/engagement';
+import {
+  activeBookDotAtom,
+  activeMeetingDotAtom,
+  activeSponsorDotAtom,
+  toggleDotIndex,
+  tourOpenedDotAtom,
+} from '@/atoms/engagement';
+import { jotaiStore } from '@/atoms/store';
 import { useAtom } from 'jotai';
 import { useThrottle } from '../useThrottle';
 import { useCallback } from 'react';
-import { GA_EVENT_NAMES } from '@/constants/ga';
-import { TrackEventOptions, useGA } from '../useGA';
+import { slugId, track } from '@/lib/analytics/track';
 import { MAP_BOOK_DOTS, MAP_SPONSOR_DOTS, WORLD_MAP_DOTS } from '@/constants/engagement';
 
 export type EngagementClickPointType = 'meeting' | 'book' | 'sponsor';
@@ -18,68 +24,68 @@ export function useEngagementClickPoint(needTrack = true) {
   const [activeBookDot, setActiveBookDot] = useAtom(activeBookDotAtom);
   const [activeSponsorDot, setActiveSponsorDot] = useAtom(activeSponsorDotAtom);
 
-  const { trackEvent } = useGA();
-
+  // DATA-11: a click or tap that opens a dot is one item_inspect per dot per page; hovers are not reported
+  // (they were a stream of presence_view events from every mouse pass over the map).
   const trackEngagementEvent = useCallback(
     (type: EngagementClickPointType, activeDot: number, action: 'click' | 'hover') => {
-      if (!needTrack) return;
-
-      const options: TrackEventOptions = {
-        name: GA_EVENT_NAMES.PRESENCE_VIEW,
-        landingsite_action: action,
-      };
-
+      if (!needTrack || action !== 'click') return;
+      let title: string | undefined;
       switch (type) {
-        case 'meeting':
-          const label = WORLD_MAP_DOTS[activeDot].label;
-          options.label = `${label ? `${label}, ` : ''}${WORLD_MAP_DOTS[activeDot].country}`;
+        case 'meeting': {
+          const dot = WORLD_MAP_DOTS[activeDot];
+          title = `${dot.label ? `${dot.label}, ` : ''}${dot.country}`;
           break;
+        }
         case 'book':
-          options.label = MAP_BOOK_DOTS[activeDot].title;
+          title = MAP_BOOK_DOTS[activeDot].title;
           break;
         case 'sponsor':
-          options.label = MAP_SPONSOR_DOTS[activeDot].title;
+          title = MAP_SPONSOR_DOTS[activeDot].title;
           break;
         default:
           return;
       }
-
-      trackEvent(options);
+      const itemId = `${type}:${slugId(title)}`;
+      track('item_inspect', { item_id: itemId, section_id: 'engagement_page' }, { once: `inspect:${itemId}` });
     },
-    [needTrack, trackEvent],
+    [needTrack],
   );
 
   const handleClickPoint = useCallback(
     (type: EngagementClickPointType, index: number, openState?: boolean) => {
+      // The open card as it is now (the store), not as this render saw it: the tour may have opened or closed one since.
+      const store = jotaiStore;
+      const now = {
+        meeting: store.get(activeMeetingDotAtom),
+        book: store.get(activeBookDotAtom),
+        sponsor: store.get(activeSponsorDotAtom),
+      };
+      // A tap on the point of the card the tour opened keeps it open (the tour is stopped by the same touch).
+      const tour = store.get(tourOpenedDotAtom);
+      const keep = openState === undefined && tour?.type === type && tour.index === index;
+      if (tour) store.set(tourOpenedDotAtom, null);
+      const want = keep ? true : openState;
       if (type === 'meeting') {
-        const newState = openState === undefined ? toggleDotIndex(index, activeMeetingDot) : openState ? index : null;
+        const newState = want === undefined ? toggleDotIndex(index, now.meeting) : want ? index : null;
         setActiveMeetingDot(newState);
         setActiveBookDot(null);
         setActiveSponsorDot(null);
         newState !== null && trackEngagementEvent(type, newState, 'click');
       } else if (type === 'book') {
-        const newState = openState === undefined ? toggleDotIndex(index, activeBookDot) : openState ? index : null;
+        const newState = want === undefined ? toggleDotIndex(index, now.book) : want ? index : null;
         setActiveBookDot(newState);
         setActiveMeetingDot(null);
         setActiveSponsorDot(null);
         newState !== null && trackEngagementEvent(type, newState, 'click');
       } else if (type === 'sponsor') {
-        const newState = openState === undefined ? toggleDotIndex(index, activeSponsorDot) : openState ? index : null;
+        const newState = want === undefined ? toggleDotIndex(index, now.sponsor) : want ? index : null;
         setActiveSponsorDot(newState);
         setActiveMeetingDot(null);
         setActiveBookDot(null);
         newState !== null && trackEngagementEvent(type, newState, 'click');
       }
     },
-    [
-      activeMeetingDot,
-      activeBookDot,
-      activeSponsorDot,
-      setActiveMeetingDot,
-      setActiveBookDot,
-      setActiveSponsorDot,
-      trackEngagementEvent,
-    ],
+    [setActiveMeetingDot, setActiveBookDot, setActiveSponsorDot, trackEngagementEvent],
   );
 
   const handleMouseEnterCallback = useCallback(

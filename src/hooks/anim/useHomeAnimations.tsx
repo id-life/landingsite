@@ -1,12 +1,13 @@
 import { currentPageAtom } from '@/atoms';
 import { NAV_LIST } from '@/components/nav/nav';
 import { PAGE_CONFIGS, PAGE_IDS, type PageConfig } from '@/constants/pages';
-import { SCROLL_SMOOTHER_DEFAULTS, THEME_TRANSITION_DEFAULTS, THEME_TRANSITIONS } from '@/utils/gsap-config';
+import { THEME_TRANSITION_DEFAULTS, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { useSetAtom } from 'jotai';
 import { useCallback } from 'react';
+import { reportError } from '@/lib/report';
+import { beats } from '@/motion/tokens';
 
 // 背景点阵过渡配置
 const BG_TRANSITION = {
@@ -51,7 +52,7 @@ const THEME_HANDLERS = {
       root,
       {
         ...THEME_TRANSITIONS[PAGE_IDS.SPECTRUM],
-        duration: 1,
+        duration: beats(1),
         ease: THEME_TRANSITION_DEFAULTS.ease,
       },
       '<',
@@ -125,7 +126,7 @@ export function useHomeAnimations() {
       applyThemeAnimation(timeline, config);
       return timeline;
     } catch (error) {
-      console.error(`Failed to create animation for page ${config.id}:`, error);
+      reportError(error, { area: 'animation', step: 'create_section_timeline', section: config.id });
       return null;
     }
   });
@@ -133,15 +134,13 @@ export function useHomeAnimations() {
   // 初始化所有动画
   const initializeAnimations = contextSafe(() => {
     try {
-      // 初始化 ScrollSmoother
-      ScrollSmoother.create(SCROLL_SMOOTHER_DEFAULTS);
-
+      // The ScrollSmoother is created before the sections' ScrollTriggers, by ScrollSmootherRoot (Home.tsx).
       // 基于配置创建所有页面动画
       PAGE_CONFIGS.forEach((config, index) => {
         createConfigBasedAnimation(config, index);
       });
     } catch (error) {
-      console.error('Failed to initialize animations:', error);
+      reportError(error, { area: 'animation', step: 'initialize' });
     }
   });
 

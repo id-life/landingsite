@@ -4,15 +4,19 @@ import { useState, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Swiper as SwiperType } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
+import { noteRowPage, rowSwiperCreated, useKeptRowPage } from '@/hooks/insights/useKeptRowPage';
+import { rowKeyboardProps } from '@/app/insights/_components/rowKeyboard';
 import { PodcastCard } from '@/app/insights/_components/PodcastCard';
 import { fetchPodcastList } from '@/apis';
 import { useMobileItemsPerPage } from '@/hooks/useMobileItemsPerPage';
+import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
 import { PCNavigationArrowButton, MobileNavigationArrowButton } from '@/app/insights/_components/NavigationArrowButton';
 import MobilePaginationDots from '@/app/insights/_components/MobilePaginationDots';
-import ViewAllButton from '@/app/insights/_components/ViewAllButton';
+import ViewAllButton, { HEADING, HEADING_PHONE } from '@/app/insights/_components/ViewAllButton';
 import { STORAGE_KEY } from '@/constants/storage';
 import { cn } from '@/utils';
-import { useRouter } from 'next/navigation';
+import SectionLoadError from '@/components/common/SectionLoadError';
+import PlatformLink from '@/app/insights/_components/PlatformLink';
 
 export type PodcastItem = {
   id: number;
@@ -35,18 +39,29 @@ type PodcastSectionProps = {
 const COMPACT_ITEMS_PER_PAGE = 2;
 
 export default function PodcastSection({ isMobile = false, compact = false, isVisible = true }: PodcastSectionProps) {
+  // The phone rows' gap between slides (seen during a swipe), in the deck's unit (RWD-02).
+  const phoneGap = usePhoneDeckGap(16);
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
   const [isCompactBeginning, setIsCompactBeginning] = useState(true);
   const [isCompactEnd, setIsCompactEnd] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
-  const swiperRef = useRef<SwiperType>();
-  const compactSwiperRef = useRef<SwiperType>();
+  const swiperRef = useRef<SwiperType>(undefined);
+  const compactSwiperRef = useRef<SwiperType>(undefined);
+  // The page each row shows is kept in the history entry (NAV-02).
+  useKeptRowPage('podcast', swiperRef, !isMobile && !compact);
+  useKeptRowPage('podcast-phone-list', swiperRef, isMobile && !compact);
+  useKeptRowPage('podcast-phone', compactSwiperRef, compact);
   const containerRef = useRef<HTMLDivElement>(null);
   const itemsPerPage = useMobileItemsPerPage(containerRef, isMobile, 156, isVisible); // 播客卡片106 + 间距20 + 30
 
   // 只获取 podcast_id 分类的播客
-  const { data: podcastIDData, isLoading } = useQuery({
+  const {
+    data: podcastIDData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['podcast_list', 'podcast_id'],
     queryFn: () => fetchPodcastList('podcast_id'),
     select: (res) => (res.code === 200 ? res.data : []),
@@ -71,7 +86,6 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
 
   const totalPages = isMobile ? Math.ceil(podcastData.length / itemsPerPage) : 1;
   const totalCompactPages = Math.ceil(podcastData.length / COMPACT_ITEMS_PER_PAGE);
-  const router = useRouter();
 
   const handlePrev = () => {
     swiperRef.current?.slidePrev();
@@ -94,15 +108,13 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
     setCurrentPage(index);
   };
 
+  // The VIEW ALL link navigates; this only marks the return page so Back restores Insights on the phone.
   const handleViewAllClick = () => {
-    if (isMobile) {
-      // Save current page state before navigation for browser back button
-      sessionStorage.setItem(STORAGE_KEY.MOBILE_RETURN_PAGE, 'insights_page');
-      router.push('/podcast');
-    } else window.open('/podcast', '_blank');
+    if (isMobile) sessionStorage.setItem(STORAGE_KEY.MOBILE_RETURN_PAGE, 'insights_page');
   };
 
   const renderContent = () => {
+    if (isError) return <SectionLoadError onRetry={() => void refetch()} />;
     if (isLoading) {
       const skeletonCount = compact ? 2 : isMobile ? 2 : 3;
       return (
@@ -111,10 +123,10 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
             <div key={index} className="w-full space-y-3 bg-white/50 p-5">
               <div className="flex items-start justify-between">
                 <div className="flex-1 space-y-2">
-                  <div className="h-6 w-3/4 animate-pulse rounded bg-gray-800/50" />
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-gray-800/50" />
+                  <div className="h-6 w-3/4 animate-pulse rounded bg-tone-800/50" />
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-tone-800/50" />
                 </div>
-                <div className="h-11 w-11 animate-pulse rounded bg-gray-800/50" />
+                <div className="h-11 w-11 animate-pulse rounded bg-tone-800/50" />
               </div>
             </div>
           ))}
@@ -126,14 +138,19 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
     if (compact) {
       return (
         <Swiper
+          {...rowKeyboardProps}
           className="h-full w-full"
           onSlideChange={(swiper) => {
+            noteRowPage();
             setIsCompactBeginning(swiper.isBeginning);
             setIsCompactEnd(swiper.isEnd);
           }}
-          onBeforeInit={(swiper) => (compactSwiperRef.current = swiper)}
+          onBeforeInit={(swiper) => {
+            compactSwiperRef.current = swiper;
+            rowSwiperCreated(swiper);
+          }}
           slidesPerView={1}
-          spaceBetween={16}
+          spaceBetween={phoneGap}
         >
           {Array.from({ length: totalCompactPages }).map((_, pageIndex) => {
             const pageItems = podcastData.slice(pageIndex * COMPACT_ITEMS_PER_PAGE, (pageIndex + 1) * COMPACT_ITEMS_PER_PAGE);
@@ -155,11 +172,18 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
     if (isMobile) {
       return (
         <Swiper
+          {...rowKeyboardProps}
           className="h-full w-full"
-          onBeforeInit={(swiper) => (swiperRef.current = swiper)}
-          onSlideChange={(swiper) => setCurrentPage(swiper.activeIndex)}
+          onBeforeInit={(swiper) => {
+            swiperRef.current = swiper;
+            rowSwiperCreated(swiper);
+          }}
+          onSlideChange={(swiper) => {
+            setCurrentPage(swiper.activeIndex);
+            noteRowPage();
+          }}
           slidesPerView={1}
-          spaceBetween={16}
+          spaceBetween={phoneGap}
         >
           {Array.from({ length: totalPages }).map((_, pageIndex) => {
             const pageItems = podcastData.slice(pageIndex * itemsPerPage, (pageIndex + 1) * itemsPerPage);
@@ -181,9 +205,14 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
     // Desktop layout: horizontal swiper
     return (
       <Swiper
+        {...rowKeyboardProps}
         className="h-full w-full"
-        onBeforeInit={(swiper) => (swiperRef.current = swiper)}
+        onBeforeInit={(swiper) => {
+          swiperRef.current = swiper;
+          rowSwiperCreated(swiper);
+        }}
         onSlideChange={(swiper) => {
+          noteRowPage();
           setIsBeginning(swiper.isBeginning);
           setIsEnd(swiper.isEnd);
         }}
@@ -202,46 +231,31 @@ export default function PodcastSection({ isMobile = false, compact = false, isVi
   return (
     <div ref={containerRef} className={cn('relative flex flex-col', isMobile && !compact && 'h-full')}>
       {/* Mobile: wrap header + content for vertical centering (not in compact mode) */}
-      <div className={cn(isMobile && !compact && 'flex flex-1 flex-col justify-center overflow-hidden')}>
+      <div className={cn(isMobile && !compact && 'flex flex-1 flex-col overflow-hidden [justify-content:safe_center]')}>
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className={cn('font-oxanium text-[1.625rem]/9 font-semibold uppercase', isMobile && 'text-[26px] leading-9')}>
-              PODCAST
-            </h2>
-            {/* Platform logos */}
+            <h2 className={cn(HEADING, isMobile && HEADING_PHONE)}>PODCAST</h2>
+            {/* Platform logos: on a touch screen each hit area grows towards 44 px into space that is nobody's (PlatformLink); the boxes keep the original's size. */}
             <div className="flex items-center gap-1.5">
-              <a
-                href="https://www.xiaoyuzhoufm.com/podcast/68244dd700fe41f83952e9d8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="opacity-100 transition-opacity hover:opacity-80"
-              >
+              <PlatformLink href="https://www.xiaoyuzhoufm.com/podcast/68244dd700fe41f83952e9d8">
                 <img src="/svgs/podcast/fm_xyz_fill.svg" alt="Xiaoyuzhou FM" className="size-6" />
-              </a>
-              <a
-                href="https://open.spotify.com/show/5j7IvewaR6znPMk4XC4Bvu"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="opacity-100 transition-opacity hover:opacity-80"
-              >
+              </PlatformLink>
+              <PlatformLink href="https://open.spotify.com/show/5j7IvewaR6znPMk4XC4Bvu">
                 <img src="/svgs/podcast/fm_spotify_fill.svg" alt="Spotify" className="size-6" />
-              </a>
-              <a
-                href="https://podcasts.apple.com/cn/podcast/%E4%B8%8D%E6%9C%BD%E7%9C%9F%E9%BE%99-immortaldragons/id1815210084?l=en-GB"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="opacity-100 transition-opacity hover:opacity-80"
-              >
+              </PlatformLink>
+              <PlatformLink href="https://podcasts.apple.com/cn/podcast/%E4%B8%8D%E6%9C%BD%E7%9C%9F%E9%BE%99-immortaldragons/id1815210084?l=en-GB">
                 <img src="/svgs/podcast/fm_podcast_fill.svg" alt="Apple Podcasts" className="size-6" />
-              </a>
+              </PlatformLink>
             </div>
           </div>
-          <ViewAllButton onClick={handleViewAllClick} isMobile={isMobile} />
+          <ViewAllButton href="/podcast" onClick={handleViewAllClick} isMobile={isMobile} />
         </div>
 
         {/* Content */}
-        <div className={cn('relative mt-3', !isMobile && 'pr-0')}>
+        {/* Phone deck: the original's 32 px arrows over the cards' edges; in landscape (four narrow cards) the cards are
+            inset by the arrows' width so the arrows do not cover their text. */}
+        <div className={cn('relative mt-3', !isMobile && 'pr-0', compact && totalCompactPages > 1 && 'shortScreen:px-6')}>
           {/* Desktop arrows */}
           {!isMobile && !compact && (
             <PCNavigationArrowButton onClick={handlePrev} disabled={isBeginning} direction="prev" className="-left-5" />

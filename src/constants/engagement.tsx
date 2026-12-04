@@ -1,5 +1,14 @@
 import { ReactNode } from 'react';
-import { AmericaSVG, ChineseSVG, HondurasSVG, SingaporeSVG, ThailandSVG, DenmarkSVG, FranceSVG } from '@/components/svg';
+import AmericaSVG from '@/../public/svgs/engagement/america.svg?component';
+import ChineseSVG from '@/../public/svgs/engagement/chinese.svg?component';
+import HondurasSVG from '@/../public/svgs/engagement/honduras.svg?component';
+import SingaporeSVG from '@/../public/svgs/engagement/singapore.svg?component';
+import ThailandSVG from '@/../public/svgs/engagement/thailand.svg?component';
+import DenmarkSVG from '@/../public/svgs/engagement/denmark.svg?component';
+import FranceSVG from '@/../public/svgs/engagement/france.svg?component';
+import { SECTIONS } from '@/motion/original';
+
+import { color } from '@/styles/tokens';
 
 // pulse animate config
 export type PulseConfig = {
@@ -24,14 +33,14 @@ export const DEFAULT_PULSE_CONFIG: PulseConfig = {
   pulse1: {
     fromRadius: 4,
     toRadius: 12,
-    duration: 1.5,
+    duration: SECTIONS.mapPulse,
   },
   pulse2: {
     fromRadius: 12,
     toRadius: 24,
-    duration: 1.5,
+    duration: SECTIONS.mapPulse,
   },
-  color: '#C11111',
+  color: color.accent,
 };
 
 // ============================================================================
@@ -46,16 +55,13 @@ export const MOBILE_MAP_SCALE = {
 
   // Dot SVG positioning and size for mobile (used in PulseDot component)
   dotSvgSize: 'size-14', // 56px - SVG element size for mobile dots
-  dotSvgPosition: 'absolute left-[-16px] top-[-18px]', // SVG positioning to center the pulse effect
-
-  // Location label text size (Tailwind class: text-X/Y)
-  labelTextClass: 'text-[8px]/[12px]', // 12px
+  dotSvgPosition: 'absolute left-[-1rem] top-[-1.125rem]', // SVG positioning to center the pulse effect
 
   // Region icon size (Tailwind class: size-X)
   regionIconSize: 'size-4', // 16px
 
-  // Badge text size (Tailwind class: text-X/Y)
-  badgeTextClass: 'text-[8px]/[10px]', // 8px
+  // Badge text: the original's 8 px. Labels: MAP_LABEL_CLASS.
+  badgeTextClass: 'text-[8px]/[10px] phoneScaled:text-[0.5rem]/[0.625rem]',
 
   // Badge icon size (Tailwind class: size-X)
   badgeIconSize: 'size-2.5', // 10px
@@ -75,12 +81,12 @@ export const MOBILE_MAP_SCALE = {
   // Content max width
   contentMaxWidth: 'max-w-[12rem]', // 192px
 
-  // Content title text size
-  contentTitleClass: 'text-xs/4', // 14px
+  // Card title: the original's size.
+  contentTitleClass: 'text-xs/4',
 
   // Extra sponsor section dimensions
   extraSponsorWidth: 'w-[12rem]', // 192px
-  extraSponsorTitleClass: 'text-xs/4', // 16px
+  extraSponsorTitleClass: 'text-xs/4', // the original's size
   extraSponsorLogoSize: 'size-[10rem]', // 160px
   extraSponsorMarginTop: '-mt-3',
 };
@@ -203,37 +209,37 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     secondImgs: [
       {
         src: 'https://resources.id.life/engagement/Shanghai-01.webp',
-        alt: 'Shanghai-01.webp',
+        alt: 'The 5th TIMEPIE LONGEVITY FORUM',
       },
       {
         src: 'https://resources.id.life/engagement/Shanghai-02.webp',
-        alt: 'Shanghai-02.webp',
+        alt: 'The 5th TIMEPIE LONGEVITY FORUM',
       },
       {
         src: 'https://resources.id.life/engagement/Shanghai-03.webp',
-        alt: 'Shanghai-03.webp',
+        alt: 'The 5th TIMEPIE LONGEVITY FORUM',
       },
       {
         src: 'https://resources.id.life/engagement/Shanghai-04.webp',
-        alt: 'Shanghai-04.webp',
+        alt: 'The 5th TIMEPIE LONGEVITY FORUM',
       },
     ],
     imgs: [
       {
         src: 'https://resources.id.life/engagement/timepie-2025-01.webp',
-        alt: 'timepie-2025-01.webp',
+        alt: 'The 6th TIMEPIE LONGEVITY FORUM',
       },
       {
         src: 'https://resources.id.life/engagement/timepie-2025-02.webp',
-        alt: 'timepie-2025-02.webp',
+        alt: 'The 6th TIMEPIE LONGEVITY FORUM',
       },
       {
         src: 'https://resources.id.life/engagement/timepie-2025-03.webp',
-        alt: 'timepie-2025-03.webp',
+        alt: 'The 6th TIMEPIE LONGEVITY FORUM',
       },
       {
         src: 'https://resources.id.life/engagement/timepie-2025-04.webp',
-        alt: 'timepie-2025-04.webp',
+        alt: 'The 6th TIMEPIE LONGEVITY FORUM',
       },
     ],
   },
@@ -254,15 +260,15 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     imgs: [
       {
         src: 'https://resources.id.life/engagement/Chiangmai-1.webp',
-        alt: 'Chiangmai-1.webp',
+        alt: 'Edge City Lanna',
       },
       {
         src: 'https://resources.id.life/engagement/Chiangmai-2.webp',
-        alt: 'Chiangmai-2.webp',
+        alt: 'Edge City Lanna',
       },
       {
         src: 'https://resources.id.life/engagement/Chiangmai-3.webp',
-        alt: 'Chiangmai-3.webp',
+        alt: 'Edge City Lanna',
       },
     ],
   },
@@ -288,23 +294,23 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     imgs: [
       {
         src: 'https://resources.id.life/engagement/Singapore-1.webp',
-        alt: 'Singapore-1.webp',
+        alt: 'Founders Longevity Forum Singapore',
       },
       {
         src: 'https://resources.id.life/engagement/Singapore-2.webp',
-        alt: 'Singapore-2.webp',
+        alt: 'Founders Longevity Forum Singapore',
       },
       {
         src: 'https://resources.id.life/engagement/Singapore-3.webp',
-        alt: 'Singapore-3.webp',
+        alt: 'Founders Longevity Forum Singapore',
       },
       {
         src: 'https://resources.id.life/engagement/Singapore-4.webp',
-        alt: 'Singapore-4.webp',
+        alt: 'Founders Longevity Forum Singapore',
       },
       {
         src: 'https://resources.id.life/engagement/Singapore-5.webp',
-        alt: 'Singapore-5.webp',
+        alt: 'Founders Longevity Forum Singapore',
       },
     ],
     extraSponsor: [
@@ -333,23 +339,23 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     imgs: [
       {
         src: 'https://resources.id.life/engagement/Honduras-5.webp',
-        alt: 'Honduras-5.webp',
+        alt: 'Vitalia @ Roatan, Honduras',
       },
       {
         src: 'https://resources.id.life/engagement/Honduras-1.webp',
-        alt: 'Honduras-1.webp',
+        alt: 'Vitalia @ Roatan, Honduras',
       },
       {
         src: 'https://resources.id.life/engagement/Honduras-2.webp',
-        alt: 'Honduras-2.webp',
+        alt: 'Vitalia @ Roatan, Honduras',
       },
       {
         src: 'https://resources.id.life/engagement/Honduras-3.webp',
-        alt: 'Honduras-3.webp',
+        alt: 'Vitalia @ Roatan, Honduras',
       },
       {
         src: 'https://resources.id.life/engagement/Honduras-4.webp',
-        alt: 'Honduras-4.webp',
+        alt: 'Vitalia @ Roatan, Honduras',
       },
     ],
   },
@@ -372,41 +378,41 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     imgs: [
       {
         src: 'https://resources.id.life/engagement/Berkeley-1.webp',
-        alt: 'vitalistbay-1.webp',
+        alt: 'Vitalist Bay Summit',
       },
       {
         src: 'https://resources.id.life/engagement/Berkeley-2.webp',
-        alt: 'vitalistbay-2.webp',
+        alt: 'Vitalist Bay Summit',
       },
       {
         src: 'https://resources.id.life/engagement/Berkeley-3.webp',
-        alt: 'vitalistbay-3.webp',
+        alt: 'Vitalist Bay Summit',
       },
       {
         src: 'https://resources.id.life/engagement/Berkeley-4.webp',
-        alt: 'vitalistbay-4.webp',
+        alt: 'Vitalist Bay Summit',
       },
       {
         src: 'https://resources.id.life/engagement/Berkeley-5.webp',
-        alt: 'vitalistbay-5.webp',
+        alt: 'Vitalist Bay Summit',
       },
       {
         src: 'https://resources.id.life/engagement/Berkeley-6.webp',
-        alt: 'vitalistbay-6.webp',
+        alt: 'Vitalist Bay Summit',
       },
     ],
     extraSponsor: [
       {
         alt: 'Research Project:\nBrain Resilience Mechanism',
         coverUrl: 'https://resources.id.life/engagement/sponsor/sponsor-brain-resilience-1.webp',
-        videoUrl: 'https://resources.id.life/engagement/sponsorsponsor-brain-resilience-1.webm',
+        videoUrl: 'https://resources.id.life/engagement/sponsor/sponsor-brain-resilience-1.webm',
         link: '',
         classNameMobile: '-right-[135%]',
       },
       {
         alt: '',
         coverUrl: 'https://resources.id.life/engagement/sponsor/sponsor-brain-resilience-2.webp',
-        videoUrl: 'https://resources.id.life/engagement/sponsorsponsor-brain-resilience-2.webm',
+        videoUrl: 'https://resources.id.life/engagement/sponsor/sponsor-brain-resilience-2.webm',
         link: '',
         classNamePc: 'top-60',
         classNameMobile: 'top-40 -right-[135%]',
@@ -440,29 +446,29 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     secondImgs: [
       {
         src: 'https://resources.id.life/engagement/London-1.webp',
-        alt: 'London-1.webp',
+        alt: 'Founders Forum Global',
       },
       {
         src: 'https://resources.id.life/engagement/London-2.webp',
-        alt: 'London-21.webp',
+        alt: 'Founders Forum Global',
       },
       {
         src: 'https://resources.id.life/engagement/London-3.webp',
-        alt: 'London-3.webp',
+        alt: 'Founders Forum Global',
       },
     ],
     imgs: [
       {
         src: 'https://resources.id.life/engagement/London-Global-1.webp',
-        alt: 'London-Global-1.webp',
+        alt: 'Founders Longevity Forum London',
       },
       {
         src: 'https://resources.id.life/engagement/London-Global-2.webp',
-        alt: 'London-Global-2.webp',
+        alt: 'Founders Longevity Forum London',
       },
       {
         src: 'https://resources.id.life/engagement/London-Global-3.webp',
-        alt: 'London-Global-3.webp',
+        alt: 'Founders Longevity Forum London',
       },
     ],
   },
@@ -491,19 +497,19 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     imgs: [
       {
         src: 'https://resources.id.life/engagement/ardd-2025-1.webp',
-        alt: 'ardd-2025-1.webp',
+        alt: 'ARDD',
       },
       {
         src: 'https://resources.id.life/engagement/ardd-2025-2.webp',
-        alt: 'ardd-2025-2.webp',
+        alt: 'ARDD',
       },
       {
         src: 'https://resources.id.life/engagement/ardd-2025-3.webp',
-        alt: 'ardd-2025-3.webp',
+        alt: 'ARDD',
       },
       {
         src: 'https://resources.id.life/engagement/ardd-2025-4.webp',
-        alt: 'ardd-2025-4.webp',
+        alt: 'ARDD',
       },
     ],
     extraSponsor: [
@@ -543,19 +549,19 @@ export const WORLD_MAP_DOTS: MapDotData[] = [
     imgs: [
       {
         src: 'https://resources.id.life/engagement/2060lf-2025-1.webp',
-        alt: '2060lf-2025-1.webp',
+        alt: '2060 Longevity Forum',
       },
       {
         src: 'https://resources.id.life/engagement/2060lf-2025-2.webp',
-        alt: '2060lf-2025-2.webp',
+        alt: '2060 Longevity Forum',
       },
       {
         src: 'https://resources.id.life/engagement/2060lf-2025-3.webp',
-        alt: '2060lf-2025-3.webp',
+        alt: '2060 Longevity Forum',
       },
       {
         src: 'https://resources.id.life/engagement/2060lf-2025-4.webp',
-        alt: '2060lf-2025-4.webp',
+        alt: '2060 Longevity Forum',
       },
     ],
   },

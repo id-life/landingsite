@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { EASE } from '@/motion/tokens';
+import { useReducedMotionPref } from '@/motion/preference';
 
 type MusicTitleProps = {
   width?: number;
@@ -11,6 +13,7 @@ function AudioTitle({ width, title }: MusicTitleProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<gsap.core.Timeline | null>(null);
+  const reduced = useReducedMotionPref();
 
   useEffect(() => {
     if (animationRef.current) {
@@ -31,7 +34,8 @@ function AudioTitle({ width, title }: MusicTitleProps) {
       }
     });
 
-    if (titleWidth > width) {
+    // Reduced motion (MOT-02): a long title is clipped instead of scrolling by itself.
+    if (titleWidth > width && !reduced) {
       container.style.setProperty('width', `${width}px`);
       const clone = title.cloneNode(true);
       wrapper.appendChild(clone);
@@ -43,7 +47,7 @@ function AudioTitle({ width, title }: MusicTitleProps) {
         {
           x: -offsetX,
           duration: offsetX / 30,
-          ease: 'linear',
+          ease: EASE.linear,
           delay: 1.5,
         },
       );
@@ -67,13 +71,13 @@ function AudioTitle({ width, title }: MusicTitleProps) {
         animationRef.current.kill();
       }
     };
-  }, [title, width]);
+  }, [title, width, reduced]);
 
   return (
     <div
       ref={containerRef}
       style={{ maxWidth: width ?? 'auto' }}
-      className="relative h-[14px] overflow-hidden text-[12px]/[14px] font-semibold text-white"
+      className="relative h-[14px] overflow-hidden text-[12px] font-semibold leading-[14px] text-white"
     >
       <div ref={wrapperRef} className="absolute flex gap-[16px] text-nowrap">
         <div ref={titleRef}>{title}</div>

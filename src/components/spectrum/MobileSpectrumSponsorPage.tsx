@@ -1,11 +1,12 @@
 'use client';
 
-import { GA_EVENT_NAMES } from '@/constants/ga';
 import { SpectrumItemInfo, SpectrumLinkItem } from '@/hooks/spectrum/useSpectrumData';
-import { generateSpectrumUrl, SpectrumRouteConfig } from '@/hooks/spectrum/useSpectrumRouter';
-import { useGA } from '@/hooks/useGA';
+import { SpectrumRouteConfig } from '@/hooks/spectrum/useSpectrumRouter';
+import { spectrumLinkProps } from './spectrumLinkProps';
 import { cn } from '@/utils';
 import { cloneElement, memo, useEffect, useState } from 'react';
+import { trackSpectrumLink } from '@/lib/analytics/spectrum';
+import { layoutUnitPx } from '@/utils/layout-unit';
 
 interface MobileSpectrumSponsorPageProps {
   sponsorItem: SpectrumItemInfo;
@@ -19,60 +20,36 @@ const SponsorLogoItem = memo(
   ({
     item,
     executeSpectrumRoute,
-    updateUrlAndExecute,
-    routeConfigs,
   }: {
     item: SpectrumLinkItem;
     executeSpectrumRoute?: (key: string) => void;
     updateUrlAndExecute?: (key: string) => void;
     routeConfigs?: SpectrumRouteConfig[];
   }) => {
-    const { trackEvent } = useGA();
-    const { key, label, link, onClick, routeKey, icon, mobileSize } = item;
-    const hasLink = Boolean(link);
+    const { key, label, link, routeKey, icon, mobileSize } = item;
+    const anchorProps = spectrumLinkProps({
+      link,
+      routeKey,
+      executeSpectrumRoute,
+      onTrack: () => trackSpectrumLink({ key, label, link }, 'sponsor'),
+    });
+    // Each logo link is at least a 44 px box on coarse pointers (RWD-06), in the phone deck's unit (this page is drawn
+    // only by the phone deck, whose unit is never below 16 px), so an upright tablet keeps the phone's picture at its
+    // factor.
+    const className =
+      'flex items-center justify-center transition-opacity coarse:min-h-[2.75rem] coarse:min-w-[2.75rem] hover:opacity-80';
+    const logo = icon && (
+      <div className={cn('flex items-center justify-center', mobileSize || 'h-10')}>
+        <img src={icon} alt={label} className="h-full w-auto object-contain" />
+      </div>
+    );
 
-    const handleClick = (e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!hasLink) return;
-      trackEvent({
-        name: GA_EVENT_NAMES.SPECTRUM_CLICK,
-        label: key ?? label,
-      });
-
-      if (link) {
-        window.open(link, '_blank');
-        return;
-      }
-
-      if (routeKey) {
-        if (updateUrlAndExecute) {
-          updateUrlAndExecute(routeKey);
-        } else if (executeSpectrumRoute) {
-          executeSpectrumRoute(routeKey);
-        }
-        return;
-      }
-
-      onClick?.();
-    };
-
-    const routeConfig = routeConfigs?.find((config) => config.key === routeKey);
-    const { pathname, useHash } = routeConfig ?? {};
-
-    return (
-      <a
-        href={link || undefined}
-        target="_blank"
-        onClick={handleClick}
-        className="flex items-center justify-center transition-opacity hover:opacity-80"
-      >
-        {icon && (
-          <div className={cn('flex items-center justify-center', mobileSize || 'h-10')}>
-            <img src={icon} alt={label} className="h-full w-auto object-contain" />
-          </div>
-        )}
+    return anchorProps ? (
+      <a {...anchorProps} className={className}>
+        {logo}
       </a>
+    ) : (
+      <div className={className}>{logo}</div>
     );
   },
 );
@@ -85,10 +62,12 @@ const MobileSpectrumSponsorPage = memo(
 
     // Scale down the entire sponsor block on short viewports (e.g. iPhone SE)
     // so all logos remain visible without scrolling.
-    const DESIGN_HEIGHT = 844; // iPhone 12 Pro viewport height
+    const DESIGN_HEIGHT = 844; // iPhone 12 Pro viewport height, at the phone's 16 px unit
     const [zoom, setZoom] = useState(1);
     useEffect(() => {
-      const updateZoom = () => setZoom(Math.min(1, window.innerHeight / DESIGN_HEIGHT));
+      // The window's height in the deck's unit, so an upright tablet scales the block exactly as the phone it stands
+      // for (the unit is 16 px on every phone up to 599 px wide, where this is the plain height).
+      const updateZoom = () => setZoom(Math.min(1, window.innerHeight / (layoutUnitPx() / 16 || 1) / DESIGN_HEIGHT));
       updateZoom();
       window.addEventListener('resize', updateZoom);
       return () => window.removeEventListener('resize', updateZoom);
@@ -102,12 +81,12 @@ const MobileSpectrumSponsorPage = memo(
         {/* Header */}
         <div className="mb-8 flex items-center gap-2">
           {cloneElement(icon, { className: 'size-6 shrink-0 fill-white' })}
-          <h4 className="font-oxanium text-base font-semibold">Proudly Supporting</h4>
+          <h4 className="font-display text-base font-semibold">Proudly Supporting</h4>
           <span className="bilingual-font text-sm font-bold">本机构赞助支持</span>
         </div>
 
-        {/* Logo Wall - max-w locks layout across all phone sizes, released on ipad */}
-        <div className="flex w-full max-w-[342px] flex-wrap items-center justify-center gap-4 ipad:max-w-none">
+        {/* Logo Wall - max-w (in the deck unit) locks the layout at every phone-deck width */}
+        <div className="flex w-full max-w-[21.375rem] flex-wrap items-center justify-center gap-4">
           {links?.map((item, index) => (
             <SponsorLogoItem
               key={item.label || index}
