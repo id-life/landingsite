@@ -25,7 +25,9 @@ const MobileConnectSinglePage = () => {
       className={cn(
         // invisible until Connect is entered (ConnectGL on the phone deck sets visibility), so this scroll box never catches
         // taps meant for the other sections.
-        'invisible fixed inset-x-0 top-[5rem] z-30 flex flex-col overflow-y-auto overscroll-contain px-4 opacity-0 transition-[bottom] duration-300 ease-out',
+        // pt-5: the first line's Chinese word is drawn 1.25rem above its row (-top-5); without room above it the scroll box
+        // clipped its top once the contact panel pushed the text to the box's upper edge.
+        'invisible fixed inset-x-0 top-[5rem] z-30 flex flex-col overflow-y-auto overscroll-contain px-4 pt-5 opacity-0 transition-[bottom] duration-300 ease-out',
         // With the contact panel open the box ends at the panel and scrolls: its lower edge fades, so the line it
         // clips reads as more text below rather than text under the panel.
         isContactShow
