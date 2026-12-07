@@ -19,7 +19,7 @@ const TITLES = {
   '/connect': 'CONNECT 联结',
   '/news': 'News 新闻 | Immortal Dragons',
   '/podcast': 'Podcast 播客 | Immortal Dragons 不朽真龙',
-  '/news/immortal-dragons-news-and-updates': 'Immortal Dragons News and Updates',
+  '/news/immortal-dragons-news-and-updates': '不朽真龙介绍 | Immortal Dragons',
   '/spectrum/influence-network': 'Influence Network | Immortal Dragons',
   '/spectrum/disease-management': 'Disease Management & Cure Status | Immortal Dragons',
 };

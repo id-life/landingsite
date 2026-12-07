@@ -16,8 +16,8 @@ const HIS_TITLES = {
   'podcast-long-talk': '龙门阵 Long Talk Podcast | Immortal Dragons',
   'disease-management': 'Disease Management & Cure Status | Immortal Dragons',
   'influence-network': 'Influence Network | Immortal Dragons',
-  'article-profile': 'Immortal Dragons News and Updates',
-  'article-milestones': 'Immortal Dragons: Milestones and Portfolio',
+  'article-profile': '不朽真龙介绍 | Immortal Dragons',
+  'article-milestones': '不朽真龙公司资讯 | Immortal Dragons',
 };
 
 describe('titles', () => {

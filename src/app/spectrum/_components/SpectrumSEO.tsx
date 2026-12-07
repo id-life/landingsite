@@ -17,9 +17,9 @@ export default function SpectrumSEO({ nested = false }: { nested?: boolean }) {
   const Group = nested ? 'h3' : 'h2';
   return (
     <section className="sr-only" aria-hidden="true">
-      <Title>Immortal Dragons Spectrum - Longevity Initiatives</Title>
+      <Title>Spectrum 谱系</Title>
       <p>
-        Explore Immortal Dragon&apos;s variety of longevity initiatives on insight sharing, sponsorships, literature translation
+        Explore Immortal Dragons&apos; variety of longevity initiatives on insight sharing, sponsorships, literature translation
         and publication, research papers and reviews, podcast channel, digital twin and clinical intelligence.
       </p>
       {spectrumBaseData.map((section) => (

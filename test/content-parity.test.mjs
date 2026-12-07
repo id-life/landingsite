@@ -111,7 +111,7 @@ describe('page descriptions', async () => {
     portfolio:
       "Immortal Dragons' purpose-driven investment portfolio supporting moonshot and radical life extension technologies. Backing technologies like wholebody replacement, 3D bioprinting, gene therapy, artificial womb technology and more.",
     spectrum:
-      "Explore Immortal Dragon's variety of longevity initiatives on insight sharing, sponsorships, literature translation and publication, podcast channel, digital twin and clinical intelligence.",
+      "Explore Immortal Dragons' variety of longevity initiatives on insight sharing, sponsorships, literature translation and publication, podcast channel, digital twin and clinical intelligence.",
     presence:
       "A global map of Immortal Dragons' presence --bridging East and West to advance longevity through events, partnerships, and community.",
     news: "Explore the latest news and coverage on Immortal Dragons' longevity investments, partnerships, insights and sharing.",
