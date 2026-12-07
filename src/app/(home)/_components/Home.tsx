@@ -35,6 +35,7 @@ import { SCROLL_SMOOTHER_DEFAULTS } from '@/utils/gsap-config';
 import { reportError } from '@/lib/report';
 import { useSubscribeBridge, useSubscribeOnArrival } from '@/components/layout/footer/SubscribePopupHost';
 import { fadeInAnimCompletedAtom } from '@/atoms/geo';
+import { loadBrandFace, whenIdleAfterLoad } from '@/lib/brand-fonts';
 import LinkTracker from '@/components/site/LinkTracker';
 import MotionPreferenceConfig from '@/components/common/MotionPreferenceConfig';
 
@@ -87,7 +88,15 @@ export default function Home({ deck }: { deck: Deck }) {
   // The header's SUBSCRIBE buttons are plain DOM events (NAV-04, PERF-10); this connects them to the popup.
   useSubscribeBridge();
   // The popup also opens by itself when the intro ends (the owner's answer 5c).
-  useSubscribeOnArrival(useAtomValue(fadeInAnimCompletedAtom));
+  const arrived = useAtomValue(fadeInAnimCompletedAtom);
+  useSubscribeOnArrival(arrived);
+  // The section titles are set in Xirod, which is not preloaded (src/styles/fonts.ts). Requested once the intro has
+  // ended and the page is idle, so the first title a visitor moves to (Spectrum, on a phone) is not drawn in the
+  // fallback face first, and the file does not share the link with what the loader waits for.
+  useEffect(() => {
+    if (!arrived) return;
+    return whenIdleAfterLoad(() => loadBrandFace('--font-xirod'));
+  }, [arrived]);
   // Each deck's driver for the section controller and its inputs (MOT-01): on the desktop deck wheel, keys and touch
   // step one section; on the phone the arrows and vertical swipes do.
   useDesktopSections(desktop);

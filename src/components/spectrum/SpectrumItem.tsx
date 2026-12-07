@@ -98,12 +98,18 @@ export const SpectrumLink = memo(
         <p
           className={cn(
             'spectrum-link-text group relative whitespace-nowrap font-text text-xs/5 font-medium capitalize',
-            hasLink &&
-              'after:absolute after:inset-x-0 after:bottom-0 after:block after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition after:duration-300 hover:after:scale-x-100',
             labelClassName,
           )}
         >
-          {hasLink ? <span className="pointer-events-auto py-[3px] mobile:py-[0.1875rem]">{label}</span> : label}
+          {/* The hover underline is drawn on the text itself (a 1 px background on the inline span), so a label that
+              wraps is underlined under its words on each line, not across the whole column. */}
+          {hasLink ? (
+            <span className="pointer-events-auto bg-[linear-gradient(#fff,#fff)] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat py-[3px] transition-[background-size] duration-300 group-hover:bg-[length:100%_1px] mobile:py-[0.1875rem]">
+              {label}
+            </span>
+          ) : (
+            label
+          )}
         </p>
         {isComingSoon && (
           <span className="flex-center inline-block h-5 whitespace-nowrap rounded-sm bg-white/20 px-1 font-display text-xs capitalize text-white/50 backdrop-blur-2xl">

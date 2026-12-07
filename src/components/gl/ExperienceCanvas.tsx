@@ -11,7 +11,7 @@ import { clsx } from 'clsx';
 import { useAtomValue } from 'jotai';
 import dynamic from 'next/dynamic';
 import { Fluid } from './fluid/Fluid';
-import GLBoundary, { ModelBoundary, onCanvasCreated } from '@/components/gl/GLBoundary';
+import GLBoundary, { ModelBoundary, onCanvasCreated, ReleaseOnUnmount } from '@/components/gl/GLBoundary';
 import { markHeroSceneFailed } from '@/hooks/useExperienceMode';
 import { HeroAssetsGate, HeroReady, preloadHeroAssets } from '@/components/gl/heroAssets';
 import FrameDriver from '@/components/gl/FrameDriver';
@@ -68,6 +68,8 @@ export default function ExperienceCanvas() {
         gl={{ alpha: true, antialias: true, powerPreference: budget.powerPreference }}
         dpr={dpr}
       >
+        {/* Leaving for /news or /podcast unmounts this canvas: that release is not a lost context (no poster). */}
+        <ReleaseOnUnmount />
         <FrameDriver />
         <AdaptiveDprMonitor dpr={dpr} max={max} decline={decline} incline={incline} />
         <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={40} />

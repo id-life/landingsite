@@ -10,7 +10,7 @@
  */
 const requested = new Set<string>();
 
-export function loadBrandFace(cssVar: '--font-migrena' | '--font-tt') {
+export function loadBrandFace(cssVar: '--font-migrena' | '--font-tt' | '--font-xirod') {
   if (requested.has(cssVar) || typeof document === 'undefined' || !document.fonts?.load) return;
   const family = getComputedStyle(document.body).getPropertyValue(cssVar).trim();
   if (!family) return;

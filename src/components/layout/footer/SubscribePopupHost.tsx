@@ -30,8 +30,14 @@ export function useSubscribeBridge(first?: SubscribeRequest) {
   useEffect(() => {
     announceSubscribeState(open);
     if (!open) return;
-    const close = () => dispatch({ type: 'close', method: 'scroll' });
-    window.addEventListener('scroll', close, { passive: true, once: true });
+    // A scroll while a field is being typed in is not the visitor moving on: iOS Safari pans the page itself to lift
+    // the focused field above the keyboard, and closing on that scroll took the keyboard away before a letter was typed.
+    const close = () => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement) return;
+      dispatch({ type: 'close', method: 'scroll' });
+    };
+    window.addEventListener('scroll', close, { passive: true });
     return () => window.removeEventListener('scroll', close);
   }, [open, dispatch]);
 }

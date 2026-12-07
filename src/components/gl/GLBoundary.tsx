@@ -74,6 +74,9 @@ export function onCanvasCreated(canvas: string) {
       { capture: true },
     );
     watch(state);
+    // A canvas that has just been created has its context: a loss recorded for an earlier canvas of this name (one
+    // unmounted with its route) must not keep the poster up over the new one.
+    setContextLost(canvas, false);
     el.addEventListener('webglcontextlost', () => setContextLost(canvas, true));
     el.addEventListener('webglcontextrestored', () => {
       setContextLost(canvas, false);
