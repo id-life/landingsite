@@ -62,6 +62,8 @@ export const GRANTS: Grant[] = byOrigin('content/grants.ts', [
       en: 'A Lifespan Research Institute project studying public attitudes toward longevity science.',
       zh: 'Lifespan Research Institute旗下项目，研究公众对长寿科学的态度。',
     },
+    // The address the Presence map has linked for this sponsor since 2025-08 (src/constants/engagement.tsx).
+    url: 'https://publiclongevitygroup.framer.website/',
     inProfile: true,
     onSpectrum: true,
     approval: live(),

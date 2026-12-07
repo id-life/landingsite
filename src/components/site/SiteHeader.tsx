@@ -90,12 +90,14 @@ export default function SiteHeader({
               // colour (#222) as theirs were; on phones the podcast's show tabs wrap under the 40 px row, 20 px below it.
               'flex-wrap gap-x-6 gap-y-5 notMobile:flex-nowrap',
           // Never dimmed or disabled during a section transition (MOT-01); before the UI is revealed it takes no input.
-          // On phones the bar lets taps through to the page (its controls take them).
+          // The bar itself lets clicks and taps through to the page on every deck (its controls take them), as the
+          // original's did: it is a full-width fixed box with 2.5rem of padding, and with pointer events of its own it
+          // covered whatever the section drew under that padding (the NEWS & TALKS "VIEW ALL" on shorter windows).
           // It fades in. On the laptop deck its opacity also eases over 300 ms while hidden, as the original's bar did
           // (its CSS transition smoothed the intro's fade-in tween); the phone's bar had none.
           overlay &&
             (shown
-              ? 'pointer-events-auto opacity-100 transition-opacity duration-300 mobile:pointer-events-none'
+              ? 'pointer-events-none opacity-100 transition-opacity duration-300'
               : 'pointer-events-none opacity-0 notMobile:transition-opacity notMobile:duration-300'),
           className,
         )}
