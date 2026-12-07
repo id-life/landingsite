@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 // clsx, not cn: no caller passes a conflicting class, and tailwind-merge would cost every news page 6.7 kB (PERF-10).
 import { clsx } from 'clsx';
 
@@ -35,10 +36,21 @@ type CoverImageProps = {
  */
 export default function CoverImage({ src, alt, sizes, className, priority = false }: CoverImageProps) {
   const classes = clsx('size-full object-cover', className);
+  // The resized copy could not be loaded (the cdn loader's derivative is missing for this cover): show the stored file.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (!src) return null;
   // Unconfigured hosts are served as-is (`unoptimized` skips the loader and its host check) but still
   // get next/image's lazy loading, async decoding and fill layout.
   return (
-    <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized={!canOptimize(src)} className={classes} />
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      priority={priority}
+      unoptimized={!canOptimize(src) || failedSrc === src}
+      onError={() => setFailedSrc(src)}
+      className={classes}
+    />
   );
 }

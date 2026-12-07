@@ -58,6 +58,8 @@ const nextConfig = {
     NEXT_PUBLIC_GOOGLE_ANALYTICS_DEBUG_MODE: process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_DEBUG_MODE || 'false',
     NEXT_PUBLIC_IMAGE_OPTIMIZER: imageOptimizer,
     NEXT_PUBLIC_COVER_LOADER_TEMPLATE: process.env.NEXT_PUBLIC_COVER_LOADER_TEMPLATE || '',
+    NEXT_PUBLIC_COVER_LOADER_WIDTHS: process.env.NEXT_PUBLIC_COVER_LOADER_WIDTHS || '',
+    NEXT_PUBLIC_COVER_LOADER_PREFIX: process.env.NEXT_PUBLIC_COVER_LOADER_PREFIX || '',
   },
   images: {
     // CMS covers are uploaded at full camera resolution (single files up to 11 MB); serve them

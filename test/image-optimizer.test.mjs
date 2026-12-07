@@ -53,6 +53,17 @@ describe('cover loader', () => {
     );
   });
 
+  test('rounds a request up to a width that exists, and leaves paths without copies as stored', () => {
+    const template = 'https://cdn.id.life{path}.w{width}.webp';
+    const options = { widths: [1440, 384, 828], prefix: '/id-platform-io/node_cover/' };
+    const at = (width) => coverUrl(template, cover, width, undefined, options);
+    expect(at(128)).toBe('https://cdn.id.life/id-platform-io/node_cover/e3dfb7bd.png.w384.webp');
+    expect(at(384)).toBe('https://cdn.id.life/id-platform-io/node_cover/e3dfb7bd.png.w384.webp');
+    expect(at(640)).toBe('https://cdn.id.life/id-platform-io/node_cover/e3dfb7bd.png.w828.webp');
+    expect(at(2560)).toBe('https://cdn.id.life/id-platform-io/node_cover/e3dfb7bd.png.w1440.webp');
+    expect(coverUrl(template, 'https://cdn.id.life/podcast/img/id_01.webp', 640, undefined, options)).toBeNull();
+  });
+
   test('leaves every other image, and every image without a template, as stored', () => {
     expect(coverUrl('https://x/{path}?w={width}', '/imgs/news/insights-bg.webp', 640)).toBeNull();
     expect(coverUrl('https://x/{path}?w={width}', 'https://img.youtube.com/vi/a/hqdefault.jpg', 640)).toBeNull();
