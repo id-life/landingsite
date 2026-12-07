@@ -17,7 +17,7 @@ import {
   stepSection,
 } from '@/motion/sectionController';
 import { sweepStops } from '@/motion/sweepStops';
-import { DURATION, EASE, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
+import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { getRestScroll } from '@/utils/section-step';
@@ -135,6 +135,9 @@ function jumpTo(y: number) {
   }
 }
 
+const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
+const TWIN = NAV_LIST.findIndex((item) => item.id === 'twin_page');
+
 const desktopDriver: SectionDriver = {
   tree: 'desktop',
   current: viewIndex,
@@ -191,7 +194,10 @@ const desktopDriver: SectionDriver = {
               ? 3
               : 2
             : DURATION.section,
-        ease: EASE.inOut,
+        // Presence → Digital Twin by wheel plays the original's ease for that step (it named none: GSAP's own
+        // power1.out, which starts moving at once). Ease-in-out over 3 s moved only ~3 % in the first 0.6 s, so the
+        // wheel seemed to do nothing and the step felt 0.5–1 s slower than the others.
+        ease: source === 'wheel' && from === PRESENCE && to === TWIN ? GSAP_DEFAULT.ease : EASE.inOut,
         paused: true,
       });
       return { transition: tween, reversible: true };

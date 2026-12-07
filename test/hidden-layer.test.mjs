@@ -134,6 +134,11 @@ const ADDITIONS = [
       'sr-only: 长寿领域人物影响力与关系图 Longevity influencer network and relationship map',
     ],
   },
+  {
+    reason:
+      "Public Longevity Group's address on Spectrum (the one the Presence map has used for this sponsor since 2025-08), approved by the owner on 2026-12-07",
+    runs: ['sr-only link: https://publiclongevitygroup.framer.website/'],
+  },
 ];
 
 // The disease tables the page draws (CON-14), in the server HTML inside the content wrapper that starts at opacity 0

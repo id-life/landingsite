@@ -240,12 +240,13 @@ const SpectrumItem = memo(
       }, [isSponsor, visibleLinks, safePage, executeSpectrumRoute, updateUrlAndExecute, routeConfigs, loadImages]);
 
       return (
-        // Not a control: its links and "more" are. (It took a click handler that no item ever set.)
+        // Not a control: its links and "more" are. (It took a click handler that no item ever set.) So its blank space and
+        // titles show the plain arrow; only the links and "more" show the hand.
         <div
           ref={ref}
           onMouseEnter={onMouseEnter}
           className={cn(
-            'spectrum-item relative cursor-pointer overflow-visible p-4 text-foreground',
+            'spectrum-item relative cursor-default overflow-visible p-4 text-foreground',
             isSponsor ? '' : 'h-[13.75rem]',
             className,
           )}

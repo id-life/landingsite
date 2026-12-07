@@ -14,6 +14,8 @@ import { onReducedMotionChange } from '@/motion/preference';
 
 /** Frames after the last splat until the dye has faded out (0.96^180 is below 0.1 %). */
 const SETTLE_FRAMES = 180;
+/** A gap between rendered frames longer than this means the canvas was hidden or paused (not a slow frame). */
+const STALE_SPLATS_MS = 250;
 
 type Uniforms = {
   uColor: Vector3 | Color;
@@ -125,8 +127,17 @@ export const Fluid = ({
     [FBOs, gl, clearSplats],
   );
 
+  // When the canvas is hidden (Portfolio fades it to opacity 0), FrameDriver stops rendering it, but the pointer still
+  // queues splats on the document. Painted all at once on the first frame back, that backlog filled the screen with
+  // colour for about half a second (Portfolio → Mission). Ink left while the canvas could not be seen is dropped.
+  const lastFrameRef = useRef(0);
+
   useFrame(({ gl }) => {
     if (!meshRef.current || !postRef.current) return;
+    const now = performance.now();
+    const resumed = now - lastFrameRef.current > STALE_SPLATS_MS;
+    lastFrameRef.current = now;
+    if (resumed) clearSplats();
     if (splatStack.length) quietFramesRef.current = 0;
     else if (quietFramesRef.current >= SETTLE_FRAMES) return;
     quietFramesRef.current += 1;
