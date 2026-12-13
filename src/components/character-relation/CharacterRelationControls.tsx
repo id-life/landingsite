@@ -2,10 +2,7 @@
 
 import { isBePartOfItShowAtom } from '@/atoms/character-relation';
 import { useAtom } from 'jotai';
-import { motion } from 'motion/react';
 import { track } from '@/lib/analytics/track';
-import { DURATION } from '@/motion/tokens';
-import { CONTENT } from '@/motion/original';
 import { cn } from '@/utils';
 import CharacterRelationLegend from './CharacterRelationLegend';
 
@@ -27,25 +24,25 @@ export default function CharacterRelationControls() {
   return (
     <>
       <CharacterRelationLegend />
-      <motion.button
+      {/* A CSS fade, not motion's: this button is in the page's first JavaScript since it renders on the server, and
+          motion/react added 38 kB (gzip) to it. ease-in-out is motion's easeInOut (CONTENT.bePartOfItEase), duration-base
+          the base token (0 with reduced motion). */}
+      <button
+        type="button"
         className={cn(
-          'fixed bottom-10 left-1/2 z-[10] -translate-x-1/2',
+          'fixed bottom-10 left-1/2 z-[10] -translate-x-1/2 transition-opacity duration-base ease-in-out',
           'w-[11.625rem] rounded-full bg-accent py-3 text-center font-text text-base/5 font-bold tracking-normal text-white',
           'mobile:bottom-6 mobile:left-[auto] mobile:right-5 mobile:w-[7.125rem] mobile:-translate-x-0',
+          isBePartOfItShow && 'pointer-events-none opacity-0',
         )}
         onClick={handleBePartOfItOpen}
         // Faded out (and click-through) while the form is open: out of the Tab order and the accessibility tree too.
         tabIndex={isBePartOfItShow ? -1 : undefined}
         aria-hidden={isBePartOfItShow || undefined}
-        animate={{
-          opacity: isBePartOfItShow ? 0 : 1,
-          pointerEvents: isBePartOfItShow ? 'none' : 'auto',
-        }}
-        transition={{ duration: DURATION.base, ease: CONTENT.bePartOfItEase }}
       >
         <span className="mobile:hidden">BE PART OF IT +</span>
         <span className="hidden mobile:inline">JOIN +</span>
-      </motion.button>
+      </button>
     </>
   );
 }
