@@ -47,7 +47,11 @@ export default function Contact({ onCopy }: ContactProps) {
           {ORG_EMAIL}
         </span>
         {/* Hidden on phones narrower than 386 px, where it would run into the section arrows. */}
-        <span aria-hidden="true" className="relative flex items-center justify-center [@media(max-width:385px)]:hidden">
+        {/* Out of the flow on the desktop deck, so the address alone is centred in the button (the icon pushed it 11 px left). */}
+        <span
+          aria-hidden="true"
+          className="relative flex items-center justify-center notMobile:absolute notMobile:right-3 notMobile:top-1/2 notMobile:-translate-y-1/2 [@media(max-width:385px)]:hidden"
+        >
           {state.value ? (
             <CheckmarkSVG className="aspect-square size-3.5 stroke-white duration-300 notMobile:group-hover:stroke-accent" />
           ) : (
