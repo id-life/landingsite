@@ -9,7 +9,7 @@ import {
 } from '@/atoms';
 import { NAV_LIST } from '@/components/nav/nav';
 import { useSectionNear } from '@/hooks/useDeferredAssets';
-import { isLayoutRefreshing, sectionStateAtom } from '@/motion/sectionController';
+import { afterSectionSettles, isLayoutRefreshing, isSectionMoving, sectionStateAtom } from '@/motion/sectionController';
 import { spectrumGetSourceImgInfos, useSpectrumData } from '@/hooks/spectrum/useSpectrumData';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { cn } from '@/utils';
@@ -22,7 +22,7 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { AnimatePresence, motion } from 'motion/react';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import ParticleGL from '../gl/particle/ParticleGL';
-import SpectrumInitiatives from './SpectrumInitiatives';
+import SpectrumInitiatives, { openGroupsAtom } from './SpectrumInitiatives';
 import SpectrumItem from './SpectrumItem';
 import MobileSpectrumSponsorPage from './MobileSpectrumSponsorPage';
 import { movePager, PAGER_START, PAPERS_GROUP, spectrumPhonePages } from './phonePages';
@@ -129,10 +129,23 @@ function useFitScale(
     const box = content.current;
     if (!col || !box) return;
     let frame = 0;
+    let settle: (() => void) | undefined;
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const colBox = col.getBoundingClientRect();
+        // Measured only with the column in its place (pinned at the window's top). Off screen, or mid-arrival, the room
+        // came out wrong (615 px for 738 at 1440x900), a link was predicted under a control and the column was held to
+        // that room; arriving let the hold go, and the bands jumped 35 to 70 px down after a jump from Mission,
+        // Portfolio or Insights. Mid-arrival, measure once the section settles.
+        if (Math.abs(colBox.top) > 1) {
+          if (isSectionMoving())
+            settle ??= afterSectionSettles(() => {
+              settle = undefined;
+              measure();
+            });
+          return;
+        }
         const cs = getComputedStyle(col);
         const headerBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h')) || 0;
         const top = Math.max(headerBottom, colBox.top + parseFloat(cs.paddingTop));
@@ -261,6 +274,7 @@ function useFitScale(
     void document.fonts?.ready.then(measure);
     return () => {
       cancelAnimationFrame(frame);
+      settle?.();
       late.forEach(clearTimeout);
       observer.disconnect();
       afterResize.forEach(clearTimeout);
@@ -304,6 +318,9 @@ function DeckSpectrum() {
   };
   const reduceMotion = useReducedMotionPref();
   const bandTransition = reduceMotion ? MOTION.instant : { duration: DURATION.base, ease: EASE.out };
+  // The bands glide only when a group opens or closes (their purpose); any other change of their places, such as the
+  // fit below letting a hold go, is drawn at once instead of sliding the bands for 0.4 s.
+  const openGroups = useAtomValue(openGroupsAtom);
 
   useGSAP(() => {
     const tl = gsap.timeline({
@@ -399,7 +416,7 @@ function DeckSpectrum() {
           </div>
           <div className="spectrum-fund relative z-10 mx-auto mt-2 flex w-full max-w-[1400px] flex-1 flex-col py-3 wideShort:!py-1">
             <div className="flex flex-1 flex-col justify-evenly gap-6 wideShort:!gap-3">
-              <motion.div layout="position" transition={bandTransition} className="w-full">
+              <motion.div layout="position" layoutDependency={openGroups} transition={bandTransition} className="w-full">
                 <SpectrumInitiatives
                   items={initiativeItems}
                   onSelect={selectInitiative}
@@ -411,6 +428,7 @@ function DeckSpectrum() {
               {/* The three bands glide to their new places when the papers open or close, instead of jumping. */}
               <motion.div
                 layout="position"
+                layoutDependency={openGroups}
                 transition={bandTransition}
                 className="w-full border-t border-white/15 pt-5 wideShort:pt-3"
               >
@@ -426,7 +444,12 @@ function DeckSpectrum() {
                   onHover={() => setImageIdx(5)}
                 />
               </motion.div>
-              <motion.div layout="position" transition={bandTransition} className="w-full pb-4 wideShort:pb-0">
+              <motion.div
+                layout="position"
+                layoutDependency={openGroups}
+                transition={bandTransition}
+                className="w-full pb-4 wideShort:pb-0"
+              >
                 <SpectrumInitiatives
                   items={[publicationItem]}
                   layout="publications"

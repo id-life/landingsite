@@ -18,7 +18,7 @@ type Layout = 'columns' | 'publications';
  * Which groups are open, by group title, for the visit: one piece of state outside the page components, so the
  * desktop deck and the phone's papers page keep it alike (the phone page remounts on every step).
  */
-const openGroupsAtom = atom<Record<string, boolean>>({});
+export const openGroupsAtom = atom<Record<string, boolean>>({});
 
 // The open groups are one of Spectrum's inner pages (NAV-02): kept in the history entry while Spectrum is the section in
 // view, and opened again when Back, Forward or a reload brings the entry back. All closed is the start.
