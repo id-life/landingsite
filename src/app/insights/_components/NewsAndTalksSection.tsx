@@ -40,7 +40,11 @@ type NewsAndTalksSectionProps = {
 
 const ITEMS_PER_PAGE_DESKTOP = NEWS_ROW_PAGE_LAPTOP; // 4x2 grid
 
-function NewsCard({ item, isMobile = false }: { item: InsightItem; isMobile?: boolean }) {
+// The first page's covers are the largest thing Insights draws on arrival: they load with the section, not when
+// lazy loading finds them in view after the intro (on a deep link to /insights that was the page's LCP, late).
+const EAGER_COVERS = 4;
+
+function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isYouTube = !!item.videoId;
 
@@ -76,7 +80,7 @@ function NewsCard({ item, isMobile = false }: { item: InsightItem; isMobile?: bo
         >
           {/* Image */}
           <div className="relative h-[4.25rem] w-full overflow-hidden">
-            <YouTubeThumbnail pic={thumbnailPic} videoId={item.videoId ?? ''} title={item.title} />
+            <YouTubeThumbnail pic={thumbnailPic} videoId={item.videoId ?? ''} title={item.title} priority={eager} />
           </div>
           {/* Card content */}
           <div className="flex flex-col gap-0.5 bg-white p-2 pt-1.5">
@@ -116,7 +120,7 @@ function NewsCard({ item, isMobile = false }: { item: InsightItem; isMobile?: bo
       >
         {/* Image */}
         <div className="relative h-[9.25rem] w-full overflow-hidden">
-          <YouTubeThumbnail pic={thumbnailPic} videoId={item.videoId ?? ''} title={item.title} />
+          <YouTubeThumbnail pic={thumbnailPic} videoId={item.videoId ?? ''} title={item.title} priority={eager} />
         </div>
         {/* Card content */}
         {/* The original's sizes (the owner's rule on font sizes), scaled with the window. The source and date never
@@ -313,8 +317,8 @@ export default function NewsAndTalksSection({
             return (
               <SwiperSlide key={pageIndex}>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 shortScreen:grid-cols-4">
-                  {pageItems.map((item) => (
-                    <NewsCard key={item.id} item={item} isMobile />
+                  {pageItems.map((item, i) => (
+                    <NewsCard key={item.id} item={item} isMobile eager={pageIndex === 0 && i < EAGER_COVERS} />
                   ))}
                 </div>
               </SwiperSlide>
@@ -347,8 +351,8 @@ export default function NewsAndTalksSection({
           return (
             <SwiperSlide key={pageIndex}>
               <div className="grid grid-cols-4 gap-x-4 gap-y-[var(--insights-card-gap,1rem)]">
-                {pageItems.map((item) => (
-                  <NewsCard key={item.id} item={item} />
+                {pageItems.map((item, i) => (
+                  <NewsCard key={item.id} item={item} eager={pageIndex === 0 && i < EAGER_COVERS} />
                 ))}
               </div>
             </SwiperSlide>

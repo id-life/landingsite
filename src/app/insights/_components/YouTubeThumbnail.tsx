@@ -8,6 +8,8 @@ type YouTubeThumbnailProps = {
   pic: string;
   /** Rendered width hint for next/image; defaults to a card in a multi-column grid. */
   sizes?: string;
+  /** Load with the card instead of lazily (CoverImage's priority). */
+  priority?: boolean;
 };
 
 /**
@@ -19,6 +21,7 @@ export default function YouTubeThumbnail({
   title,
   pic,
   sizes = '(max-width: 768px) 45vw, 22vw',
+  priority = false,
 }: YouTubeThumbnailProps) {
   const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 
@@ -29,6 +32,7 @@ export default function YouTubeThumbnail({
         src={videoId ? thumbnailUrl : pic}
         alt={title}
         sizes={sizes}
+        priority={priority}
         className="transition-all duration-300 hover:scale-105"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-data-sky/10 to-data-purple/10" />
