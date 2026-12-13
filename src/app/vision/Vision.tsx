@@ -66,8 +66,9 @@ export default function Vision() {
             // slogan letter under START or over the tagline, and a slogan keeps its full width (at most two lines).
             // Tied to the 3D scene: the tagline is PhoneCenterLogo's <Center position={[0, -2.6, 0]}> (CenterLogo.tsx)
             // under the camera at z 10, fov 40 (ExperienceCanvas.tsx). If either moves, re-measure and move this bottom.
-            // Hidden while the SUBSCRIBE sheet is open: it lies under the sheet, and WebKit drew it over the sheet's
-            // heading and field (the sheet's backdrop blur loses its z-index there).
+            // Hidden while the SUBSCRIBE sheet is open: it lies under the sheet, whose background is 20 % black over a
+            // backdrop blur. Where the blur is not drawn (Playwright's Linux WebKit; any engine that skips it) the
+            // slogan read sharp through the sheet, as if on top of its heading and field.
             className={clsx(
               'fixed-logo pointer-events-none fixed inset-x-0 top-[calc(60dvh_+_7.5rem)] w-auto -translate-y-1/2 transition-opacity duration-300 shortScreen:bottom-[calc(16.2svh_+_0.25rem)] shortScreen:top-auto shortScreen:translate-y-0',
               subscribeOpen && 'invisible opacity-0',
