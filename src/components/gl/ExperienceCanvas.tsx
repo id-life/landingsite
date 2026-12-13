@@ -61,8 +61,11 @@ export default function ExperienceCanvas() {
         data-both-versions
         frameloop="never"
         onCreated={onCanvasCreated('vision')}
-        className={clsx(phone && 'pointer-events-none', phone && !shownOnPhone && 'invisible opacity-0')}
-        style={{ position: 'fixed', zIndex: 1 }}
+        className={clsx(phone && !shownOnPhone && 'invisible opacity-0')}
+        // pointer-events in the style, not a class: React Three Fiber writes pointer-events: auto into the wrapper's
+        // own style, which beat the class, so on the phone the canvas caught taps meant for what lies under it
+        // (Insights' VIEW ALL while the hero flew out).
+        style={{ position: 'fixed', zIndex: 1, pointerEvents: phone ? 'none' : undefined }}
         data-tier={tier}
         data-dpr={dpr}
         gl={{ alpha: true, antialias: true, powerPreference: budget.powerPreference }}
