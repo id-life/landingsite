@@ -25,7 +25,7 @@ export default function CharacterRelationControls() {
     <>
       <CharacterRelationLegend />
       {/* A CSS fade, not motion's: this button is in the page's first JavaScript since it renders on the server, and
-          motion/react added 38 kB (gzip) to it. ease-in-out is motion's easeInOut (CONTENT.bePartOfItEase), duration-base
+          motion/react added 38 kB (gzip) to it. ease-in-out is motion's easeInOut (the original's ease), duration-base
           the base token (0 with reduced motion). */}
       <button
         type="button"

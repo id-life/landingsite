@@ -76,12 +76,6 @@ export const TILT = {
   connectPage: 30,
 } as const;
 
-/** The content pages. */
-export const CONTENT = {
-  /** Influence network: the "Be part of it" button fading as its form opens and closes (motion's named ease). */
-  bePartOfItEase: 'easeInOut',
-} as const;
-
 /** The chrome: the phone menus and the footer's sheets. */
 export const CHROME = reducible({
   /** The phone menus (experience, /news, /podcast): items rise in 0.6 s on power4.out, starting 0.06 s early... */
