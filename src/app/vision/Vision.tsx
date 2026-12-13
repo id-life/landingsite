@@ -7,6 +7,7 @@ import { clsx } from 'clsx';
 import { useRef } from 'react';
 import { mobileCurrentPageAtom } from '@/atoms';
 import { globalLoadedAtom } from '@/atoms/geo';
+import { isSubscribeShowAtom } from '@/atoms/footer';
 import { CarouselItem } from '@/components/common/FixedUI';
 import VerticalCarousel from '@/components/common/VerticalCarousel';
 import { NAV } from '@/components/nav/nav';
@@ -26,6 +27,7 @@ export default function Vision() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const globalLoaded = useAtomValue(globalLoadedAtom);
   const current = useAtomValue(mobileCurrentPageAtom);
+  const subscribeOpen = useAtomValue(isSubscribeShowAtom);
 
   // Elements, not selectors: inside a scope, '#vision_page' (the scope itself) and '#portfolio_page' (outside it)
   // matched nothing, and GSAP warned on every refresh (MOT-14).
@@ -64,7 +66,12 @@ export default function Vision() {
             // slogan letter under START or over the tagline, and a slogan keeps its full width (at most two lines).
             // Tied to the 3D scene: the tagline is PhoneCenterLogo's <Center position={[0, -2.6, 0]}> (CenterLogo.tsx)
             // under the camera at z 10, fov 40 (ExperienceCanvas.tsx). If either moves, re-measure and move this bottom.
-            className="fixed-logo pointer-events-none fixed inset-x-0 top-[calc(60dvh_+_7.5rem)] w-auto -translate-y-1/2 shortScreen:bottom-[calc(16.2svh_+_0.25rem)] shortScreen:top-auto shortScreen:translate-y-0"
+            // Hidden while the SUBSCRIBE sheet is open: it lies under the sheet, and WebKit drew it over the sheet's
+            // heading and field (the sheet's backdrop blur loses its z-index there).
+            className={clsx(
+              'fixed-logo pointer-events-none fixed inset-x-0 top-[calc(60dvh_+_7.5rem)] w-auto -translate-y-1/2 transition-opacity duration-300 shortScreen:bottom-[calc(16.2svh_+_0.25rem)] shortScreen:top-auto shortScreen:translate-y-0',
+              subscribeOpen && 'invisible opacity-0',
+            )}
           >
             {CAROUSEL_ITEMS.map((item) => (
               <CarouselItem key={item.cnText ?? item.text} {...item} />
