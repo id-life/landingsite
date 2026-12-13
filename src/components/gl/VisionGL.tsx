@@ -16,6 +16,7 @@ import { mobileCurrentPageAtom } from '@/atoms';
 import { useAtomValue } from 'jotai';
 import { SVGLoader } from 'three-stdlib';
 import { setHeroExiting } from '@/motion/phoneHandover';
+import { getSectionState } from '@/motion/sectionController';
 
 function DesktopVisionGL() {
   const size = useThree((state) => state.size);
@@ -74,7 +75,12 @@ function PhoneVisionGL() {
   const previousRef = useRef(currentPage.id);
   const exitingRef = useRef(false);
   useEffect(() => {
-    const leavingMission = previousRef.current === NAV_LIST[0].id;
+    // A landing on another section (a deep link, or the return from /news or /podcast) is not leaving Mission: the deck
+    // starts on Mission until the URL is applied after the hero loads, and the exit then flew the hero over the
+    // section landed on (over Spectrum's first heading, Insights' VIEW ALL, Portfolio's header).
+    const { source } = getSectionState();
+    const landed = source === 'deeplink' || source === 'restore';
+    const leavingMission = previousRef.current === NAV_LIST[0].id && !landed;
     previousRef.current = currentPage.id;
     exitingRef.current = false;
     setHeroExiting(false);
