@@ -10,7 +10,9 @@ import { useReturnFocusWithoutScroll } from '@/hooks/useReturnFocusWithoutScroll
 import { cn } from '@/utils';
 import { FloatingFocusManager, FloatingPortal } from '@floating-ui/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useAtom, useSetAtom } from 'jotai';
+import { isMobileFooterContactShowAtom, subscribePopupAtom } from '@/atoms/footer';
 import HoneypotField from '@/components/forms/HoneypotField';
 import { useForm } from 'react-hook-form';
 import { SUBSCRIBE_PROMISE } from '@/content/subscribe';
@@ -41,6 +43,7 @@ export default function SubscribeSheet() {
     closedProps,
   } = useSubscribeDialog();
   useReturnFocusWithoutScroll(isSubscribeShow);
+  useOneBottomSheet(isSubscribeShow, auto);
 
   const {
     register,
@@ -155,4 +158,29 @@ export default function SubscribeSheet() {
       </AnimatePresence>
     </FloatingPortal>
   );
+}
+
+/**
+ * The phone Connect section opens its own contact panel at the bottom of the screen, with the same email form. Two
+ * translucent sheets drew over each other there (two email fields, two Submit buttons), so only one shows: the panel
+ * wins over a popup that opened by itself (arriving on Connect, or moving to Connect with it open, is the visitor
+ * moving on), and a popup the visitor asks for wins over the panel, which folds to its Connect button.
+ */
+function useOneBottomSheet(subscribeOpen: boolean, auto: boolean) {
+  const [contactOpen, setContactOpen] = useAtom(isMobileFooterContactShowAtom);
+  const dispatch = useSetAtom(subscribePopupAtom);
+  const latest = useRef({ subscribeOpen, auto, contactOpen });
+  useEffect(() => {
+    latest.current = { subscribeOpen, auto, contactOpen };
+  });
+
+  useEffect(() => {
+    if (contactOpen && latest.current.subscribeOpen) dispatch({ type: 'close', method: 'scroll' });
+  }, [contactOpen, dispatch]);
+
+  useEffect(() => {
+    if (!subscribeOpen || !latest.current.contactOpen) return;
+    if (latest.current.auto) dispatch({ type: 'close', method: 'scroll' });
+    else setContactOpen(false);
+  }, [subscribeOpen, dispatch, setContactOpen]);
 }

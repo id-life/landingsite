@@ -1,8 +1,8 @@
 'use client';
 
-import { isMobileFooterContactShowAtom } from '@/atoms/footer';
+import { isMobileFooterContactShowAtom, isSubscribeShowAtom } from '@/atoms/footer';
 import { FloatingPortal } from '@floating-ui/react';
-import { useAtom } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { AnimatePresence, motion } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
@@ -14,6 +14,8 @@ export default function ContactPanel() {
   const subscribeRef = useRef<HTMLDivElement | null>(null);
   const [isSubscribeShow, setIsSubscribeShow] = useAtom(isMobileFooterContactShowAtom);
   const pathname = usePathname();
+  // The folded Connect button gives way to an open SUBSCRIBE sheet, which covers the bottom of the screen.
+  const subscribeOpen = useAtomValue(isSubscribeShowAtom);
   const isConnectPage = pathname === '/connect';
 
   const handleClickOutside = useCallback(
@@ -35,7 +37,9 @@ export default function ContactPanel() {
     panelObserverRef.current = null;
     if (!el) return;
     const observer = new ResizeObserver(() => {
-      document.documentElement.style.setProperty('--connect-panel-h', `${el.offsetHeight}px`);
+      // Its height plus its lift off the bottom (it floats above the section arrows and the player).
+      const lift = parseFloat(getComputedStyle(el).bottom) || 0;
+      document.documentElement.style.setProperty('--connect-panel-h', `${el.offsetHeight + lift}px`);
     });
     observer.observe(el);
     panelObserverRef.current = observer;
@@ -56,18 +60,19 @@ export default function ContactPanel() {
         {isSubscribeShow ? (
           <motion.div
             key="expanded"
-            // On a phone in landscape the panel is taller than the window: it stops at the header (whose height the
-            // header publishes) and scrolls, instead of running under it.
+            // It sits above the row of the section arrows and the player (they were under its last line, so the
+            // Previous arrow could not be tapped). On a phone in landscape the panel is taller than the window: it
+            // stops at the header (whose height the header publishes) and scrolls, instead of running under it.
             ref={panelRef}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={CHROME.contactPanel}
-            className="page-footer fixed inset-x-0 bottom-0 z-[102] border-2 border-white bg-white/20 p-5 backdrop-blur-xl shortScreen:max-h-[calc(100svh_-_var(--site-header-h,4.5rem))] shortScreen:overflow-y-auto"
+            className="page-footer fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[102] border-2 border-white bg-white/20 p-5 backdrop-blur-xl shortScreen:max-h-[calc(100svh_-_var(--site-header-h,4.5rem)_-_4.75rem_-_env(safe-area-inset-bottom))] shortScreen:overflow-y-auto"
           >
             <FooterContactContent />
           </motion.div>
-        ) : isConnectPage ? (
+        ) : isConnectPage && !subscribeOpen ? (
           <motion.div
             key="collapsed"
             initial={{ opacity: 0, scale: 0.9 }}
