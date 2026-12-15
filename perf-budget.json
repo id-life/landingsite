@@ -8,87 +8,87 @@
   "routes": {
     "/": {
       "kind": "experience",
-      "jsInitialGzipKB": 271.7
+      "jsInitialGzipKB": 271.4
     },
     "/news": {
       "kind": "content",
-      "jsInitialGzipKB": 167.3
+      "jsInitialGzipKB": 167.2
     },
     "/news/immortal-dragons-news-and-updates": {
       "kind": "content",
-      "jsInitialGzipKB": 162.6
+      "jsInitialGzipKB": 157
     },
     "/podcast": {
       "kind": "content",
-      "jsInitialGzipKB": 160.9
+      "jsInitialGzipKB": 158.2
     },
     "/podcast/long-talk": {
       "kind": "content",
-      "jsInitialGzipKB": 160.9
+      "jsInitialGzipKB": 158.2
     },
     "/podcast/56": {
       "kind": "content",
-      "jsInitialGzipKB": 164.8
+      "jsInitialGzipKB": 166.3
     },
     "/spectrum/disease-management": {
       "kind": "content",
-      "jsInitialGzipKB": 181.2
+      "jsInitialGzipKB": 181.4
     },
     "/spectrum/influence-network": {
       "kind": "content",
-      "jsInitialGzipKB": 166.5
+      "jsInitialGzipKB": 164.7
     }
   },
   "firstVisit": {
     "phone": {
       "/": {
-        "kB": 1427.8,
-        "jsKB": 991.4,
-        "requests": 96
+        "kB": 1453.3,
+        "jsKB": 994.4,
+        "requests": 101
       },
       "/news": {
-        "kB": 427.6,
-        "jsKB": 178.8,
-        "requests": 31
+        "kB": 533.9,
+        "jsKB": 246.4,
+        "requests": 38
       },
       "/podcast/56": {
-        "kB": 373.9,
-        "jsKB": 184.9,
-        "requests": 38
+        "kB": 483.9,
+        "jsKB": 258.2,
+        "requests": 47
       }
     },
     "tablet": {
       "/": {
-        "kB": 1710.7,
-        "jsKB": 987.2,
-        "requests": 118
+        "kB": 1453.3,
+        "jsKB": 994.4,
+        "requests": 101
       },
       "/news": {
-        "kB": 445.7,
-        "jsKB": 178.8,
-        "requests": 32
+        "kB": 533.9,
+        "jsKB": 246.4,
+        "requests": 38
       },
       "/podcast/56": {
-        "kB": 383.7,
-        "jsKB": 184.9,
-        "requests": 38
+        "kB": 483.9,
+        "jsKB": 258.2,
+        "requests": 47
       }
     },
     "laptop": {
       "/": {
-        "kB": 1710.7,
-        "jsKB": 987.2,
-        "requests": 118
+        "kB": 1445,
+        "jsKB": 987.4,
+        "requests": 102
       },
       "/news": {
-        "kB": 445.7,
-        "jsKB": 178.8,
-        "requests": 32
+        "kB": 466,
+        "jsKB": 207.3,
+        "requests": 34
       },
       "/podcast/56": {
-        "kB": 383.7,
-        "jsKB": 184.9,
-        "requests": 38
+        "kB": 434.1,
+        "jsKB": 219.1,
+        "requests": 44
       }
     }
   },
@@ -110,5 +110,5 @@
       }
     }
   },
-  "recordedAt": "2026-11-15T20:45:29.335Z"
+  "recordedAt": "2026-12-15T04:33:37.955Z"
 }

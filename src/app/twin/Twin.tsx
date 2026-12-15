@@ -16,13 +16,14 @@ import { useSectionNear } from '@/hooks/useDeferredAssets';
 import { isLayoutRefreshing } from '@/motion/sectionController';
 import { beats } from '@/motion/tokens';
 import { cn } from '@/utils';
+import { retryImport } from '@/utils/retry-import';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import { useAtom, useSetAtom } from 'jotai';
+import dynamic from 'next/dynamic';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Description from './_components/Description';
-import { Model } from './_components/Model';
 import SwitchAnatomyCamera from './_components/SwitchAnatomyCamera';
 import SwitchModel from './_components/SwitchModel';
 import SwitchSkin from './_components/SwitchSkin';
@@ -33,6 +34,12 @@ import { TWIN } from '@/motion/original';
 const PAGE_ID = 'twin_page';
 const PAGE_INDEX = NAV_LIST.findIndex((item) => item.id === PAGE_ID);
 const twinNavItem = NAV_LIST[PAGE_INDEX];
+
+// The phone deck's avatar media (clips, stills and the before-and-after slider, whose sparkles bring tsparticles: about
+// 43 kB gzipped) is drawn only on the phone deck, and there only from the section before the Twin on (mediaNear).
+// Imported statically it was in the first visit of every experience URL, the laptop deck's too, since this one
+// component serves both decks (RWD-02); its chunk is fetched when the media first mounts.
+const Model = dynamic(() => retryImport(() => import('./_components/Model')).then((mod) => mod.Model), { ssr: false });
 
 /**
  * The headline is an image; it is the section's h2 (as Portfolio and Spectrum have theirs; the route's h1 is in the

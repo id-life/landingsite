@@ -2,8 +2,9 @@
 
 import { isBePartOfItShowAtom } from '@/atoms/character-relation';
 import { useAtom } from 'jotai';
-import { track } from '@/lib/analytics/track';
-import { cn } from '@/utils';
+// clsx, not cn: no class here conflicts, and tailwind-merge (with the type roles cn() reads) would add 8 kB (gzip) to
+// the page's first JavaScript, which these controls are in since they render on the server (PERF-10).
+import { clsx } from 'clsx';
 import CharacterRelationLegend from './CharacterRelationLegend';
 
 /**
@@ -18,7 +19,8 @@ export default function CharacterRelationControls() {
 
   const handleBePartOfItOpen = () => {
     setIsBePartOfItShow(true);
-    track('relation_form_open');
+    // Loaded on the first press, as LinkTracker does (PERF-10): the analytics module is not in the first load.
+    void import('@/lib/analytics/track').then(({ track }) => track('relation_form_open'));
   };
 
   return (
@@ -29,7 +31,7 @@ export default function CharacterRelationControls() {
           the base token (0 with reduced motion). */}
       <button
         type="button"
-        className={cn(
+        className={clsx(
           'fixed bottom-10 left-1/2 z-[10] -translate-x-1/2 transition-opacity duration-base ease-in-out',
           'w-[11.625rem] rounded-full bg-accent py-3 text-center font-text text-base/5 font-bold tracking-normal text-white',
           'mobile:bottom-6 mobile:left-[auto] mobile:right-5 mobile:w-[7.125rem] mobile:-translate-x-0',

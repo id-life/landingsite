@@ -3,18 +3,10 @@
 import CheckedSVG from '@/../public/svgs/checked.svg?component';
 import LoadingSVG from '@/../public/svgs/loading.svg?component';
 import HoneypotField from '@/components/forms/HoneypotField';
+import { validateEmail } from '@/components/forms/validate-email';
 import type { NewsletterPlacement } from '@/utils/newsletter';
 import { clsx } from 'clsx';
 import { FormEvent, useId, useRef, useState } from 'react';
-
-const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
-
-/** The field's two rules and their messages (they were react-hook-form's `required` and `pattern`). */
-function validateEmail(value: string) {
-  if (!value) return 'Please fill in this field';
-  if (!EMAIL_PATTERN.test(value)) return 'Please enter email address';
-  return null;
-}
 
 /** The subscribe form of the phone contact panel and the phone news footer: their one client island (PERF-10). */
 export default function FooterContactForm({ placement }: { placement: NewsletterPlacement }) {

@@ -10,20 +10,15 @@ import { useReturnFocusWithoutScroll } from '@/hooks/useReturnFocusWithoutScroll
 import { clsx } from 'clsx';
 import { submitNewsletter } from '@/utils/newsletter';
 import HoneypotField from '@/components/forms/HoneypotField';
+import { validateEmail } from '@/components/forms/validate-email';
 import { FloatingFocusManager, FloatingPortal, useMergeRefs } from '@floating-ui/react';
 import { useAtomValue } from 'jotai';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { SUBSCRIBE_PROMISE } from '@/content/subscribe';
 import { DURATION } from '@/motion/tokens';
 
 const QUAD_OUT = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
 const QUAD_IN = 'cubic-bezier(0.55, 0.085, 0.68, 0.53)';
-
-type Inputs = {
-  EMAIL: string;
-  website: string;
-};
 
 /**
  * The desktop deck's SUBSCRIBE popup, a strip that rises from the bottom edge (its phone counterpart is
@@ -65,25 +60,18 @@ export default function SubscribeStrip({
   // the open state arrives before the portal has rendered the box; the open effect waits for it.
   const [portalReady, setPortalReady] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    clearErrors,
-    reset,
-    setError,
-  } = useForm<Inputs>();
-  const { ref: emailFieldRef, ...emailField } = register('EMAIL', {
-    required: 'Please fill in this field',
-    pattern: {
-      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-      message: 'Please enter email address',
-    },
-  });
+  // Plain form state, not react-hook-form (PERF-09: on the laptop's /news and episodes this popup opens by itself, and
+  // react-hook-form was 9.6 kB of its 44 kB there, for one email field), as in FooterContactForm. The same behaviour:
+  // validated on submit (the invalid field takes focus), then re-validated on every change, and a server error shows
+  // under the field until the next change or submit.
+  const formRef = useRef<HTMLFormElement>(null);
+  const websiteRef = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submittedOnce, setSubmittedOnce] = useState(false);
+  const errors = { EMAIL: error ? { message: error } : undefined };
 
   const trackPortal = useCallback((node: HTMLDivElement | null) => setPortalReady(!!node), []);
   const boxMergedRef = useMergeRefs([refs.setFloating, boxRef, trackPortal]);
-  const emailMergedRef = useMergeRefs([emailFieldRef, emailRef]);
 
   // Opened, the strip rises and grows by CSS transitions of its bottom, width and height (it was a GSAP timeline:
   // 26 kB of GSAP on pages that load nothing else of it, and a popup that opens by itself there, PERF-09). Drawn
@@ -119,20 +107,32 @@ export default function SubscribeStrip({
     };
   }, [isSubscribeShow, portalReady, auto]);
 
+  // Each opening starts from an empty form, as react-hook-form's reset() made it: the fields (the honeypot too) back to
+  // their default values, no error, and no re-validation until the next submit.
   useEffect(() => {
     if (isSubscribeShow) {
       setIsSubmitted(false);
-      reset();
-      clearErrors();
+      formRef.current?.reset();
+      setError(null);
+      setSubmittedOnce(false);
     }
-  }, [isSubscribeShow, reset, clearErrors]);
+  }, [isSubscribeShow]);
 
-  const onFormSubmit: SubmitHandler<Inputs> = async (formData) => {
+  const onFormSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmittedOnce(true);
+    const email = emailRef.current?.value ?? '';
+    const invalid = validateEmail(email);
+    setError(invalid);
+    if (invalid) {
+      emailRef.current?.focus();
+      return;
+    }
     setIsSubmitting(true);
-    const result = await submitNewsletter({ email: formData.EMAIL, website: formData.website }, placement ?? 'nav');
+    const result = await submitNewsletter({ email, website: websiteRef.current?.value ?? '' }, placement ?? 'nav');
     setIsSubmitting(false);
     if (!result.ok) {
-      setError('EMAIL', { type: 'server', message: result.message });
+      setError(result.message);
       return;
     }
     setIsSubmitted(true);
@@ -180,10 +180,11 @@ export default function SubscribeStrip({
                 SUBSCRIBE
               </h3>
               <form
+                ref={formRef}
                 id="subscribe-form"
                 noValidate
                 className="relative mt-7.5 flex items-center gap-4 mobile:mt-5 mobile:gap-3 mobile:px-0"
-                onSubmit={handleSubmit(onFormSubmit)}
+                onSubmit={(event) => void onFormSubmit(event)}
               >
                 {errors.EMAIL && (
                   <span
@@ -194,7 +195,7 @@ export default function SubscribeStrip({
                     {errors.EMAIL?.message}
                   </span>
                 )}
-                <HoneypotField {...register('website')} />
+                <HoneypotField ref={websiteRef} />
                 <div className="relative flex h-11 flex-1 justify-center p-2">
                   <div
                     className={clsx(
@@ -213,8 +214,11 @@ export default function SubscribeStrip({
                     aria-invalid={errors.EMAIL ? true : undefined}
                     aria-describedby={errors.EMAIL ? 'popup-subscribe-error' : undefined}
                     defaultValue=""
-                    {...emailField}
-                    ref={emailMergedRef}
+                    ref={emailRef}
+                    name="EMAIL"
+                    onChange={(event) => {
+                      if (submittedOnce) setError(validateEmail(event.target.value));
+                    }}
                   />
                 </div>
                 <div className="footer-submit-clip relative w-[10.5rem] bg-accent text-white mobile:w-[5.625rem]">

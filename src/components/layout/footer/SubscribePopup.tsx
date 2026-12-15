@@ -27,9 +27,10 @@ export default function SubscribePopup({ openOnArrival = false }: { openOnArriva
     if (!first || loaded) return;
     let live = true;
     const phone = window.matchMedia(PHONE_TREE_QUERY).matches;
-    Promise.all([import('./SubscribePopupHost'), phone ? import('./SubscribeSheet') : import('./SubscribeStrip')])
-      .then(([host, popup]) => {
-        if (live) setLoaded({ Host: host.default, Popup: popup.default });
+    // One import() per deck, host and popup together (subscribe-strip-popup.ts says why).
+    (phone ? import('./subscribe-sheet-popup') : import('./subscribe-strip-popup'))
+      .then(({ Host, Popup }) => {
+        if (live) setLoaded({ Host, Popup });
       })
       .catch(() => {
         if (live) setFirst(null);

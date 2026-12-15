@@ -62,8 +62,9 @@ Each job is its own status check. Run the same commands locally before pushing.
 
 - **Device profile and the two trees (RWD-02, in progress).** `src/styles/device-classes.ts` is the one definition of the
   width classes (compact < 600, medium 600-839, expanded 840-1199, large >= 1200), compact height (< 480), pointer and
-  the tree query: the phone experience for `(max-width: 768px), (max-height: 479.98px)` (so phones in landscape and a
-  laptop at 200 % zoom get it too), the desktop experience otherwise. Tailwind `mobile:` / `notMobile:` and the
+  the tree query: the phone experience for `(max-width: 768px), (max-height: 479.98px), (orientation: portrait) and
+  (max-width: 1024.98px)` (so phones in landscape, upright tablets and a laptop at 200 % zoom get it too), the desktop
+  experience otherwise. Tailwind `mobile:` / `notMobile:` and the
   `compact: medium: expanded: large: shortScreen: coarse: navRow:` screens are built from it; JavaScript reads
   `useDeviceProfile()` (one matchMedia store, tree debounced 200 ms, mirrored as `<html data-tree data-width-class
 data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` again (`test/device-classes.test.mjs`).
@@ -75,8 +76,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`TwinThreeWrapper`) is mounted once by the shell outside ScrollSmoother's `#content` (Home today).
 - **Site header and footer (NAV-04).** One `SiteHeader` (`src/components/site`) on every route: hook-free, so content
   pages render it on the server; client islands are `SubscribeTrigger` (an `idl:subscribe` DOM event,
-  `subscribe-events.ts`; `SubscribePopup` / `useSubscribeBridge` connect it to the popup), `MenuToggle` (+ `SiteMenu`
-  on first open) and `LinkTracker` (delegated clicks on `data-nav-id` / `data-channel`). The experience renders it as
+  `subscribe-events.ts`; `SubscribePopup` / `useSubscribeBridge` connect it to the popup), `MenuToggle` (+ `SiteMenu`,
+  fetched on the phone tree when the page is idle after load, see Content pages) and `LinkTracker` (delegated clicks on `data-nav-id` / `data-channel`). The experience renders it as
   the fixed overlay through `ExperienceHeader` (section controller, ids `#nav` / `#mobile-nav` assigned once mounted;
   the suite reads their opacity as "ready"). Exactly one item has aria-current. Keep jotai, tailwind-merge and
   prefetching links out of the content pages' header and footer (PERF-10: <= 180 kB first-party JS).
@@ -180,8 +181,12 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 
 - `/news` and `/podcast` layouts are server components. Client code there is limited to islands: the headers, the
   footer form, the cards, the player and the transcript's delegated timeline click. The SUBSCRIBE popup
-  (`SubscribePopup`), the phone menus, the video modal and the comments load on first use (`next/dynamic`); on
-  /news and /podcast the popup's first use is the page's arrival (it opens by itself, as on the original).
+  (`SubscribePopup`), the video modal and the comments load on first use (`next/dynamic`); on /news and /podcast the
+  popup's first use is the page's arrival (it opens by itself, as on the original). The phone menu sheet (`SiteMenu`)
+  is the exception: `MenuToggle` fetches it when the page is idle after load (on the 3D pages once the experience is
+  ready), so its first opening is drawn as quickly as the original's (about 80 ms; loaded on the tap it took about
+  365 ms on a 4G link, 56f5bd74). That costs every phone visit about 70 kB of JavaScript after load, mostly GSAP,
+  floating-ui and tailwind-merge that the sheet brings; slimming the sheet is the way to lower it, not loading it later.
 - Not in the content pages' first-load JavaScript (PERF-10; `npm run perf:budget` measures it): the Sentry SDK (lazy,
   above), React Query (`ReactQueryProvider` is mounted by the experience, the Influence Network tool and the podcast
   comments, around themselves, sharing one client; not by the root providers), react-hook-form, the consent and

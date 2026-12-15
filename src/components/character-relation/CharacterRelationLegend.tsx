@@ -1,4 +1,5 @@
-import { cn } from '@/utils';
+// clsx, not cn: no class here conflicts, and tailwind-merge would cost the page's first JavaScript 8 kB (PERF-10).
+import { clsx } from 'clsx';
 import { ReactNode } from 'react';
 
 // At the original's sizes; the legend stays visible while the Be part of it form is open, as in the original.
@@ -27,7 +28,7 @@ const CharacterRelationLegend = () => {
 
   return (
     <div
-      className={cn(
+      className={clsx(
         'legend-button fixed bottom-10 left-9 z-[10] bg-white p-4 shadow-[0rem_0.175rem_0.3494rem_0rem_#00000040]',
         'mobile:bottom-6 mobile:left-5 mobile:p-3',
       )}
