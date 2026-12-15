@@ -9,8 +9,8 @@ import { useAtomValue } from 'jotai';
 import { forwardRef, memo, Ref, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-const backside = false;
-const backsideThickness = 0.5;
+// The glass is drawn from its front faces only. A back-face pass (drei's `backside`, rendering the scene into a second
+// target first) was wired here but switched off, so its target and branch are gone: the target was never drawn into.
 const thickness = 1;
 const animation = 0;
 
@@ -24,7 +24,6 @@ const Animal2Model = forwardRef((props, ref: Ref<THREE.Group>) => {
   const [discardMaterial] = useState(() => new MeshDiscardMaterial());
   const [background] = useState(() => new THREE.Color('white'));
   const fboMain = useFBO(gltfConfig.resolution, gltfConfig.resolution);
-  const fboBack = useFBO(gltfConfig.resolution, gltfConfig.resolution);
   const visible = useAtomValue(model2VisibleAtom);
   // MOT-03: the jellyfish swims and refracts only while the visitor is at Connect or one section before it (the
   // vision canvas also shows the hero, with the jellyfish far below the frame). Elsewhere its animation is paused and
@@ -75,15 +74,6 @@ const Animal2Model = forwardRef((props, ref: Ref<THREE.Group>) => {
         gl.toneMapping = THREE.NoToneMapping;
         scene.background = background;
         mesh.material = discardMaterial;
-
-        if (backside) {
-          gl.setRenderTarget(fboBack);
-          gl.render(scene, camera);
-          mesh.material = oldMaterial;
-          mesh.material.buffer = fboBack.texture;
-          mesh.material.thickness = backsideThickness;
-          mesh.material.side = THREE.BackSide;
-        }
 
         gl.setRenderTarget(fboMain);
         gl.render(scene, camera);
