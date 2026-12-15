@@ -22,6 +22,9 @@ export declare type IReactSiriwaveProps = {
   onInit?: (siriwave: SiriWave.default) => void;
 };
 
+// The frames a still wave draws before it holds (see below): from the fifth on, a frame at rest changes no pixel.
+const STILL_FRAMES = 5;
+
 const ReactSiriwave = (props: IReactSiriwaveProps) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -30,6 +33,8 @@ const ReactSiriwave = (props: IReactSiriwaveProps) => {
   useEffect(() => {
     let siriwave: SiriWave.default | null = null;
     let disposed = false;
+    // Starts the wave again as it was (still or running), for MOT-03's resume below.
+    let resume: (() => void) | null = null;
     void import('siriwave').then(({ default: Wave }) => {
       if (disposed || !wrapperRef.current) return;
       siriwave = new Wave({
@@ -42,7 +47,8 @@ const ReactSiriwave = (props: IReactSiriwaveProps) => {
         frequency: props.frequency ?? 6,
         color: props.color ?? '#fff',
         cover: props.cover ?? false,
-        autostart: props.autostart ?? true,
+        // Started below, so that a still wave draws its first frame too.
+        autostart: false,
         pixelDepth: props.pixelDepth ?? 0.02,
         lerpSpeed: props.lerpSpeed ?? 0.01,
         curveDefinition: props.curveDefinition,
@@ -55,10 +61,28 @@ const ReactSiriwave = (props: IReactSiriwaveProps) => {
       // whole page to the error screen.
       const wave = siriwave;
       const start = wave.start.bind(wave);
-      wave.start = () => {
+      // A still wave (autostart false: the music player while nothing plays) draws only until its picture has settled,
+      // then holds it. Each frame clears only part of the one before, so at rest the ios9 style's support line reaches
+      // its resting brightness on the fifth frame; that is what the wave used to show once its draw loop, left running
+      // for at least half a second (about 130 ms of frames at start-up on a throttled phone, and again on every
+      // re-creation), was stopped. A call to start() (play) lets it run.
+      let stillFrames = (props.autostart ?? true) ? 0 : STILL_FRAMES;
+      const library = wave as unknown as { draw: () => void };
+      const draw = library.draw.bind(wave);
+      library.draw = () => {
+        draw();
+        // After the cycle that drew it has asked for its next frame, which stop() then cancels.
+        if (stillFrames > 0 && --stillFrames === 0) queueMicrotask(() => wave.stop());
+      };
+      resume = () => {
         if (!disposed && !isReducedMotion()) start();
       };
+      start();
       if (isReducedMotion()) wave.stop();
+      wave.start = () => {
+        stillFrames = 0;
+        resume?.();
+      };
       if (typeof props.onInit === 'function') props.onInit(siriwave);
     });
     const offReduced = onReducedMotionChange((reduced) => {
@@ -72,7 +96,7 @@ const ReactSiriwave = (props: IReactSiriwaveProps) => {
       if (paused) {
         wasRunning = siriwave.run;
         if (wasRunning) siriwave.stop();
-      } else if (wasRunning) siriwave.start();
+      } else if (wasRunning) resume?.();
     });
 
     return () => {
