@@ -10,6 +10,13 @@ const IGNORE = '[data-no-swipe], input, textarea, select, [role="dialog"], [aria
 // drags; a swipe that starts on them changes section only when it is clearly vertical.
 const HORIZONTAL_ZONE = '.swiper, .touch-none';
 
+/**
+ * A modal dialog is open (the video popup; the SUBSCRIBE sheet when asked for, not when it opened by itself): the
+ * deck behind it takes no swipe, as the desktop deck takes no input then (useDesktopSections). IGNORE alone only
+ * covered swipes that start inside the dialog, so a swipe on the video popup's backdrop changed the section behind it.
+ */
+const modalOpen = () => document.querySelector('[aria-modal="true"]') !== null;
+
 /** The nearest ancestor of the target that scrolls vertically on its own, if any. */
 function verticalScroller(target: Element | null): Element | null {
   let el: Element | null = target;
@@ -56,7 +63,7 @@ export function useMobileSwipe(enabled = true) {
 
     const onStart = (event: TouchEvent) => {
       tracking = false;
-      if (event.touches.length !== 1 || menuOpenRef.current) return;
+      if (event.touches.length !== 1 || menuOpenRef.current || modalOpen()) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest(IGNORE)) return;
       const touch = event.touches[0];
@@ -71,6 +78,7 @@ export function useMobileSwipe(enabled = true) {
     const onEnd = (event: TouchEvent) => {
       if (!tracking) return;
       tracking = false;
+      if (modalOpen()) return;
       const touch = event.changedTouches[0];
       if (!touch) return;
       const dx = touch.clientX - startX;
