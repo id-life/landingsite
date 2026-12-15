@@ -1,71 +1,54 @@
-// Hero-first loading on the phone deck (src/motion/deckSections.ts, src/app/(home)/_components/deck-sections.tsx): the
-// deck's first commit holds the sections a step from where the visit lands, the others mount later, nearest first, and
-// a move to one that has not mounted yet waits for its first commit before it is shown. The laptop deck holds every
-// section in its first commit, as before.
+// Hero-first loading on the phone deck (src/motion/deckSections.ts, src/app/(home)/_components/lower-sections.tsx and
+// deck-sections.tsx): the lower sections (Insights to Connect) are one chunk; the phone deck's first commit on / holds
+// Mission and Portfolio without it, and the lower sections mount later, nearest first; a move to one that has not
+// mounted yet waits for its first commit before it is shown. A visit that lands near a lower section, and the laptop
+// deck always, hold them in the first commit, as before.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { createElement, Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const landing = (pathname, extra = {}) => ({ pathname, hash: '', returnPage: null, current: 'vision_page', ...extra });
+const landing = (pathname, extra = {}) => ({ pathname, hash: '', returnPage: null, ...extra });
+const LOWER = ['insights_page', 'spectrum_page', 'engagement_page', 'twin_page', 'connect_page'];
 
-describe('the sections in the phone deck’s first commit', () => {
+describe('whether a phone visit’s first screen needs the lower sections', () => {
+  let lower;
+  beforeEach(async () => {
+    vi.resetModules();
+    lower = await import('@/app/(home)/_components/lower-sections');
+  });
+
+  test('a visit to / does not: Mission and Portfolio, which START and a swipe go to, are in the shell', async () => {
+    expect(lower.landingNeedsLower(landing('/'))).toBe(false);
+    expect((await import('@/motion/deckSections')).DEFERRED_SECTIONS).toEqual(LOWER);
+  });
+
+  test('every section’s own address does: each has a lower section within a step (Portfolio has Insights)', () => {
+    for (const href of ['/portfolio', '/insights', '/spectrum', '/presence', '/digitaltwin', '/connect'])
+      expect(lower.landingNeedsLower(landing(href)), href).toBe(true);
+  });
+
+  test('a return from a content page to a section below Mission does', () => {
+    expect(lower.landingNeedsLower(landing('/', { returnPage: 'portfolio_page' }))).toBe(true);
+    expect(lower.landingNeedsLower(landing('/', { returnPage: 'connect_page' }))).toBe(true);
+    expect(lower.landingNeedsLower(landing('/', { returnPage: 'vision_page' }))).toBe(false);
+  });
+
+  test('a hash on / does: it may be an old share link (/#<key>), which Spectrum handles', () => {
+    expect(lower.landingNeedsLower(landing('/', { hash: '#ardd-2025' }))).toBe(true);
+    expect(lower.landingNeedsLower(landing('/', { hash: '#content-start' }))).toBe(true);
+  });
+});
+
+describe('the sections a share link needs', () => {
   let deck;
   beforeEach(async () => {
     vi.resetModules();
     deck = await import('@/motion/deckSections');
   });
 
-  test('a visit to / holds Portfolio, the section START and a swipe go to', () => {
-    expect(deck.landingSections(landing('/'))).toEqual(['portfolio_page']);
-  });
-
-  test('a deep link holds its section and the ones a step from it', () => {
-    expect(deck.landingSections(landing('/insights'))).toEqual(['portfolio_page', 'insights_page', 'spectrum_page']);
-    expect(deck.landingSections(landing('/digitaltwin'))).toEqual(['engagement_page', 'twin_page', 'connect_page']);
-    expect(deck.landingSections(landing('/connect'))).toEqual(['twin_page', 'connect_page']);
-  });
-
-  test('a return from a content page holds the section HashRouter restores', () => {
-    expect(deck.landingSections(landing('/', { returnPage: 'insights_page' }))).toEqual([
-      'portfolio_page',
-      'insights_page',
-      'spectrum_page',
-    ]);
-    // HashRouter restores only on '/': elsewhere the address wins.
-    expect(deck.landingSections(landing('/connect', { returnPage: 'insights_page' }))).toEqual(['twin_page', 'connect_page']);
-  });
-
-  test('the section the deck shows now (kept across mounts of the experience) is held too', () => {
-    expect(deck.landingSections(landing('/', { current: 'twin_page' }))).toEqual(['portfolio_page', 'twin_page']);
-  });
-
-  test('a share link holds Spectrum, which handles it, and the section it opens with its neighbours', () => {
-    expect(deck.landingSections(landing('/presence', { hash: '#the-network-state' }))).toEqual([
-      'spectrum_page',
-      'engagement_page',
-      'twin_page',
-    ]);
-    // An old share at another address: the router moves it to its own section.
-    expect(deck.landingSections(landing('/', { hash: '#ardd-2025' }))).toEqual([
-      'portfolio_page',
-      'spectrum_page',
-      'engagement_page',
-      'twin_page',
-    ]);
-    expect(deck.landingSections(landing('/spectrum', { hash: '#digital-twin' }))).toEqual([
-      'insights_page',
-      'spectrum_page',
-      'engagement_page',
-      'twin_page',
-      'connect_page',
-    ]);
-    // A hash no route knows changes nothing.
-    expect(deck.landingSections(landing('/', { hash: '#nothing' }))).toEqual(['portfolio_page']);
-  });
-
-  test('a share link changed while the deck is shown asks for the same sections', () => {
+  test('a share link changed while the deck is shown asks for Spectrum and the section it opens with its neighbours', () => {
     expect(deck.sectionsForHash('#the-network-state')).toEqual(['spectrum_page', 'engagement_page', 'twin_page']);
     expect(deck.sectionsForHash('#digital-twin')).toEqual(['spectrum_page', 'engagement_page', 'twin_page', 'connect_page']);
     expect(deck.sectionsForHash('#content-start')).toEqual([]);
@@ -78,23 +61,16 @@ describe('the sections in the phone deck’s first commit', () => {
   });
 });
 
-describe('the order the other sections mount in', () => {
+describe('the order the lower sections mount in', () => {
   test('nearest to the section on screen first, the one below before the one above', async () => {
     const { mountOrder } = await import('@/motion/deckSections');
-    const all = ['portfolio_page', 'insights_page', 'spectrum_page', 'engagement_page', 'twin_page', 'connect_page'];
-    expect(mountOrder(0, all)).toEqual(all);
-    expect(mountOrder(3, all)).toEqual([
+    expect(mountOrder(0, LOWER)).toEqual(LOWER);
+    expect(mountOrder(1, LOWER)).toEqual(LOWER);
+    expect(mountOrder(3, LOWER)).toEqual(['spectrum_page', 'engagement_page', 'insights_page', 'twin_page', 'connect_page']);
+    expect(mountOrder(6, ['twin_page', 'insights_page', 'spectrum_page'])).toEqual([
+      'twin_page',
       'spectrum_page',
-      'engagement_page',
       'insights_page',
-      'twin_page',
-      'portfolio_page',
-      'connect_page',
-    ]);
-    expect(mountOrder(6, ['portfolio_page', 'twin_page', 'insights_page'])).toEqual([
-      'twin_page',
-      'insights_page',
-      'portfolio_page',
     ]);
   });
 });
@@ -106,8 +82,9 @@ describe('what is mounted', () => {
     deck = await import('@/motion/deckSections');
   });
 
-  test('Mission is always mounted; Connect only with its contact panel', () => {
+  test('Mission and Portfolio are always mounted; Connect only with its contact panel', () => {
     expect(deck.isSectionMounted('vision_page')).toBe(true);
+    expect(deck.isSectionMounted('portfolio_page')).toBe(true);
     expect(deck.isSectionMounted('connect_page')).toBe(false);
     deck.notePartMounted('connect_page', true);
     expect(deck.isSectionMounted('connect_page')).toBe(false);
@@ -155,14 +132,14 @@ describe('mounting in idle slices', () => {
     vi.resetModules();
     deck = await import('@/motion/deckSections');
     idle = [];
-    loads = [];
+    loads = 0;
   });
-  const start = (current, fail = new Set()) =>
+  const start = (current, fail = false) =>
     deck.mountInIdleSlices({
       current: () => current,
-      load: (section) => {
-        loads.push(section);
-        return fail.has(section) ? Promise.reject(new Error('offline')) : Promise.resolve();
+      load: () => {
+        loads += 1;
+        return fail ? Promise.reject(new Error('offline')) : Promise.resolve();
       },
       idle: (callback) => {
         idle.push(callback);
@@ -177,19 +154,16 @@ describe('mounting in idle slices', () => {
 
   test('one section per idle period, nearest first, skipping those already mounted', async () => {
     mountWhenWanted();
-    deck.notePartMounted('portfolio_page', true);
-    start(0);
+    deck.notePartMounted('insights_page', true);
+    start(1);
     await flush();
-    expect(loads).toEqual(['insights_page']);
-    expect(deck.isSectionMounted('insights_page')).toBe(true);
-    // The next one waits for an idle period.
-    expect(deck.isSectionMounted('spectrum_page')).toBe(false);
-    await nextSlice();
     expect(deck.isSectionMounted('spectrum_page')).toBe(true);
+    // The next one waits for an idle period.
+    expect(deck.isSectionMounted('engagement_page')).toBe(false);
+    await nextSlice();
+    expect(deck.isSectionMounted('engagement_page')).toBe(true);
     await nextSlice();
     await nextSlice();
-    await nextSlice();
-    expect(loads).toEqual(['insights_page', 'spectrum_page', 'engagement_page', 'twin_page', 'connect_page']);
     expect(deck.sectionsNotMounted()).toEqual([]);
     await nextSlice();
     expect(idle).toEqual([]);
@@ -200,20 +174,19 @@ describe('mounting in idle slices', () => {
     deck.notePartMounted('contact_panel', true);
     start(6);
     await flush();
-    expect(loads).toEqual(['twin_page']);
     expect(deck.partWanted('twin_page')).toBe('idle');
     expect(idle).toEqual([]);
     deck.notePartMounted('twin_page', true);
     expect(idle).toHaveLength(1);
   });
 
-  test('a section whose code does not arrive is skipped, not waited for', async () => {
+  test('if the code does not arrive, nothing more is mounted here (a move asks again)', async () => {
     mountWhenWanted();
-    start(0, new Set(['portfolio_page']));
+    start(0, true);
     await flush();
-    expect(deck.partWanted('portfolio_page')).toBe(null);
-    await nextSlice();
-    expect(deck.isSectionMounted('insights_page')).toBe(true);
+    expect(loads).toBe(1);
+    expect(deck.partWanted('insights_page')).toBe(null);
+    expect(idle).toEqual([]);
   });
 
   test('cancelled, it mounts nothing more', async () => {
@@ -221,7 +194,7 @@ describe('mounting in idle slices', () => {
     const stop = start(0);
     stop();
     await flush();
-    expect(deck.partWanted('portfolio_page')).toBe(null);
+    expect(deck.partWanted('insights_page')).toBe(null);
   });
 });
 
@@ -250,7 +223,6 @@ describe('a phone move to a section not mounted yet', () => {
   });
 
   test('waits for its first commit, then shows it and lands', () => {
-    deck.notePartMounted('portfolio_page', true);
     ctl.goToSection('portfolio_page', 'arrow');
     expect(store.get(atoms.mobileCurrentPageAtom).id).toBe('portfolio_page');
     expect(ctl.getSectionState().phase).toBe('idle');
@@ -267,7 +239,6 @@ describe('a phone move to a section not mounted yet', () => {
   test('another move while it waits retargets it; the section it waited for is never shown', () => {
     ctl.goToSection('connect_page', 'nav');
     expect(deck.partWanted('contact_panel')).toBe('now');
-    deck.notePartMounted('portfolio_page', true);
     ctl.goToSection('portfolio_page', 'nav');
     expect(store.get(atoms.mobileCurrentPageAtom).id).toBe('portfolio_page');
     deck.notePartMounted('connect_page', true);
@@ -279,90 +250,77 @@ describe('a phone move to a section not mounted yet', () => {
 
 describe('the deck’s first commit', () => {
   const sections = {
-    '@/app/portfolio/_components/Portfolio': 'portfolio',
     '@/app/insights/Insights': 'insights',
     '@/components/spectrum/Spectrum': 'spectrum',
     '@/components/engagement/Engagement': 'presence',
     '@/app/twin/Twin': 'twin',
     '@/app/connect/Connect': 'connect',
     '@/components/layout/footer/ContactPanel': 'contact panel',
-    '@/components/layout/footer/SubscribeSheet': 'sheet',
   };
+  let lower;
   let parts;
-  beforeEach(async () => {
-    vi.resetModules();
-    for (const [path, text] of Object.entries(sections)) vi.doMock(path, () => ({ default: () => text }));
+  const at = (pathname) => {
     globalThis.window = {
-      location: { pathname: '/', search: '', hash: '' },
+      location: { pathname, search: '', hash: '' },
       addEventListener: () => {},
       removeEventListener: () => {},
     };
+  };
+  beforeEach(async () => {
+    vi.resetModules();
+    for (const [path, text] of Object.entries(sections)) vi.doMock(path, () => ({ default: () => text }));
+    at('/');
     globalThis.sessionStorage = { getItem: () => null };
+    lower = await import('@/app/(home)/_components/lower-sections');
     parts = await import('@/app/(home)/_components/deck-sections');
   });
   const boundary = (deckName) =>
-    createElement(Suspense, { fallback: 'loader' }, createElement(parts.DeckSectionsGate, { deck: deckName }), 'COMMITTED');
+    createElement(Suspense, { fallback: 'loader' }, createElement(lower.DeckSectionsGate, { deck: deckName }), 'COMMITTED');
   const drawn = (deckName) =>
     renderToString(
       createElement(
         'div',
         null,
-        [
-          'portfolio_page',
-          'insights_page',
-          'spectrum_page',
-          'engagement_page',
-          'twin_page',
-          'connect_page',
-          'contact_panel',
-        ].map((part) => createElement(parts.DeckSection, { key: part, part, deck: deckName })),
+        [...LOWER, 'contact_panel'].map((part) => createElement(parts.DeckSection, { key: part, part, deck: deckName })),
       ),
     );
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-  test('on the phone deck it waits for the sections a step from the landing and the sheet, and holds only them', async () => {
+  test('a phone visit to / neither asks for the lower sections nor waits for them', async () => {
+    lower.loadFirstCommitCode('phone');
+    expect(renderToString(boundary('phone'))).toContain('COMMITTED');
+    expect(drawn('phone')).toBe('<div></div>');
+    await settle();
+    expect(lower.lowerSections()).toBe(null);
+  });
+
+  test('a phone deep link near a lower section waits for them, and holds them all', async () => {
+    at('/insights');
+    lower.loadFirstCommitCode('phone');
     const before = renderToString(boundary('phone'));
     expect(before).toContain('loader');
     expect(before).not.toContain('COMMITTED');
-    await Promise.all(parts.firstCommitParts('phone').map(parts.loadPart));
+    await lower.loadLowerSections();
     await settle();
     expect(renderToString(boundary('phone'))).toContain('COMMITTED');
-    expect(drawn('phone')).toBe('<div>portfolio</div>');
+    expect(drawn('phone').replace(/<!-- -->/g, ' ')).toBe('<div>insights spectrum presence twin connect contact panel</div>');
   });
 
-  test('on the laptop deck it waits for every section, and holds them all', async () => {
-    parts.loadFirstCommitParts('phone');
-    await settle();
+  test('the laptop deck waits for them on every route, and holds them all', async () => {
     expect(renderToString(boundary('desktop'))).not.toContain('COMMITTED');
-    parts.loadFirstCommitParts('desktop');
-    await Promise.all(parts.firstCommitParts('desktop').map(parts.loadPart));
+    await lower.loadLowerSections();
     await settle();
     expect(renderToString(boundary('desktop'))).toContain('COMMITTED');
-    expect(drawn('desktop').replace(/<!-- -->/g, ' ')).toBe(
-      '<div>portfolio insights spectrum presence twin connect contact panel</div>',
-    );
+    expect(drawn('desktop').replace(/<!-- -->/g, ' ')).toBe('<div>insights spectrum presence twin connect contact panel</div>');
   });
 
-  test('the phone deck’s first commit holds the SUBSCRIBE sheet (5c opens it when the intro ends); the laptop’s never', () => {
-    expect(parts.firstCommitParts('phone')).toEqual(['portfolio_page', 'subscribe_sheet']);
-    expect(parts.firstCommitParts('desktop')).not.toContain('subscribe_sheet');
-  });
-
-  test('a phone deck mounted after the laptop deck (a turned window) asks for its SUBSCRIBE sheet at once', () => {
+  test('a window that crosses to the laptop deck keeps the phone deck until the lower sections are in', async () => {
+    expect(lower.keepsPhoneDeck('desktop')).toBe(false); // nothing mounted yet: the laptop deck's gate waits
     const stop = parts.startDeferredSections();
-    return import('@/motion/deckSections').then((deck) => {
-      expect(deck.partWanted('subscribe_sheet')).toBe('now');
-      stop();
-    });
-  });
-
-  test('a window that crosses to the laptop deck keeps the phone deck until every section is in', async () => {
-    expect(parts.keepsPhoneDeck('desktop')).toBe(false); // nothing mounted yet: the laptop deck's gate waits
-    const stop = parts.startDeferredSections();
-    expect(parts.keepsPhoneDeck('desktop')).toBe(true);
-    expect(parts.keepsPhoneDeck('phone')).toBe(false);
-    await Promise.all(parts.firstCommitParts('desktop').map(parts.loadPart));
-    expect(parts.keepsPhoneDeck('desktop')).toBe(false);
+    expect(lower.keepsPhoneDeck('desktop')).toBe(true);
+    expect(lower.keepsPhoneDeck('phone')).toBe(false);
+    await lower.loadLowerSections();
+    expect(lower.keepsPhoneDeck('desktop')).toBe(false);
     stop();
   });
 });
@@ -406,24 +364,39 @@ const staticallyReached = (entries) => {
 };
 
 describe('the lower sections stay out of the experience’s static imports', () => {
-  test('Home and HomeEntry reach them only through their own chunks', () => {
-    const home = join(SRC, 'app/(home)/_components');
+  const home = join(SRC, 'app/(home)/_components');
+
+  test('Home and HomeEntry reach them only through their chunk', () => {
     const reached = staticallyReached([join(home, 'HomeEntry.tsx'), join(home, 'Home.tsx')]);
-    // The walk itself works: it reaches the shell the first commit always holds.
+    // The walk itself works: it reaches the shell the first commit always holds, Portfolio and the sheet included.
     expect(reached).toContain('components/gl/ProgressLoader.tsx');
     expect(reached).toContain('app/(home)/_components/deck-sections.tsx');
     expect(reached).toContain('app/vision/Vision.tsx');
+    expect(reached).toContain('app/portfolio/_components/Portfolio.tsx');
+    expect(reached).toContain('components/layout/footer/SubscribeSheet.tsx');
     expect(reached).toContain('components/common/FixedUI.tsx');
     for (const section of [
-      'app/portfolio/_components/Portfolio.tsx',
+      'app/(home)/_components/LowerSections.tsx',
       'app/insights/Insights.tsx',
       'components/spectrum/Spectrum.tsx',
       'components/engagement/Engagement.tsx',
       'app/twin/Twin.tsx',
       'app/connect/Connect.tsx',
       'components/layout/footer/ContactPanel.tsx',
-      'components/layout/footer/SubscribeSheet.tsx',
     ])
       expect(reached, section).not.toContain(section);
+  });
+
+  test('HomeEntry, in the route’s first scripts, does not pull the deck’s code in with the loader', () => {
+    const reached = staticallyReached([join(home, 'HomeEntry.tsx')]);
+    expect(reached).toContain('app/(home)/_components/lower-sections.tsx');
+    for (const file of [
+      'app/(home)/_components/deck-sections.tsx',
+      'motion/deckSections.ts',
+      'motion/sectionController.ts',
+      'hooks/spectrum/spectrum-routes.ts',
+      'atoms/index.ts',
+    ])
+      expect(reached, file).not.toContain(file);
   });
 });

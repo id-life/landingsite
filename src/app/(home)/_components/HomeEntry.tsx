@@ -16,7 +16,7 @@ import { globalLoadedAtom } from '@/atoms/geo';
 import '@/utils/gsap-plugins';
 import type { Deck } from './Home';
 import { DesktopPartsGate, loadDesktopParts } from './desktop-parts';
-import { DeckSectionsGate, keepsPhoneDeck, loadFirstCommitParts, subscribeDeckCode } from './deck-sections';
+import { DeckSectionsGate, keepsPhoneDeck, loadFirstCommitCode, subscribeDeckCode } from './lower-sections';
 
 import type ForcedErrorGate from '@/components/common/ForcedErrorGate';
 
@@ -67,7 +67,7 @@ export default function HomeEntry() {
   const webgl = useExperienceMode() !== 'static';
   const windowDeck: Deck = isMobile ? 'phone' : 'desktop';
   // The deck Home draws: the window's, except while a window that has crossed to the laptop deck waits for that deck's
-  // sections (deck-sections.tsx, keepsPhoneDeck).
+  // lower sections (lower-sections.tsx, keepsPhoneDeck).
   const deck: Deck = useSyncExternalStore(
     subscribeDeckCode,
     () => (keepsPhoneDeck(windowDeck) ? 'phone' : windowDeck),
@@ -77,13 +77,13 @@ export default function HomeEntry() {
   // canvas and calls Home's import only in a later pass, once the canvas chunks have arrived: on a slow phone link the
   // two downloads ran one after the other (2.4 s apart). Starting them here changes nothing that renders or its order.
   // The desktop deck's own parts are requested with them, not after Home has arrived and asked for them, and so are the
-  // sections the deck's first commit holds (every one on the laptop deck, on the phone deck those a step from where
-  // the visit lands: deck-sections.tsx).
+  // lower sections when the deck's first commit holds them (always on the laptop deck; on the phone deck when the
+  // visit lands near one of them: lower-sections.tsx).
   if (!isNull(isMobile)) {
     if (webgl) void load('canvas').catch(() => {});
     void load('home').catch(() => {});
     if (!isMobile) void loadDesktopParts().catch(() => {});
-    loadFirstCommitParts(windowDeck);
+    loadFirstCommitCode(windowDeck);
   }
   // START (phone) and SCROLL / BACK (desktop) are set in Migrena and appear as the intro ends, about 2.8 s after the hero
   // is ready; the browser would request the face only once they are laid out, so they were drawn in the fallback
@@ -125,7 +125,7 @@ export default function HomeEntry() {
             <Suspense fallback={null}>
               {/* The desktop deck's own parts, which its first commit waits for (desktop-parts.tsx). */}
               <DesktopPartsGate deck={deck} />
-              {/* The sections the deck's first commit holds, which it waits for (deck-sections.tsx). */}
+              {/* The lower sections, when the deck's first commit holds them (lower-sections.tsx). */}
               <DeckSectionsGate deck={deck} />
               {/* Module-level components (pick() returns the same one for a chunk on every render). */}
               {webgl && createElement(pick('canvas'))}
