@@ -16,6 +16,7 @@ import {
   type SectionDriver,
   stepSection,
 } from '@/motion/sectionController';
+import { relayStepPath, type StepPath } from '@/motion/stepPath';
 import { sweepStops } from '@/motion/sweepStops';
 import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
 import { coverHoldFor } from '@/motion/coverHold';
@@ -135,6 +136,17 @@ function jumpTo(y: number) {
   }
 }
 
+/**
+ * Put the view at y after a resize. ScrollTrigger's refresh has re-rendered every section timeline in its own order,
+ * and the ones that share the theme can be left with another section's look (Digital Twin and Connect came out
+ * black-red after 1440x900 became 1280x720). So the deck runs up to the top and down to y, stop by stop, as a deep
+ * link does from the top: one synchronous run, before anything is drawn.
+ */
+function jumpAfterRefresh(y: number) {
+  jumpTo(0);
+  jumpTo(y);
+}
+
 const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
 const TWIN = NAV_LIST.findIndex((item) => item.id === 'twin_page');
 
@@ -156,12 +168,8 @@ const desktopDriver: SectionDriver = {
     if (y === null || !smoother) return null;
     gsap.killTweensOf([window, smoother]);
     if (source === 'deeplink' || source === 'layout') {
-      // After a resize ScrollTrigger's refresh has re-rendered every section timeline in its own order, and the ones
-      // that share the theme can be left with another section's look (Digital Twin and Connect came out black-red
-      // after 1440x900 became 1280x720). The re-snap therefore runs the deck up to the top and down to the section,
-      // stop by stop, as a deep link does from the top: one synchronous run, before anything is drawn.
-      if (source === 'layout') jumpTo(0);
-      jumpTo(y);
+      if (source === 'layout') jumpAfterRefresh(y);
+      else jumpTo(y);
       return null;
     }
     const reduced = isReducedMotion();
@@ -181,13 +189,27 @@ const desktopDriver: SectionDriver = {
       });
       reveal.to(el, { opacity: 0, duration: reduced ? REDUCED_FADE : SECTION_COVER.fade });
       reveal.set(el, { visibility: 'hidden' });
-      return { transition: reveal, reversible: false };
+      // The view is already at the destination, under the cover: a resize puts it on the destination's new rest.
+      return {
+        transition: reveal,
+        reversible: false,
+        relayout: () => {
+          const rest = restOf(to);
+          if (rest !== null) jumpAfterRefresh(rest);
+        },
+      };
     }
     if (!reduced && Math.abs(to - from) <= 1) {
       // Tween the smoother's scrollTop rather than the window: its setter renders the content at once, so the
-      // section rests when the tween ends instead of trailing it by the smoother's 0.5 s lag.
-      const tween = gsap.to(smoother, {
-        scrollTop: y,
+      // section rests when the tween ends instead of trailing it by the smoother's 0.5 s lag. The tween runs the
+      // step's eased progress and sets scrollTop from it, so that a resize can move both ends of the path (relayout
+      // below) and the step carries on, with its own timing, to the destination's new rest. (A tween of scrollTop to
+      // y kept the old layout's y and ended there: at 125 % zoom during a step from Spectrum, about 2,800 px below
+      // Presence's rest.) The start is read when the tween first renders, as GSAP read scrollTop's own start.
+      let path: StepPath = { start: null, end: y, leftRest: restOf(from) };
+      const step = { progress: 0 };
+      const tween = gsap.to(step, {
+        progress: 1,
         duration:
           source === 'wheel'
             ? Math.max(to, from) >= NAV_LIST.findIndex((item) => item.id === 'twin_page')
@@ -199,8 +221,25 @@ const desktopDriver: SectionDriver = {
         // wheel seemed to do nothing and the step felt 0.5–1 s slower than the others.
         ease: source === 'wheel' && from === PRESENCE && to === TWIN ? GSAP_DEFAULT.ease : EASE.inOut,
         paused: true,
+        onStart: () => {
+          path.start = smoother.scrollTop();
+        },
+        onUpdate: () => {
+          if (path.start !== null) smoother.scrollTop(path.start + (path.end - path.start) * step.progress);
+        },
       });
-      return { transition: tween, reversible: true };
+      return {
+        transition: tween,
+        reversible: true,
+        relayout: () => {
+          const left = restOf(from);
+          const end = restOf(to);
+          if (left === null || end === null) return;
+          const relaid = relayStepPath(path, { left, to: end }, step.progress, AT_REST_PX);
+          path = relaid.path;
+          jumpAfterRefresh(relaid.y);
+        },
+      };
     }
     const el = getCover();
     // A cover fade still running from an interrupted jump. (Not overwrite: true on the tween below: GSAP applies it
@@ -209,10 +248,16 @@ const desktopDriver: SectionDriver = {
     // Reduced motion (MOT-02): every change, neighbours included, is this crossfade at REDUCED_FADE: no movement,
     // no hold (the tokens read 0), done within about 0.2 s.
     const fade = reduced ? REDUCED_FADE : SECTION_COVER.fade;
+    // Where the jump under the cover lands; a resize before it moves it to the section's new rest (relayout below).
+    let landing = y;
+    let jumped = false;
     const tl = gsap.timeline({ paused: true });
     tl.set(el, { backgroundColor: themeColour(to), visibility: 'visible' });
     tl.to(el, { opacity: 1, duration: fade, ease: EASE.out });
-    tl.call(() => jumpTo(y));
+    tl.call(() => {
+      jumped = true;
+      jumpTo(landing);
+    });
     // A section may keep the cover until it is ready (src/motion/coverHold.ts; the Digital Twin until its avatar is
     // drawn, within a limit). The jump resumes only if it is still the controller's move: a newer move clears its
     // callbacks and kills it.
@@ -227,7 +272,16 @@ const desktopDriver: SectionDriver = {
     // A short hold so the sections and canvases under the cover render the new position before it lifts.
     tl.to(el, { opacity: 0, duration: fade, ease: EASE.inOut }, `+=${DURATION.micro}`);
     tl.set(el, { visibility: 'hidden' });
-    return { transition: tl, reversible: false };
+    return {
+      transition: tl,
+      reversible: false,
+      relayout: () => {
+        landing = restOf(to) ?? landing;
+        // Before the jump the view is still on the section it leaves, under the cover as it fades in.
+        const at = jumped ? landing : restOf(from);
+        if (at !== null) jumpAfterRefresh(at);
+      },
+    };
   },
   settle(index) {
     jotaiStore.set(currentPageAtom, NAV_LIST[index]);

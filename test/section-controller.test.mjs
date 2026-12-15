@@ -50,6 +50,8 @@ let views;
 let driver;
 let transitions;
 let hist;
+/** The immediate moves the driver made: deep links and layout re-snaps, as [section, source]. */
+let jumps;
 
 beforeEach(async () => {
   vi.resetModules();
@@ -59,20 +61,23 @@ beforeEach(async () => {
   views = [];
   sv.onSectionView((v) => views.push(v.title));
   transitions = [];
+  jumps = [];
   let at = 0;
   driver = {
     tree: 'desktop',
     current: () => at,
     stepTarget: (dir) => (at + dir >= 0 && at + dir < 7 ? at + dir : null),
     move: (to, { source }) => {
-      if (source === 'deeplink') {
+      if (source === 'deeplink' || source === 'layout') {
         at = to;
+        jumps.push([to, source]);
         return null;
       }
       const transition = fakeTransition();
       transitions.push(transition);
       transition.to = to;
-      return { transition, reversible: true };
+      transition.relayouts = 0;
+      return { transition, reversible: true, relayout: () => transition.relayouts++ };
     },
     settle: (index) => (at = index),
   };
@@ -149,5 +154,84 @@ describe('section controller', () => {
   test('the state is mirrored on <html> for tests and CSS', () => {
     ctl.stepSection(1, 'wheel');
     expect(document.documentElement.dataset).toMatchObject({ sectionPhase: 'moving', sectionTarget: 'portfolio_page' });
+  });
+});
+
+// A resize (or a browser zoom) re-measures every pin of the desktop deck. useResizeRefresh marks the section at the
+// first resize event of a burst (markSection) and re-snaps in the same task as the refresh (resnapSection).
+describe('re-snap after a resize', () => {
+  /** A deep link to /spectrum, as the address bar has it. */
+  const landOnSpectrum = () => {
+    window.location.pathname = '/spectrum';
+    ctl.goToSection('spectrum_page', 'deeplink');
+  };
+
+  test('at rest: back on the rest of the section in view, with no URL change and no section view', () => {
+    landOnSpectrum();
+    const mark = ctl.markSection();
+    expect(mark.index).toBe(3);
+    ctl.resnapSection(mark);
+    expect(jumps.at(-1)).toEqual([3, 'layout']);
+    expect(ctl.getSectionState()).toMatchObject({ index: 3, phase: 'idle' });
+    expect(hist).toHaveLength(0);
+    expect(views).toHaveLength(0);
+  });
+
+  test('during a step: the mark names the section it is going to, not the one nearer the view', () => {
+    landOnSpectrum();
+    ctl.stepSection(1, 'wheel');
+    expect(driver.current()).toBe(3); // 300 ms into the step the view is still nearest Spectrum
+    expect(ctl.markSection().index).toBe(4);
+  });
+
+  test('during a step: the step is re-measured, not stopped or restarted, and lands as usual (one step, one view)', () => {
+    landOnSpectrum();
+    ctl.stepSection(1, 'wheel');
+    const mark = ctl.markSection();
+    ctl.resnapSection(mark);
+    expect(transitions).toHaveLength(1);
+    expect(transitions[0].relayouts).toBe(1);
+    expect(transitions[0].killed).toBe(false);
+    expect(jumps.at(-1)).toEqual([3, 'deeplink']); // no layout jump of its own
+    expect(ctl.getSectionState()).toMatchObject({ index: 3, target: 4, phase: 'moving' });
+    transitions[0].complete();
+    expect(window.location.pathname).toBe('/presence');
+    expect(hist.map(([kind]) => kind)).toEqual(['replace']);
+    expect(views).toHaveLength(1);
+  });
+
+  test('a step that ended between the first resize event and the refresh: the re-snap keeps the section it reached', () => {
+    landOnSpectrum();
+    const mark = ctl.markSection(); // at rest on Spectrum
+    ctl.stepSection(1, 'wheel');
+    transitions[0].complete(); // on Presence, at the old layout's rest
+    ctl.resnapSection(mark);
+    expect(jumps.at(-1)).toEqual([4, 'layout']);
+    expect(ctl.getSectionState()).toMatchObject({ index: 4, phase: 'idle' });
+    expect(window.location.pathname).toBe('/presence');
+    expect(views).toHaveLength(1);
+  });
+
+  test('a step turned round between the mark and the refresh: the re-snap keeps the section it went back to', () => {
+    landOnSpectrum();
+    ctl.stepSection(1, 'wheel');
+    const mark = ctl.markSection(); // going to Presence
+    ctl.stepSection(-1, 'wheel');
+    transitions[0].reverseComplete();
+    ctl.resnapSection(mark);
+    expect(jumps.at(-1)).toEqual([3, 'layout']);
+    expect(ctl.getSectionState()).toMatchObject({ index: 3, phase: 'idle' });
+    expect(views).toHaveLength(0);
+  });
+
+  test('a transition without a relayout (the phone driver has none) is left to land as it was', () => {
+    driver.move = (to) => {
+      const transition = fakeTransition();
+      transitions.push(transition);
+      return { transition, reversible: true };
+    };
+    ctl.stepSection(1, 'wheel');
+    expect(() => ctl.resnapSection(ctl.markSection())).not.toThrow();
+    expect(ctl.getSectionState()).toMatchObject({ target: 1, phase: 'moving' });
   });
 });

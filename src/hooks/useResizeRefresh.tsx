@@ -4,7 +4,7 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { debounce } from 'lodash-es';
 import { useEffect, useRef } from 'react';
-import { currentSection, resnapSection, setLayoutRefreshing } from '@/motion/sectionController';
+import { markSection, resnapSection, type SectionMark, setLayoutRefreshing } from '@/motion/sectionController';
 
 /**
  * ScrollTrigger's automatic refreshes: GSAP's default autoRefreshEvents, and the same list without 'resize'. GSAP
@@ -34,11 +34,11 @@ export function useResizeRefresh(enabled = true) {
     // in the same task; GSAP's default comes back when it unmounts (the phone deck creates no ScrollTrigger).
     ScrollTrigger.config({ autoRefreshEvents: SCROLL_TRIGGER_AUTO_REFRESH_NO_RESIZE });
 
-    // The section the view is on, read at the first resize event of a burst, while the rests still match the
-    // scroll. It used to be read when the debounced refresh ran, by which time ScrollTrigger's own resize refresh (now
-    // off, above) had moved every rest while the scroll stayed where it was, so the old position could belong to a
-    // neighbour (Spectrum went to Presence when a 1440x900 window became 1536x730).
-    let section: number | null = null;
+    // The section the view is on (during a step, the one it is going to), read at the first resize event of a burst,
+    // while the rests still match the scroll. It used to be read when the debounced refresh ran, by which time
+    // ScrollTrigger's own resize refresh (now off, above) had moved every rest while the scroll stayed where it was, so
+    // the old position could belong to a neighbour (Spectrum went to Presence when a 1440x900 window became 1536x730).
+    let mark: SectionMark | null = null;
     // A burst whose refresh came due while the last one was still settling (its two frames below had not run yet, as
     // when the browser holds frames in a hidden tab) refreshes once that one has settled. It used to be dropped, and
     // ScrollTrigger's own resize refresh (now off) measured the new size instead; dropped now, the deck would keep
@@ -51,8 +51,8 @@ export function useResizeRefresh(enabled = true) {
         return;
       }
       isRefreshingRef.current = true;
-      const settledOn = section ?? currentSection();
-      section = null;
+      const settledOn = mark ?? markSection();
+      mark = null;
 
       // 1. Set resize flag to prevent ScrollTrigger callbacks from executing
       setLayoutRefreshing(true);
@@ -65,7 +65,8 @@ export function useResizeRefresh(enabled = true) {
       ScrollTrigger.refresh();
 
       // 4. The pins changed length: put the view back on the rest pose of the section it was on, in the same task as
-      // the refresh, so no frame is drawn in between (it waited two frames, showing whatever the refresh left).
+      // the refresh, so no frame is drawn in between (it waited two frames, showing whatever the refresh left). A step
+      // still under way is carried on to its section's new rest instead (resnapSection).
       resnapSection(settledOn);
 
       // 5. Delay reset of resize flag to ensure callbacks have finished
@@ -87,7 +88,7 @@ export function useResizeRefresh(enabled = true) {
       // resnapped the deck (a 150 ms task as the card opened, and the map labels flickered). The motion runtime's
       // wake-up ignores them the same way (showEventWakes).
       if (event.target !== window) return;
-      if (section === null) section = currentSection();
+      if (mark === null) mark = markSection();
       handleResize();
     };
 

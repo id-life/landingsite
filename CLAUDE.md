@@ -101,7 +101,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `usePhoneSectionDriver` (`src/hooks/useMobileNavigation.tsx`). When a transition ends the controller writes the URL
   and title (push for explicit navigation, replace for scrolling, nothing for deep links) and calls
   `noteSectionView` exactly once; Back and Forward record one view. `useNavigation` and `useMobileNavigation` are thin
-  wrappers. Never tween the window or change `smoother.smooth()` from a section.
+  wrappers. Never tween the window or change `smoother.smooth()` from a section. A resize re-snaps in the same task as
+  `useResizeRefresh`'s refresh (`markSection()` at the first resize event, `resnapSection()`); a transition still
+  running is not stopped but re-measured by its move's `relayout`, so it lands on its section's new rest.
 - **Phone.** No document scroll: sections switch through the controller from the arrows (`SectionPager.tsx`,
   which also owns the inner pages), the menu and `useMobileSwipe` (a swipe counts only if nothing scrolled and no
   `aria-modal` dialog is open).

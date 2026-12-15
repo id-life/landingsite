@@ -80,15 +80,25 @@ export type SectionDriver = {
   /**
    * Start moving to `to`. Return the transition PAUSED (the controller attaches its callbacks, then plays it),
    * or null when the change is immediate. `reversible` false: an opposite step retargets instead of reversing.
+   * `relayout` puts a running transition on a layout that a resize has just re-measured (see resnapSection).
    */
-  move: (
-    to: number,
-    context: { from: number; source: SectionSource },
-  ) => { transition: SectionTransition; reversible: boolean } | null;
+  move: (to: number, context: { from: number; source: SectionSource }) => RunningMove | null;
   /** Called once a transition ended or was cut short, with the section reached. */
   settle?: (index: number) => void;
   /** Stop a running transition (clean up covers, restore smoothing). */
   interrupt?: () => void;
+};
+
+/** A transition under way, as the driver started it. */
+export type RunningMove = {
+  transition: SectionTransition;
+  reversible: boolean;
+  /**
+   * Called after a resize re-measured the deck while the transition runs, in the same task as the refresh: carry on,
+   * on the new layout, to the rest of the section it is going to (the positions it took when it started are the old
+   * layout's). Without it the transition ends where the old layout put that section.
+   */
+  relayout?: () => void;
 };
 
 const IDLE: SectionState = { index: 0, target: 0, phase: 'idle', direction: 0, source: null };
@@ -99,7 +109,7 @@ export const sectionStateAtom = atom<SectionState>(IDLE);
 const PUSH_SOURCES = new Set<SectionSource>(['nav', 'arrow', 'menu', 'swipe', 'link', 'restore']);
 
 let driver: SectionDriver | null = null;
-let running: { transition: SectionTransition; reversible: boolean } | null = null;
+let running: RunningMove | null = null;
 let refreshing = false;
 let lastStepAt = -Infinity;
 const REDUCED_STEP_GAP_MS = 400;
@@ -283,14 +293,50 @@ export function canStepSection(dir: -1 | 1) {
   return read().phase === 'moving' || driver.stepTarget(dir) !== null;
 }
 
-/** The section in view (the mounted tree's answer), or -1 when no tree is mounted. */
-export function currentSection() {
-  return driver ? driver.current() : -1;
+/** What a resize must keep the view on, read before the layout changes (markSection). */
+export type SectionMark = {
+  /** The section in view or, during a transition, the one it is going to; -1 when no tree is mounted. */
+  index: number;
+  /** The controller's state when it was read: any section change since replaces it. */
+  state: SectionState;
+};
+
+/**
+ * Read at the first resize event of a burst, while the rests still match the scroll: the section the view is on, or,
+ * during a transition, the section it is going to (the view is between two rests then, and the nearer one may be the
+ * section it is leaving).
+ */
+export function markSection(): SectionMark {
+  const state = read();
+  const index = !driver ? -1 : state.phase === 'moving' ? state.target : driver.current();
+  return { index, state };
 }
 
-/** After a resize re-laid the deck out: put the view back on the rest pose of `index` (no URL change). */
-export function resnapSection(index: number) {
-  if (!driver || index < 0 || read().phase === 'moving') return;
+/**
+ * The section a re-snap lands on: the one marked, unless a section change ran since the mark (a step that ended, or
+ * turned round, between the first resize event and the refresh). That change landed on the rests of the old layout,
+ * and the controller knows the section it reached.
+ */
+function resnapTarget(mark: SectionMark, now: SectionState) {
+  return now === mark.state ? mark.index : now.index;
+}
+
+/**
+ * After a resize re-laid the deck out, in the same task as the refresh: put the view back on the rest pose of the
+ * marked section (no URL change). A transition still running is not stopped or restarted: the driver re-measures it
+ * and it carries on, with its own timing, to the rest of the section it was going to, where the controller then lands
+ * as usual (URL, title, one section view). It used to be left alone and ended where the old layout put that section
+ * (at 125 % zoom during a wheel step from Spectrum, about 2,800 px below Presence's rest).
+ */
+export function resnapSection(mark: SectionMark) {
+  if (!driver) return;
+  const now = read();
+  if (now.phase === 'moving') {
+    running?.relayout?.();
+    return;
+  }
+  const index = resnapTarget(mark, now);
+  if (index < 0) return;
   goToSection(index, 'layout');
 }
 
