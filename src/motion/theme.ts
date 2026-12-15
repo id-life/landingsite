@@ -13,12 +13,12 @@
  * MutationObserver on the source's style attribute is called before the browser restyles and paints, after every
  * write, however it was made (a tween, a set, a scrubbed timeline rendered by a refresh without callbacks, a revert).
  * Every reader therefore has, frame by frame, the value <html> would have given it, and the restyle covers the
- * readers' own subtrees (about 400 elements) instead of the document. <html> keeps the stylesheet's values (the light theme) and is never written. A reader that mounts or gains
- * its class later is given the current values by a second observer before it is painted; one that loses it gives
- * them back. The page's own background
- * (body, `background: var(--background)` in the experience's style) is given the colour directly: the variable written
- * on body would restyle the document again. Inline custom properties are all this needs, so it behaves the same in
- * every browser.
+ * readers' own subtrees (about 400 elements) instead of the document. <html> keeps the stylesheet's values (the light
+ * theme) and is never written. A reader that mounts or gains its class later is given the current values by a second
+ * observer before it is painted; one that loses it gives them back. The page's own background (body,
+ * `background: var(--background)` in the experience's style) is given the colour directly: the variable written on
+ * body would restyle the document again. Inline custom properties are all this needs, so it behaves the same in every
+ * browser.
  */
 
 /** Every variable a section theme sets (src/styles/tokens.ts `themes`, plus the gradient's stop and angle). */
