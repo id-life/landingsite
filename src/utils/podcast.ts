@@ -18,15 +18,6 @@ export function formatDuration(seconds: number) {
   return result || '0Min';
 }
 
-/**
- * The episode's length for the progress bar: the file's own once the browser has read its header, and until then the
- * length the episode's data gives. The episode page's player reads nothing of the file before the visitor reaches for
- * it (preload="none"), so a seek before that would otherwise divide by NaN.
- */
-export function playbackDuration(media: Pick<HTMLMediaElement, 'duration'>, fallback: number) {
-  return Number.isFinite(media.duration) && media.duration > 0 ? media.duration : fallback;
-}
-
 /** "mm:ss", or "H:mm:ss" from one hour up. */
 export function formatPlaybackTime(seconds: number) {
   const total = Math.floor(seconds);
