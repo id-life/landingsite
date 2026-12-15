@@ -5,11 +5,11 @@ import NewFixedConnect from '@/app/connect/NewFixedConnect';
 import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
 import { isBePartOfItShowAtom } from '@/atoms/character-relation';
 import { fadeInAnimCompletedAtom } from '@/atoms/geo';
-import DesktopAudioPlayer from '@/components/audio/DesktopAudioPlayer';
-import MobileAudioPlayer from '@/components/audio/MobileAudioPlayer';
 import { CAROUSEL_ITEMS } from '@/constants/config';
 import { cn } from '@/utils';
+import { retryImport } from '@/utils/retry-import';
 import { useAtomValue, useSetAtom } from 'jotai';
+import dynamic from 'next/dynamic';
 import { memo, ReactNode, useEffect, useMemo } from 'react';
 import { NAV_LIST } from '../nav/nav';
 import { ClientOnly } from './ClientOnly';
@@ -18,6 +18,16 @@ import ScrollButton from './ScrollButton';
 import SectionPager from './SectionPager';
 import StartButton from './StartButton';
 import VerticalCarousel from './VerticalCarousel';
+
+// Each deck loads only its own music player: imported statically, both were in the experience's chunk, so the phone
+// downloaded the laptop player (with Radix's popover) before its hero could show, and the laptop the phone's. Each is
+// requested as its deck first renders, long before the intro reveals it (it was already mounted only on the client).
+const DesktopAudioPlayer = dynamic(() => retryImport(() => import('@/components/audio/DesktopAudioPlayer')), {
+  ssr: false,
+});
+const MobileAudioPlayer = dynamic(() => retryImport(() => import('@/components/audio/MobileAudioPlayer')), {
+  ssr: false,
+});
 
 /**
  * The fixed controls over the experience, one component for both decks (RWD-02; it was PCFixedUI and MobileFixedUI).

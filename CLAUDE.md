@@ -90,7 +90,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   held back in `src/hooks/insights/fetch.ts` (the rows' query keys through query defaults). Nothing a far section
   needs may be requested with the deck again.
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
-  tween in `DragonModel` only runs on a first visit.
+  tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
+  `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).
 - **Desktop scrolling.** GSAP ScrollSmoother (created in `src/hooks/anim/useHomeAnimations.tsx`) with one scrubbed
   ScrollTrigger timeline per section. Each ends its entrance on a `'rest'` label, where every arrival lands
   (`src/utils/section-step.ts`); add one to any new section timeline. A window resize is refreshed once, by
