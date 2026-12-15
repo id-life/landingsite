@@ -1,0 +1,126 @@
+import { createElement, startTransition, useEffect, useState } from 'react';
+import { jotaiStore } from '@/atoms/store';
+import { whenRevealedAndIdle } from '@/hooks/revealIdle';
+import { getSectionState, type SectionSource, sectionStateAtom } from '@/motion/sectionController';
+import {
+  type DeferredPart,
+  mountInIdleSlices,
+  notePartMounted,
+  partWanted,
+  sectionsForHash,
+  subscribeDeckSections,
+  wantSection,
+} from '@/motion/deckSections';
+import { loadLowerSections, lowerSections, notePhoneDeck } from './lower-sections';
+import type { Deck } from './Home';
+
+/**
+ * Marks a part mounted once its first commit has run its effects (it is rendered after the part, so its effect runs
+ * last).
+ */
+function Mounted({ part }: { part: DeferredPart }) {
+  useEffect(() => {
+    notePartMounted(part, true);
+    return () => notePartMounted(part, false);
+  }, [part]);
+  return null;
+}
+
+/**
+ * One of the experience's lower sections (or Connect's contact panel), in its place (hero-first loading on the phone
+ * deck; when each mounts: src/motion/deckSections.ts). When their chunk is in as the deck first renders, the part is
+ * drawn from the deck's first commit, as before (on the laptop deck always: HomeEntry's gate has waited for it).
+ * Otherwise it draws nothing until it is wanted (a move asks for it, or it is its turn after the intro) and the chunk
+ * has arrived; it then mounts in a transition, so React renders it in slices between frames instead of one long task.
+ * It is display: none there until shown, so mounting it draws nothing.
+ */
+export function DeckSection({ part, deck }: { part: DeferredPart; deck: Deck }) {
+  const [shown, setShown] = useState(() => deck === 'desktop' || lowerSections() !== null);
+  // A section a move waits for whose code cannot be loaded: shown by the experience's chunk boundary (its Reload
+  // button), as a failed experience chunk always was.
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
+
+  useEffect(() => {
+    if (shown) return;
+    let live = true;
+    const check = () => {
+      const urgency = partWanted(part);
+      if (!urgency) return;
+      loadLowerSections().then(
+        () => {
+          if (live) startTransition(() => setShown(true));
+        },
+        (error: unknown) => {
+          if (live && urgency === 'now') setFailure({ error });
+        },
+      );
+    };
+    check();
+    const unsubscribe = subscribeDeckSections(check);
+    return () => {
+      live = false;
+      unsubscribe();
+    };
+  }, [part, shown]);
+
+  if (failure) throw failure.error;
+  const Section = shown ? lowerSections()?.[part] : undefined;
+  if (!Section) return null;
+  return (
+    <>
+      {createElement(Section, { deck })}
+      <Mounted part={part} />
+    </>
+  );
+}
+
+const idle = (callback: () => void) => {
+  if (typeof window.requestIdleCallback !== 'function') {
+    const timer = window.setTimeout(callback, 200);
+    return () => window.clearTimeout(timer);
+  }
+  const handle = window.requestIdleCallback(callback, { timeout: 2000 });
+  return () => window.cancelIdleCallback(handle);
+};
+
+const currentIndex = () => getSectionState().index;
+
+/** Section changes the visitor asked for (not the address applied on arrival, a share link or a re-laid deck). */
+const VISITOR_SOURCES = new Set<SectionSource>(['wheel', 'key', 'touch', 'nav', 'arrow', 'menu', 'swipe', 'history']);
+
+/**
+ * The phone deck's lower sections not mounted with its first screen mount after the intro has revealed the UI and the
+ * page has been idle, or as soon as the visitor has moved to another section (the intro is over then), one per idle
+ * period, the nearest to the section on screen first. Their code is asked for then, not with the hero: until then the
+ * link belongs to the hero, the loader and the intro (the owner's answer 7A keeps them). Called from the phone deck's
+ * Home; returns the cleanup.
+ */
+export function startDeferredSections(): () => void {
+  notePhoneDeck(true);
+  let stop: (() => void) | null = null;
+  let cancelReveal: () => void = () => undefined;
+  let unsubscribe: () => void = () => undefined;
+  const start = () => {
+    if (stop) return;
+    cancelReveal();
+    unsubscribe();
+    stop = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
+  };
+  unsubscribe = jotaiStore.sub(sectionStateAtom, () => {
+    const { phase, source } = getSectionState();
+    if (phase === 'idle' && source && VISITOR_SOURCES.has(source)) start();
+  });
+  cancelReveal = whenRevealedAndIdle(start);
+  // A share link's hash changed while the deck is shown (HashRouter passes it to Spectrum's router): Spectrum and the
+  // section it opens are asked for at once. Mounted after the hash changed, Spectrum's router applies it from the
+  // address.
+  const onHashChange = () => sectionsForHash(window.location.hash).forEach((section) => wantSection(section, 'now'));
+  window.addEventListener('hashchange', onHashChange);
+  return () => {
+    window.removeEventListener('hashchange', onHashChange);
+    cancelReveal();
+    unsubscribe();
+    stop?.();
+    notePhoneDeck(false);
+  };
+}

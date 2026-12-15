@@ -1,19 +1,13 @@
 'use client';
 
 import Portfolio from '@/app/portfolio/_components/Portfolio';
-import Twin from '@/app/twin/Twin';
-import Insights from '@/app/insights/Insights';
-import Connect from '@/app/connect/Connect';
 import Vision from '@/app/vision/Vision';
 import { currentPageAtom, initialRouteHandledAtom, mobileCurrentPageAtom } from '@/atoms';
 import FixedUI, { AudioPlayer } from '@/components/common/FixedUI';
-import Engagement from '@/components/engagement/Engagement';
 import { OuterLoader, StaticReveal } from '@/components/gl/ProgressLoader';
 import { useExperienceMode } from '@/hooks/useExperienceMode';
 import MotionRuntime from '@/components/gl/MotionRuntime';
 import SubscribeSheet from '@/components/layout/footer/SubscribeSheet';
-import ContactPanel from '@/components/layout/footer/ContactPanel';
-import Spectrum from '@/components/spectrum/Spectrum';
 import TwinStageFrame from '@/components/twin/TwinStageFrame';
 import { useHomeAnimations } from '@/hooks/anim/useHomeAnimations';
 import { useMobileHomeAnimateInit } from '@/hooks/anim/useMobileHomeAnimations';
@@ -38,6 +32,7 @@ import LinkTracker from '@/components/site/LinkTracker';
 import MotionPreferenceConfig from '@/components/common/MotionPreferenceConfig';
 import { screenCanShowDesktopTree } from '@/styles/device-classes';
 import { ContactBandPart, loadDesktopParts, SubscribeStripPart, TwinStagePart } from './desktop-parts';
+import { DeckSection, startDeferredSections } from './deck-sections';
 
 export type Deck = 'desktop' | 'phone';
 
@@ -63,7 +58,9 @@ function ScrollSmootherRoot() {
  *   #wrapper, each section's timeline is pinned to the scroll (useHomeAnimations), the window's resize refreshes the
  *   pins (useResizeRefresh), and wheel, keys and touch step one section (useDesktopSections);
  * - the phone deck is paged: its section driver (usePhoneSectionDriver), vertical swipes (useMobileSwipe) and a
- *   background theme per section (useMobileHomeAnimateInit);
+ *   background theme per section (useMobileHomeAnimateInit). Only one section panel is drawn at a time there, so on a
+ *   visit to / its first commit holds Mission and Portfolio and the lower sections mount later
+ *   (src/motion/deckSections.ts); on the desktop deck every section is in the first commit;
  * - the parts that are drawn differently: the subscribe and contact parts at the end (SubscribeStrip and ContactBand
  *   against SubscribeSheet and ContactPanel), the Digital Twin's stage (mounted here on the desktop deck), where the
  *   music player is rendered (here on the desktop deck, for the Tab order; in FixedUI on the phone), and the phone's
@@ -110,6 +107,9 @@ export default function Home({ deck }: { deck: Deck }) {
   useDesktopSections(desktop);
   usePhoneSectionDriver(!desktop);
   useMobileSwipe(!desktop);
+  // The phone deck's lower sections that were not in its first commit (deck-sections.tsx) mount after the intro, or as
+  // the visitor moves; a move to one of them waits for its first commit (the phone driver).
+  useEffect(() => (desktop ? undefined : startDeferredSections()), [desktop]);
   // Address bar and tab title follow the visible section (after the initial deep link is applied). The phone's section
   // changes push their own URL.
   const initialRouteHandled = useAtomValue(initialRouteHandledAtom);
@@ -149,17 +149,19 @@ export default function Home({ deck }: { deck: Deck }) {
     };
   }, [deck]);
 
+  // The lower sections are a chunk of their own (LowerSections.tsx), each drawn in its place: on the laptop deck from
+  // the first commit, on the phone deck from the first commit of a visit that lands near one of them, otherwise later.
   const sections = (
     <>
       <Vision />
       <Portfolio deck={deck} />
-      <Insights />
-      <Spectrum />
-      <Engagement deck={deck} />
-      <Twin deck={deck} />
-      <Connect />
+      <DeckSection part="insights_page" deck={deck} />
+      <DeckSection part="spectrum_page" deck={deck} />
+      <DeckSection part="engagement_page" deck={deck} />
+      <DeckSection part="twin_page" deck={deck} />
+      <DeckSection part="connect_page" deck={deck} />
       {desktop ? <SubscribeStripPart /> : <SubscribeSheet />}
-      {desktop ? <ContactBandPart /> : <ContactPanel />}
+      {desktop ? <ContactBandPart /> : <DeckSection part="contact_panel" deck={deck} />}
     </>
   );
 

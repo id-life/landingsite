@@ -104,7 +104,7 @@ describe("the desktop deck's parts stay out of the experience's static imports",
     // The walk itself works: it reaches what Home does import statically.
     expect(reached).toContain('app/(home)/_components/desktop-parts.tsx');
     expect(reached).toContain('components/twin/TwinStageFrame.tsx');
-    expect(reached).toContain('app/twin/Twin.tsx');
+    expect(reached).toContain('app/vision/Vision.tsx');
     for (const part of [
       'app/(home)/_components/DesktopParts.tsx',
       'components/twin/TwinThreeWrapper.tsx',

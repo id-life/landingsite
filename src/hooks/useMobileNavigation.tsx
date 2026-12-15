@@ -14,6 +14,7 @@ import { DURATION } from '@/motion/tokens';
 import gsap from 'gsap';
 import { useCallback, useEffect } from 'react';
 import { noteLeftInnerPage } from '@/motion/phoneHandover';
+import { isSectionMounted, wantSection, whenSectionMounted, type DeferredSection } from '@/motion/deckSections';
 
 /** Show a section on the phone tree (the visible change; the URL is the controller's). */
 function show(item: NavItem) {
@@ -29,13 +30,16 @@ function show(item: NavItem) {
 }
 
 /**
- * A section change asked for while the background theme still transitions waits for it (the latest request
- * wins). To the controller it is a transition that ends when the section is shown, so a step or a nav tap in
- * the meantime retargets it instead of being dropped.
+ * A section change that cannot be shown at once waits: for the menu's delay, for the section's first commit (a section
+ * the deck mounts after its first screen, src/motion/deckSections.ts: asked for at once, it then enters exactly as a
+ * mounted one does), and for the background theme's transition (the latest request wins). To the controller it is a
+ * transition that ends when the section is shown, so a step or a nav tap in the meantime retargets it instead of being
+ * dropped.
  */
 function afterThemeTransition(item: NavItem, delayMs: number): SectionTransition {
   let onComplete: (() => void) | null = null;
   let unsubscribe: (() => void) | null = null;
+  let cancelMount: (() => void) | null = null;
   const done = () => {
     unsubscribe?.();
     unsubscribe = null;
@@ -49,14 +53,23 @@ function afterThemeTransition(item: NavItem, delayMs: number): SectionTransition
       if (!jotaiStore.get(mobileThemeTransitioningAtom)) done();
     });
   };
+  const whenMounted = () => {
+    cancelMount = whenSectionMounted(item.id, () => {
+      cancelMount = null;
+      whenThemeReady();
+    });
+  };
   return {
     play: () => {
-      if (delayMs) timer = setTimeout(whenThemeReady, delayMs);
-      else whenThemeReady();
+      if (!isSectionMounted(item.id)) wantSection(item.id as DeferredSection, 'now');
+      if (delayMs) timer = setTimeout(whenMounted, delayMs);
+      else whenMounted();
     },
     reverse: () => undefined,
     kill: () => {
       clearTimeout(timer);
+      cancelMount?.();
+      cancelMount = null;
       unsubscribe?.();
       unsubscribe = null;
     },
@@ -76,7 +89,7 @@ const phoneDriver: SectionDriver = {
   move(to, { source }) {
     const delayMs = source === 'menu' ? 600 : 0;
     const item = NAV_LIST[to];
-    if (!delayMs && !jotaiStore.get(mobileThemeTransitioningAtom)) {
+    if (!delayMs && isSectionMounted(item.id) && !jotaiStore.get(mobileThemeTransitioningAtom)) {
       show(item);
       return null;
     }

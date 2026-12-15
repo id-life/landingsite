@@ -82,6 +82,19 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   static. Never let a part suspend HomeEntry's boundary after its first commit (the fallback would take the canvas
   away); a part that only a turned window can miss waits in its own boundary, so it must be fixed or a portal, never
   part of `#content`'s layout.
+  **Hero-first phone deck.** The lower sections (Insights to Connect, with Connect's `ContactPanel`) are one chunk,
+  `(home)/_components/LowerSections.tsx`, drawn in place through `DeckSection` (`deck-sections.tsx`; when each mounts:
+  `src/motion/deckSections.ts`); Mission, Portfolio and the `SubscribeSheet` (5c) stay in Home. `DeckSectionsGate`
+  (`lower-sections.tsx`, in HomeEntry's boundary) makes the first commit wait for the chunk on the laptop deck
+  (ScrollSmoother's pins need every section laid out) and on any phone visit but one to / (a deep link, a hash, a
+  return to a section). Otherwise the chunk is asked for after `revealIdle.ts` or the visitor's first move, and its
+  sections mount one per idle period, nearest first. A phone move to a section not mounted yet is shown once it has
+  committed (`usePhoneSectionDriver`); a window that turns into the laptop deck keeps the phone deck until the chunk is
+  in (`keepsPhoneDeck`). One chunk, not one per section: per-section chunks repeated the modules they share and added
+  16 requests and about 50 kB to every first visit of / (PERF-09). Never make the loader wait for code asked for after
+  the first commit, never import a lower section statically from the shell, and keep `lower-sections.tsx` light: it is
+  in the route's first scripts, and what it imports changes how those are split on every route
+  (`test/deck-sections.test.mjs`).
 - **Site header and footer (NAV-04).** One `SiteHeader` (`src/components/site`) on every route: hook-free, so content
   pages render it on the server; client islands are `SubscribeTrigger` (an `idl:subscribe` DOM event,
   `subscribe-events.ts`; `SubscribePopup` / `useSubscribeBridge` connect it to the popup), `MenuToggle` (+ `SiteMenu`,
