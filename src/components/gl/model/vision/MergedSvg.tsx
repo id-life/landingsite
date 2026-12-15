@@ -4,7 +4,6 @@ import { useLoader, type ThreeElements } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { SVGLoader } from 'three-stdlib';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * An SVG's filled shapes as one mesh per fill colour (MOT-06). drei's <Svg> draws one mesh, so one draw call, per
@@ -22,7 +21,7 @@ export default function MergedSvg({
 } & ThreeElements['object3D']) {
   const svg = useLoader(SVGLoader, src);
   const layers = useMemo(() => {
-    const byFill = new Map<string, { color: string; opacity: number; parts: THREE.BufferGeometry[] }>();
+    const byFill = new Map<string, { color: string; opacity: number; shapes: THREE.Shape[] }>();
     for (const path of svg.paths) {
       const style = path.userData?.style;
       if (!style || style.fill === undefined || style.fill === 'none') continue;
@@ -30,14 +29,18 @@ export default function MergedSvg({
       const layer = byFill.get(key) ?? {
         color: String(style.fill),
         opacity: Number(style.fillOpacity ?? 1),
-        parts: [] as THREE.BufferGeometry[],
+        shapes: [] as THREE.Shape[],
       };
-      for (const shape of SVGLoader.createShapes(path)) layer.parts.push(new THREE.ShapeGeometry(shape));
+      layer.shapes.push(...SVGLoader.createShapes(path));
       byFill.set(key, layer);
     }
-    return [...byFill.values()].map(({ color, opacity, parts }) => {
-      const geometry = mergeGeometries(parts) ?? new THREE.BufferGeometry();
-      parts.forEach((part) => part.dispose());
+    return [...byFill.values()].map(({ color, opacity, shapes }) => {
+      // One geometry for all the shapes of a fill: ShapeGeometry given the list writes each shape's vertices, normals,
+      // UVs and indices one after the other, the same arrays as one ShapeGeometry per shape merged in that order, so
+      // three's merge utility (BufferGeometryUtils) stays out of the hero's chunk. It also marks each shape as a group
+      // for multi-material meshes; a layer draws with one material, so the groups are cleared, as a merge has none.
+      const geometry = new THREE.ShapeGeometry(shapes);
+      geometry.clearGroups();
       return { color, opacity, geometry };
     });
   }, [svg]);

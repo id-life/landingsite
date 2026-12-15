@@ -5,10 +5,18 @@ import { useSetAtom } from 'jotai';
 import { useMemo } from 'react';
 import { Group } from 'three';
 import gsap from 'gsap';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { beats, STAGGER } from '@/motion/tokens';
 import { COARSE_POINTER_QUERY, PHONE_TREE_QUERY } from '@/styles/device-classes';
 import { u } from '@/utils/layout-unit';
 import { SECTIONS, TILT } from '@/motion/original';
+
+// The camera's flight to the jellyfish (createPage1CrossAnim) is the only motion path in the site, so its plugin is
+// registered here, the one place that uses it, rather than with the experience's other plugins in gsap-plugins.ts:
+// it then loads with the 3D canvas (this module is part of ConnectGL), not in every experience page's first-load
+// JavaScript. The module is evaluated before ConnectGL mounts and builds its timeline, so the plugin is always in
+// place for that tween.
+gsap.registerPlugin(MotionPathPlugin);
 
 /** The original's turn into Chinese: each glyph fades in 0.05 s (STAGGER.glyph apart, the original's 0.02 s). */
 const GLYPH_TURN = 0.05;

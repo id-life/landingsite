@@ -7,13 +7,15 @@
 //     transparency, resample the animations, dedup and prune, resize textures to 1024 px (eyes, eye occlusion, tear
 //     lines and corneas to 256), keep WebP, Meshopt-compress.
 //   jellyfish (Connect): resample (drops the constant tracks), dedup and prune, textures to 1024 px, Draco -> Meshopt.
-//   hero (dragon): already Meshopt (scripts/encode-hero-model.mjs); copied under its hashed name.
+//   hero (dragon): already Meshopt (scripts/encode-hero-model.mjs); positions on a fine grid, the unused UVs dropped
+//     (see hero()).
 //
 // The glTF Transform packages are not dependencies of the site; install them in a scratch folder and run this script
 // from there (they are resolved from the current directory), as for encode-hero-model.mjs:
 //   mkdir /tmp/models && cd /tmp/models && npm init -y && npm i @gltf-transform/core@4.2.1 \
 //     @gltf-transform/extensions@4.2.1 @gltf-transform/functions@4.2.1 meshoptimizer@0.22.0 draco3dgltf@1.5.7 sharp@0.34.5
-//   node <repo>/scripts/optimize-models.mjs <repo> <source dir with test-v3.glb, animal2_v2.glb, logo_v2.glb>
+//   node <repo>/scripts/optimize-models.mjs <repo> <source dir with test-v3.glb, animal2_v2.glb, logo_v2.glb, neutral.hdr>
+//   ONLY=hero node <repo>/scripts/optimize-models.mjs <repo> <source dir with logo_v2.glb>   (only the listed entries)
 // The source files are the pre-pipeline originals (git show 3be6cc3:public/models/<name>); never feed an output back in.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -74,7 +76,9 @@ const [repo, sourceDir] = process.argv.slice(2);
 if (!repo || !sourceDir) throw new Error('usage: optimize-models.mjs <repo> <source dir>');
 const modelsDir = join(repo, 'public/models');
 
-await MeshoptEncoder.ready;
+// hero() calls the decoder directly, not through glTF Transform (which waits for it itself), and the decoder's
+// WebAssembly is instantiated asynchronously: without this wait an ONLY=hero run could decode before it is ready.
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
   'draco3d.decoder': await draco3d.createDecoderModule(),
   'meshopt.encoder': MeshoptEncoder,
@@ -533,6 +537,122 @@ async function jellyfish(file) {
 }
 
 /**
+ * The hero dragon (logo_v2.glb, already Meshopt: scripts/encode-hero-model.mjs). It is on the first screen's critical
+ * path, and most of its bytes were float positions and UVs written with every bit of precision:
+ *   - Positions are rounded to a 1/2^heroPositionBits grid of the model's units and stay float. KHR_mesh_quantization's
+ *     integer positions would need a dequantization transform on the node, and DragonModel draws the logo mesh's
+ *     geometry without its node. At 9 bits the largest move is 0.001 of a unit, half of what 14-bit quantization (the
+ *     jellyfish's) allows on this 62-unit model, and far below a pixel at either deck.
+ *   - The UVs are dropped: the glass (drei's MeshTransmissionMaterial) samples no texture, and drei passes the
+ *     presets' `anisotropy` on as its blur, never to the material, so its shader reads no UV (WebGL reports the
+ *     attribute inactive in all six looks).
+ *   - The indices and the 8-bit octahedral normals keep their compressed bytes. This works on the GLB itself rather
+ *     than through glTF Transform, whose writer re-encodes every normal through the octahedral filter: that moved 78
+ *     of the 5,009 normals by one step (up to 0.45 degrees), which the refraction would show.
+ */
+function hero(file) {
+  const glb = readFileSync(file);
+  const jsonLength = glb.readUInt32LE(12);
+  const json = JSON.parse(glb.subarray(20, 20 + jsonLength).toString());
+  const bin = glb.subarray(20 + jsonLength + 8, 20 + jsonLength + 8 + glb.readUInt32LE(20 + jsonLength));
+  const bits = OPT.heroPositionBits ?? 9;
+  const grid = 2 ** bits;
+  const positions = new Set();
+  const dropped = new Set();
+  for (const mesh of json.meshes)
+    for (const prim of mesh.primitives) {
+      positions.add(prim.attributes.POSITION);
+      for (const name of Object.keys(prim.attributes))
+        if (name.startsWith('TEXCOORD_') && (OPT.heroDropUv ?? true)) {
+          dropped.add(prim.attributes[name]);
+          delete prim.attributes[name];
+        }
+    }
+  // Compressed streams by buffer view: the original bytes, or the positions re-encoded on the grid.
+  const streams = json.bufferViews.map((view) => {
+    const meshopt = view.extensions.EXT_meshopt_compression;
+    const offset = meshopt.byteOffset ?? 0;
+    return bin.subarray(offset, offset + meshopt.byteLength);
+  });
+  for (const index of positions) {
+    const accessor = json.accessors[index];
+    const meshopt = json.bufferViews[accessor.bufferView].extensions.EXT_meshopt_compression;
+    if (accessor.componentType !== 5126 || meshopt.filter) throw new Error('hero: expected unfiltered float positions');
+    const raw = new Uint8Array(meshopt.count * meshopt.byteStride);
+    MeshoptDecoder.decodeGltfBuffer(raw, meshopt.count, meshopt.byteStride, streams[accessor.bufferView], meshopt.mode);
+    const values = new Float32Array(raw.buffer);
+    const stride = meshopt.byteStride / 4;
+    accessor.min = [Infinity, Infinity, Infinity];
+    accessor.max = [-Infinity, -Infinity, -Infinity];
+    for (let v = 0; v < accessor.count; v += 1)
+      for (let c = 0; c < 3; c += 1) {
+        const value = Math.round(values[v * stride + c] * grid) / grid;
+        values[v * stride + c] = value;
+        accessor.min[c] = Math.min(accessor.min[c], value);
+        accessor.max[c] = Math.max(accessor.max[c], value);
+      }
+    streams[accessor.bufferView] = MeshoptEncoder.encodeGltfBuffer(raw, meshopt.count, meshopt.byteStride, meshopt.mode);
+  }
+  // Drop the UV accessors and their buffer views, then lay the remaining streams out again (4-byte aligned) in the
+  // compressed buffer and in the uncompressed fallback buffer the decoder writes into.
+  const keptViews = json.bufferViews
+    .map((view, index) => ({ view, index }))
+    .filter(({ index }) => ![...dropped].some((accessor) => json.accessors[accessor].bufferView === index));
+  const viewIndex = new Map(keptViews.map(({ index }, kept) => [index, kept]));
+  const accessorIndex = new Map();
+  json.accessors = json.accessors.filter((accessor, index) => {
+    if (dropped.has(index)) return false;
+    accessorIndex.set(index, accessorIndex.size);
+    accessor.bufferView = viewIndex.get(accessor.bufferView);
+    return true;
+  });
+  for (const mesh of json.meshes)
+    for (const prim of mesh.primitives) {
+      prim.indices = accessorIndex.get(prim.indices);
+      for (const name of Object.keys(prim.attributes)) prim.attributes[name] = accessorIndex.get(prim.attributes[name]);
+    }
+  const align = (n) => Math.ceil(n / 4) * 4;
+  const chunks = [];
+  let packed = 0;
+  let fallback = 0;
+  json.bufferViews = keptViews.map(({ view, index }) => {
+    const stream = streams[index];
+    const meshopt = view.extensions.EXT_meshopt_compression;
+    meshopt.byteOffset = packed;
+    meshopt.byteLength = stream.length;
+    chunks.push(stream, new Uint8Array(align(stream.length) - stream.length));
+    packed = align(packed + stream.length);
+    view.byteOffset = fallback;
+    fallback = align(fallback + view.byteLength);
+    return view;
+  });
+  const [compressed, uncompressed] = json.buffers;
+  compressed.byteLength = packed;
+  uncompressed.byteLength = fallback;
+  const binChunk = Buffer.concat(chunks);
+  const jsonText = Buffer.from(JSON.stringify(json));
+  const jsonChunk = Buffer.concat([jsonText, Buffer.alloc(align(jsonText.length) - jsonText.length, 0x20)]);
+  const header = Buffer.alloc(12);
+  header.write('glTF', 0, 'latin1');
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(12 + 8 + jsonChunk.length + 8 + binChunk.length, 8);
+  const chunkHeader = (length, type) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32LE(length, 0);
+    head.write(type, 4, 'latin1');
+    return head;
+  };
+  console.log(`hero: positions on a 1/2^${bits} grid, ${dropped.size} UV accessors dropped`);
+  return Buffer.concat([
+    header,
+    chunkHeader(jsonChunk.length, 'JSON'),
+    jsonChunk,
+    chunkHeader(binChunk.length, 'BIN\0'),
+    binChunk,
+  ]);
+}
+
+/**
  * The Digital Twin's environment (EnvironmentGroup): a 1024x512 Radiance HDR from resources.id.life (772 kB, plain
  * HTTP/1.1 there), seen only as a blurred cube map at 45 % opacity. Decoded with three.js's own RGBELoader, box-filtered
  * 4x4 to 256x128 and written back as RGBE (flat scanlines, which RGBELoader reads), served with the models.
@@ -575,17 +695,22 @@ async function environment(file) {
 
 const hashed = (name, bytes, ext = 'glb') => `${name}.${createHash('sha256').update(bytes).digest('hex').slice(0, 10)}.${ext}`;
 
-for (const old of readdirSync(modelsDir)) rmSync(join(modelsDir, old));
-const manifest = {};
+// ONLY=hero (or a comma-separated list of manifest keys) rebuilds just those entries: the others keep their files and
+// manifest lines, and only the sources of the entries rebuilt are needed. Without it everything is rebuilt.
+const only = process.env.ONLY?.split(',').map((key) => key.trim());
+const manifestPath = join(repo, 'src/components/gl/models-manifest.json');
+const manifest = only ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+if (!only) for (const old of readdirSync(modelsDir)) rmSync(join(modelsDir, old));
+const wanted = (key) => !only || only.includes(key);
 const write = (key, name, bytes, ext) => {
+  if (only && manifest[key]) rmSync(join(repo, 'public', manifest[key]), { force: true });
   const out = hashed(name, bytes, ext);
   writeFileSync(join(modelsDir, out), bytes);
   manifest[key] = `/models/${out}`;
   console.log(`${key}: /models/${out} ${bytes.length} B`);
 };
-write('twin', 'twin', await twin(join(sourceDir, 'test-v3.glb')));
-write('jellyfish', 'jellyfish', await jellyfish(join(sourceDir, 'animal2_v2.glb')));
-const hero = readFileSync(join(sourceDir, 'logo_v2.glb'));
-write('hero', 'hero', hero); // unchanged bytes, hashed name
-write('environment', 'twin-environment', await environment(join(sourceDir, 'neutral.hdr')), 'hdr');
-writeFileSync(join(repo, 'src/components/gl/models-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+if (wanted('twin')) write('twin', 'twin', await twin(join(sourceDir, 'test-v3.glb')));
+if (wanted('jellyfish')) write('jellyfish', 'jellyfish', await jellyfish(join(sourceDir, 'animal2_v2.glb')));
+if (wanted('hero')) write('hero', 'hero', hero(join(sourceDir, 'logo_v2.glb')));
+if (wanted('environment')) write('environment', 'twin-environment', await environment(join(sourceDir, 'neutral.hdr')), 'hdr');
+writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

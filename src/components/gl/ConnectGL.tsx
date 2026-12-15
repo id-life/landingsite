@@ -7,11 +7,10 @@ import { NAV_LIST } from '@/components/nav/nav';
 import { isLayoutRefreshing } from '@/motion/sectionController';
 import { useConnectCrossAnimations } from '@/hooks/connectGL/useConnectCrossAnimations';
 import { useGSAP } from '@gsap/react';
-import { Center, Svg } from '@react-three/drei';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useSetAtom, useAtom } from 'jotai';
-import { memo, RefObject, useCallback, useRef, useEffect, useMemo } from 'react';
+import { memo, useCallback, useRef, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { CONNECT_GL_CONFIG } from '@/components/gl/config/ConnectGLConfig';
 import { isMobileFooterContactShowAtom } from '@/atoms/footer';
@@ -19,22 +18,6 @@ import { CONNECT_PAGE_INDEX } from '@/constants/config';
 import { useThree } from '@react-three/fiber';
 import { DURATION } from '@/motion/tokens';
 import { isReducedMotion } from '@/motion/preference';
-
-type TitleProps = {
-  titleRef: RefObject<THREE.Group | null>;
-  position: THREE.Vector3;
-  rotation?: THREE.Euler;
-  scale: number;
-  titleName: string;
-};
-const TitleSVG = memo(({ titleRef, position, rotation, scale, titleName }: TitleProps) => (
-  <Center ref={titleRef} position={position} rotation={rotation}>
-    <Svg scale={scale} name={`${titleName}-svg`} src={`/svgs/value/${titleName}.svg`} />
-    <Svg scale={scale} name={`${titleName}-cn-svg`} src={`/svgs/value/${titleName}-cn.svg`} />
-  </Center>
-));
-
-TitleSVG.displayName = 'TitleSVG';
 
 function ConnectGLImpl() {
   const setCurrentPage = useSetAtom(currentPageAtom);
