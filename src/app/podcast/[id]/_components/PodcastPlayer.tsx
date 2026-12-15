@@ -8,7 +8,7 @@ import PlaySVG from '@/../public/svgs/player/play.svg?component';
 import PauseSVG from '@/../public/svgs/player/pause.svg?component';
 import PodcastSiriWave from '@/app/podcast/[id]/_components/PodcastSiriWave';
 import { useAudioAnalytics } from '@/hooks/audio/useAudioAnalytics';
-import { formatPlaybackTime } from '@/utils/podcast';
+import { formatPlaybackTime, playbackDuration } from '@/utils/podcast';
 
 type PodcastPlayerProps = {
   data: PodcastItem;
@@ -62,9 +62,9 @@ export default function PodcastPlayer({ data }: PodcastPlayerProps) {
     if (!audioRef.current) return;
     const audio = audioRef.current;
 
-    const percent = audio.currentTime / audio.duration;
+    const percent = audio.currentTime / playbackDuration(audio, data.duration);
     setProgress(percent);
-  }, []);
+  }, [data.duration]);
 
   const handlePlayEnd = useCallback(() => {
     setPlayStatus(false);
@@ -73,7 +73,7 @@ export default function PodcastPlayer({ data }: PodcastPlayerProps) {
   const handleSeekTo = (time: number) => {
     if (!audioRef.current) return;
     const audio = audioRef.current;
-    const percent = time / audio.duration;
+    const percent = time / playbackDuration(audio, data.duration);
 
     audio.currentTime = time;
     setProgress(percent);
@@ -101,10 +101,24 @@ export default function PodcastPlayer({ data }: PodcastPlayerProps) {
     };
   }, [handleTimeUpdate, handlePlayEnd]);
 
+  // The episode is not read with the page (preload="none"): the browser's default read 64-80 KB of it as the page
+  // loaded, for a length the page already has (data.duration). It starts reading as the visitor reaches for the player
+  // (the pointer over it, a touch on it or the focus in it), so a play from the start begins about as soon as it did
+  // with the page's read; a play or seek before that reads it then.
+  const readAhead = () => {
+    const audio = audioRef.current;
+    if (audio && audio.preload === 'none') audio.preload = 'metadata';
+  };
+
   return (
     <div className="fixed bottom-7.5 left-1/2 w-full max-w-136 -translate-x-1/2 px-3 mobile:bottom-3">
-      <div className="flex-center h-10 rounded-full bg-tone-750">
-        <audio autoPlay={false} className="hidden" ref={audioRef}>
+      <div
+        className="flex-center h-10 rounded-full bg-tone-750"
+        onPointerEnter={readAhead}
+        onTouchStart={readAhead}
+        onFocus={readAhead}
+      >
+        <audio autoPlay={false} preload="none" className="hidden" ref={audioRef}>
           <source src={data.url} />
         </audio>
         <PodcastSiriWave status={playStatus} />
