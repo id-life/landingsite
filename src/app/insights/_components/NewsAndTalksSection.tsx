@@ -46,17 +46,23 @@ const ITEMS_PER_PAGE_DESKTOP = NEWS_ROW_PAGE_LAPTOP; // 4x2 grid
 
 const INSIGHTS_INDEX = NAV_LIST.findIndex((item) => item.id === NAV.insights_page.id);
 
-// Whether the section change under way heads for Insights or beyond, as a value of its own: the rows re-render when it
-// turns true, not at the start and the end of every section change (the controller writes its state at both).
+// The first page's first four covers (the laptop's first row, an upright phone's first two rows) load with the
+// section wherever the visitor is, so a nav jump from the hero lands on them already drawn; on the phone, whose panel
+// is hidden until Insights is current, they would otherwise appear only after the landing.
+const EAGER_COVERS = 4;
+
+// Whether the section change under way ends within one section of Insights (Portfolio or beyond), as a value of its
+// own: the rows re-render when it turns true, not at the start and the end of every section change (the controller
+// writes its state at both).
 const headingForInsightsAtom = atom((get) => get(sectionStateAtom).target >= INSIGHTS_INDEX - 1);
 
 /**
- * The covers of the row's first page are the largest thing Insights draws when it arrives, so every one of them (the
- * whole 4 x 2 page on the laptop, every card that fits on the phone) loads at once instead of when lazy loading finds
- * it in view: on a deep link to /insights the laptop's LCP was a lazy cover of the second row, requested after the
+ * The covers of the row's first page are the largest thing Insights draws when it arrives, so the rest of them (the
+ * laptop's second row, every further card that fits on the phone) load at once too instead of when lazy loading finds
+ * them in view: on a deep link to /insights the laptop's LCP was a lazy cover of the second row, requested after the
  * intro. They load from the moment the visitor is within one section of Insights (useSectionNear: Portfolio reached,
  * or a deep link to Insights or beyond) or a section change towards it starts (a nav jump from the hero), as
- * Spectrum's logos do; a visitor who stays on the hero downloads none.
+ * Spectrum's logos do; a visitor who stays on the hero downloads only the first four (EAGER_COVERS).
  */
 function useFirstCoversWanted() {
   const near = useSectionNear(INSIGHTS_INDEX);
@@ -348,7 +354,10 @@ export default function NewsAndTalksSection({
                       key={item.id}
                       item={item}
                       isMobile
-                      eager={firstCoversWanted && pageIndex === 0 && (mobileCountMeasured || i < 2 * mobileColumns)}
+                      eager={
+                        pageIndex === 0 &&
+                        (i < EAGER_COVERS || (firstCoversWanted && (mobileCountMeasured || i < 2 * mobileColumns)))
+                      }
                     />
                   ))}
                 </div>
@@ -382,8 +391,8 @@ export default function NewsAndTalksSection({
           return (
             <SwiperSlide key={pageIndex}>
               <div className="grid grid-cols-4 gap-x-4 gap-y-[var(--insights-card-gap,1rem)]">
-                {pageItems.map((item) => (
-                  <NewsCard key={item.id} item={item} eager={firstCoversWanted && pageIndex === 0} />
+                {pageItems.map((item, i) => (
+                  <NewsCard key={item.id} item={item} eager={pageIndex === 0 && (i < EAGER_COVERS || firstCoversWanted)} />
                 ))}
               </div>
             </SwiperSlide>
