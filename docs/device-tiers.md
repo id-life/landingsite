@@ -40,16 +40,12 @@ stops after three direction changes. The canvas wrapper exposes `data-tier` and 
   `ExperienceCanvas.tsx`): the composer draws every frame, the scene into its own multisampled buffer, and its last
   pass is one full-screen triangle, which covers every sample of every pixel. With the canvas's 4x colour and depth
   buffers the frame resolved to the same bytes (readPixels of the drawing buffer against the unchanged code, laptop
-  2880 x 1800 and phone 780 x 1688, three glass looks each, idle, with pointer ink, through the wordmark swap and with
-  reduced motion); they cost the GPU process about 180 MB at 2880 x 1800 (45 MB on a phone) and a multisample resolve
-  every frame.
+  2880 x 1800 and phone 780 x 1688, all six glass looks, idle, with pointer ink, through the wordmark swap and with
+  reduced motion), but for one colour channel of one pixel, one step apart, in one of those frames (laptop, look 1;
+  it goes with the canvas attributes: forced back on, that frame matched too). They cost the GPU process 160-185 MB
+  at 2880 x 1800 (about 45 MB on a phone) and a multisample resolve every frame.
 - **Phone wordmark layers at opacity 0 are not drawn** (`MergedSvg.tsx`): the lockup not shown (the Chinese one until
   a tap) drew two passes per layer, in the main pass and in the glass's transmission pass, for no pixel (no colour, no
   depth write): the idle phone frame drops from 26 draws (37k triangles) to 14 (15k). Each layer is still drawn once
   after it mounts (that draw uploads its geometry, which the reduced-motion still frame settles after, as before). Same
   pixels, byte for byte, through the swap's fades and with reduced motion.
-- **Shaders compile before the hero is shown** (`HeroShaderWarmup.tsx`, `shaderWarmup.ts`), in the background where
-  the browser can (KHR_parallel_shader_compile), for the render targets the scene is drawn into, while the loader
-  covers the screen. The first frame that draws the dragon compiled its glass on the main thread (on the phone, the
-  intro's first frame), and drei's `<Preload all>` did it at mount on the desktop deck, twice (once for the screen,
-  where nothing on this canvas draws).

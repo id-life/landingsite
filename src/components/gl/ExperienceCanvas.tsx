@@ -4,7 +4,7 @@ import ConnectGL from '@/components/gl/ConnectGL';
 import VisionGL from '@/components/gl/VisionGL';
 import { mobileCurrentPageAtom } from '@/atoms';
 import { NAV } from '@/components/nav/nav';
-import { PerspectiveCamera, useGLTF } from '@react-three/drei';
+import { PerspectiveCamera, Preload, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { EffectComposer } from '@react-three/postprocessing';
 import { clsx } from 'clsx';
@@ -13,8 +13,7 @@ import dynamic from 'next/dynamic';
 import { Fluid } from './fluid/Fluid';
 import GLBoundary, { ModelBoundary, onCanvasCreated, ReleaseOnUnmount } from '@/components/gl/GLBoundary';
 import { markHeroSceneFailed } from '@/hooks/useExperienceMode';
-import { HeroAssetsGate, preloadHeroAssets } from '@/components/gl/heroAssets';
-import HeroShaderWarmup from '@/components/gl/HeroShaderWarmup';
+import { HeroAssetsGate, HeroReady, preloadHeroAssets } from '@/components/gl/heroAssets';
 import FrameDriver from '@/components/gl/FrameDriver';
 import { AdaptiveDprMonitor, useAdaptiveDpr } from '@/components/gl/AdaptiveDpr';
 import { useGpuTier } from '@/motion/gpuTier';
@@ -73,8 +72,10 @@ export default function ExperienceCanvas() {
         // composer below draws every frame of this canvas. The scene is drawn into the composer's own multisampled
         // buffer (budget.multisampling) with its own depth buffer, and the only thing drawn to the canvas is the
         // composer's last pass, one triangle over the whole screen, which covers every sample of every pixel, so the
-        // multisampled canvas resolved to the same pixels, byte for byte. Its 4x colour and depth buffers cost about
-        // 180 MB of GPU memory at 2880 x 1800 (45 MB on a phone) and a multisample resolve every frame, for nothing.
+        // multisampled canvas resolved to the same pixels (compared byte for byte with the canvas as it was: the same,
+        // but for one colour channel of one pixel one step apart in one frame, presumably the resolve's rounding).
+        // Its 4x colour and depth buffers cost the GPU process 160-185 MB at 2880 x 1800 (about 45 MB on a phone) and
+        // a multisample resolve every frame, for nothing.
         gl={{ alpha: true, antialias: false, depth: false, stencil: false, powerPreference: budget.powerPreference }}
         dpr={dpr}
       >
@@ -90,10 +91,9 @@ export default function ExperienceCanvas() {
             deck change remounts the scene (and its timelines) inside the same canvas. */}
         <ModelBoundary key={`hero-${variant}`} canvas="vision" model="hero" onError={markHeroSceneFailed}>
           <HeroAssetsGate variant={variant}>
-            {/* Shown, and flagged ready for the loader, once its shaders are compiled (HeroShaderWarmup). */}
-            <HeroShaderWarmup>
-              <VisionGL deck={variant} />
-            </HeroShaderWarmup>
+            <VisionGL deck={variant} />
+            {!phone && <Preload all />}
+            <HeroReady />
           </HeroAssetsGate>
         </ModelBoundary>
         <ModelBoundary key={`connect-${variant}`} canvas="vision" model="connect">
