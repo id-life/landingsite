@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { useAtomValue } from 'jotai';
+import { atom, useAtomValue } from 'jotai';
 import { Swiper as SwiperType } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { noteRowPage, rowSwiperCreated, useKeptRowPage } from '@/hooks/insights/useKeptRowPage';
@@ -46,6 +46,10 @@ const ITEMS_PER_PAGE_DESKTOP = NEWS_ROW_PAGE_LAPTOP; // 4x2 grid
 
 const INSIGHTS_INDEX = NAV_LIST.findIndex((item) => item.id === NAV.insights_page.id);
 
+// Whether the section change under way heads for Insights or beyond, as a value of its own: the rows re-render when it
+// turns true, not at the start and the end of every section change (the controller writes its state at both).
+const headingForInsightsAtom = atom((get) => get(sectionStateAtom).target >= INSIGHTS_INDEX - 1);
+
 /**
  * The covers of the row's first page are the largest thing Insights draws when it arrives, so every one of them (the
  * whole 4 x 2 page on the laptop, every card that fits on the phone) loads at once instead of when lazy loading finds
@@ -56,8 +60,8 @@ const INSIGHTS_INDEX = NAV_LIST.findIndex((item) => item.id === NAV.insights_pag
  */
 function useFirstCoversWanted() {
   const near = useSectionNear(INSIGHTS_INDEX);
-  const { target } = useAtomValue(sectionStateAtom);
-  return near || target >= INSIGHTS_INDEX - 1;
+  const headingThere = useAtomValue(headingForInsightsAtom);
+  return near || headingThere;
 }
 
 function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
