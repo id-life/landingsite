@@ -23,6 +23,7 @@ import { notFound } from 'next/navigation';
 import JsonLd from '@/components/seo/JsonLd';
 import ReadDepth from '@/lib/analytics/ReadDepth';
 import { zhLang } from '@/utils/lang';
+import { albumSrc } from '@/utils/podcast';
 
 /** The episode title's look (the h1 stays one line in the source: og-image-alt reads it there). */
 const TITLE_CLASS = 'text-center text-xl font-semibold mobile:text-base';
@@ -114,7 +115,7 @@ export default async function PodcastContentPage(props: PodcastPlayerProps) {
       <JsonLd data={jsonLd} />
       <ReadDepth itemId={String(params.id)} />
       <div className="pb-24 mobile:pb-16">
-        <img className="mx-auto aspect-square w-24 rounded-lg object-cover mobile:w-21" src={data.album} alt="" />
+        <img className="mx-auto aspect-square w-24 rounded-lg object-cover mobile:w-21" src={albumSrc(data.album)} alt="" />
         <div className="flex-center mb-7.5 mt-6 flex-col gap-3 mobile:my-6 mobile:mt-5 mobile:flex-col">
           <h1 {...titleProps}>{data.title}</h1>
           <PodcastLinks data={data} />

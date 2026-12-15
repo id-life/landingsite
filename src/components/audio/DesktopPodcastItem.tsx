@@ -7,7 +7,7 @@ import { currentTimeAtom, durationAtom, progressAtom } from '@/atoms/audio-playe
 import { jotaiStore } from '@/atoms';
 import OutboundLink from '@/lib/analytics/outbound';
 import { safeHref } from '@/utils/safe-href';
-import { formatPlaybackTime } from '@/utils/podcast';
+import { albumSrc, formatPlaybackTime } from '@/utils/podcast';
 
 type DesktopPodcastItemProps = {
   data: AudioDataItem;
@@ -95,7 +95,7 @@ function DesktopPodcastItem({ data, onClick, currentMusicId, onSeekTo, className
 
   return (
     <div className={clsx('flex items-start gap-[10px] mobile:w-full mobile:gap-[0.625rem] mobile:overflow-hidden', className)}>
-      <img className="size-[50px] mobile:size-[3.125rem]" src={data.album} alt="" />
+      <img className="size-[50px] mobile:size-[3.125rem]" src={albumSrc(data.album)} alt="" />
       <div className="flex flex-1 items-start gap-[2px] overflow-hidden mobile:w-[calc(100%_-_3.75rem)] mobile:gap-[0.125rem]">
         {isCurrent ? <img className="w-[16px] mobile:w-[1rem]" src="/svgs/player/play_status.svg" alt="" /> : null}
         <div className="w-full overflow-hidden">

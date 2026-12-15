@@ -26,3 +26,16 @@ export function formatPlaybackTime(seconds: number) {
   const secs = total % 60;
   return hours > 0 ? `${hours}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
 }
+
+// The main show's logo as the CMS names it on a few episodes: the 2144 px original (47 kB). Most episodes name its
+// 640 px copy (idfm_logo@small.webp, 17 kB), the same picture.
+const FULL_SHOW_LOGO = /\/audio\/idfm_logo\.webp$/;
+
+/**
+ * An episode's album picture as the site draws it: never wider than 96 px (288 device px on a 3x screen), where the
+ * 640 px copy of the show's logo looks exactly as the original does, so the original is swapped for its copy.
+ * Any other picture is drawn as named.
+ */
+export function albumSrc(url: string | null | undefined) {
+  return url?.replace(FULL_SHOW_LOGO, '/audio/idfm_logo@small.webp');
+}
