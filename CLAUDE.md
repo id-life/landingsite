@@ -182,10 +182,12 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   still frame and stop (`FrameDriver`), particle logos draw at their targets once (`ParticleCanvas` never loops), and the
   ripples, carousel, marquee, map pulses, map auto-cards, Twin attention loops and visualiser stay still. Any new loop
   must stop when reduced. Scrubbed entrances are `fromTo` with explicit end values, not `from`.
-- **Quality tiers (MOT-06).** `src/motion/gpuTier.ts` (low / mid / high) sets DPR cap, composer MSAA, glass samples and
-  fluid grid; `AdaptiveDpr` steps DPR down on sustained drops; canvases expose `data-tier` / `data-dpr`. The hero glass
-  is one preset (`HERO_GLASS` in `config/visionGLConfig.ts`, owner's choice pending; `?hero-glass=0-5` outside
-  production). `docs/device-tiers.md`.
+- **Quality tiers (MOT-06).** Every device starts at the original's quality (owner, 2026-11-16): `src/motion/gpuTier.ts`
+  still detects low / mid / high, but `TIER_BUDGETS` holds the same original values on every tier, and the tier is only
+  reported (GA4 `experience_ready`, Sentry tags). `AdaptiveDpr` steps DPR down on sustained drops; canvases expose
+  `data-tier` / `data-dpr`. The hero glass is one of six looks drawn at random once per page load, as on the original
+  (`heroGlass()` in `components/gl/config/visionGLConfig.ts`); there is no URL switch, so a pixel comparison fixes the
+  look by stubbing `Math.random` for `heroGlass` in a Playwright init script. `docs/device-tiers.md`.
 - **Assets (PERF-05, PERF-14).** Particle logos read precomputed points (`scripts/precompute-particles.mjs` ->
   `public/particles/*.bin` + `particle-points.json`; re-run it after changing a particle image or parameter, the unit
   test fails otherwise) and start only once the visitor leaves the hero. Models come from
