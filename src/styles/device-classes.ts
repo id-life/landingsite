@@ -13,7 +13,8 @@ export const WIDTH_CLASS_QUERY = {
   large: '(min-width: 1200px)',
 } as const;
 
-export const COMPACT_HEIGHT_QUERY = '(max-height: 479.98px)';
+const COMPACT_HEIGHT_MAX = 479.98;
+export const COMPACT_HEIGHT_QUERY = `(max-height: ${COMPACT_HEIGHT_MAX}px)`;
 
 /**
  * The compact-height windows split at the original's own phone width (its `mobile` screen was max-width: 768px; the
@@ -41,6 +42,18 @@ export const PHONE_TREE_QUERY = `(max-width: ${PHONE_TREE_MAX_WIDTH}px), ${COMPA
  */
 export const DESKTOP_TREE_QUERY =
   '(min-width: 769px) and (min-height: 480px) and (orientation: landscape), (min-width: 1025px) and (min-height: 480px)';
+/**
+ * Whether a screen of this size can ever show the desktop deck: whether a window as large as the screen, on its side,
+ * matches DESKTOP_TREE_QUERY. True for a tablet held upright (turned, it gets the laptop deck) and for a laptop whose
+ * window was made narrow; false for every phone, which on its side is under 480 px tall. Sizes in CSS px.
+ */
+export function screenCanShowDesktopTree(screenWidth: number, screenHeight: number) {
+  const long = Math.max(screenWidth, screenHeight);
+  const short = Math.min(screenWidth, screenHeight);
+  // The phone deck's three conditions, for that window: compact height, narrow, upright and at most a tablet wide.
+  if (short <= COMPACT_HEIGHT_MAX) return false;
+  return long > (long > short ? PHONE_TREE_MAX_WIDTH : PHONE_TREE_UPRIGHT_MAX_WIDTH);
+}
 /** DESKTOP_TREE_QUERY narrowed by one more condition on every one of its queries, e.g. '(max-width: 1199.98px)'. */
 export const desktopTreeAnd = (condition: string) =>
   DESKTOP_TREE_QUERY.split(', ')

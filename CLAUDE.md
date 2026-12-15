@@ -73,7 +73,15 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   Merged so far (one component taking `deck`): Connect, Vision, Portfolio's type, Presence (`Engagement`, `WorldMap` and
   its dots; portrait windows get a sideways-panning map) and Digital Twin (`Twin` plus its controls; `avatar` is
   'canvas' on the desktop deck, 'media' on the phone deck, `src/app/twin/twin-deck.ts`). The twin canvas stage
-  (`TwinThreeWrapper`) is mounted once by the shell outside ScrollSmoother's `#content` (Home today).
+  (`TwinThreeWrapper`) is mounted once by the shell outside ScrollSmoother's `#content` (Home today), inside
+  `TwinStageFrame` (`#twin-three-wrapper`, the element Twin's timeline animates, always in the deck's first commit).
+  **Deck-only code.** The desktop deck's own parts (the twin stage, `SubscribeStrip`, `ContactBand`) are one chunk,
+  `(home)/_components/DesktopParts.tsx`, rendered through `desktop-parts.tsx`: the phone deck never waits for it (it
+  is fetched after the intro only on a screen that can turn into the desktop deck, `screenCanShowDesktopTree`), and
+  `DesktopPartsGate` in HomeEntry's boundary makes a first desktop commit wait for it, so it lands as when it was
+  static. Never let a part suspend HomeEntry's boundary after its first commit (the fallback would take the canvas
+  away); a part that only a turned window can miss waits in its own boundary, so it must be fixed or a portal, never
+  part of `#content`'s layout.
 - **Site header and footer (NAV-04).** One `SiteHeader` (`src/components/site`) on every route: hook-free, so content
   pages render it on the server; client islands are `SubscribeTrigger` (an `idl:subscribe` DOM event,
   `subscribe-events.ts`; `SubscribePopup` / `useSubscribeBridge` connect it to the popup), `MenuToggle` (+ `SiteMenu`,

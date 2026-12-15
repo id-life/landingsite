@@ -12,6 +12,7 @@ import {
   PHONE_TREE_MAX_WIDTH,
   PHONE_TREE_QUERY,
   phoneLayoutUnitPx,
+  screenCanShowDesktopTree,
   WIDTH_CLASS_QUERY,
 } from '@/styles/device-classes';
 
@@ -78,6 +79,33 @@ describe('device classes', () => {
     ])
       expect(matches(PHONE_TREE_QUERY, vp), `${vp.width}x${vp.height}`).toBe(false);
     expect(PHONE_TREE_QUERY).toContain(COMPACT_HEIGHT_QUERY);
+  });
+
+  test('a screen can show the desktop deck exactly when a window of its size, on its side, matches the desktop query', () => {
+    // Phones, either way up (on its side a phone is under 480 px tall), never; tablets and laptops do.
+    for (const [w, h] of [
+      [320, 568],
+      [390, 844],
+      [430, 932],
+      [412, 915],
+    ])
+      expect(screenCanShowDesktopTree(w, h), `${w}x${h}`).toBe(false);
+    for (const [w, h] of [
+      [744, 1133],
+      [768, 1024],
+      [820, 1180],
+      [1024, 1366],
+      [1440, 900],
+      [1920, 1080],
+    ]) {
+      expect(screenCanShowDesktopTree(w, h), `${w}x${h}`).toBe(true);
+      expect(screenCanShowDesktopTree(h, w), `${h}x${w}`).toBe(true);
+    }
+    for (let long = 300; long <= 1400; long += 7)
+      for (let short = 300; short <= long; short += 9)
+        expect(screenCanShowDesktopTree(short, long), `${short}x${long}`).toBe(
+          matches(DESKTOP_TREE_QUERY, { width: long, height: short }),
+        );
   });
 
   test('desktopTreeAnd narrows every query of the list, not only the last', () => {
