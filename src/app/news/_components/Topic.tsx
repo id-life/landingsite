@@ -46,6 +46,8 @@ export default function Topic({ data }: { data?: NewsPageItem }) {
             alt={data.title}
             sizes="(max-width: 768px) 100vw, 1200px"
             priority
+            // The page's largest picture on every layout (LCP): fetched first, ahead of the other pictures in the head.
+            fetchPriority="high"
             className="transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent mobile:from-black/90 mobile:via-black/50" />

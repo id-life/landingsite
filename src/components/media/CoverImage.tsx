@@ -24,8 +24,14 @@ type CoverImageProps = {
   /** Rendered width hint for the browser, e.g. "(max-width: 768px) 45vw, 22vw". */
   sizes: string;
   className?: string;
-  /** Only for the one image that is the largest element of its page on first paint. */
+  /** Loads with the page, preloaded in its head, instead of lazily. */
   priority?: boolean;
+  /**
+   * 'high' only for the one image that is the largest element of its page on first paint: next/image's priority
+   * preloads it but leaves its fetch at the browser's default image priority, level with every other picture the head
+   * preloads.
+   */
+  fetchPriority?: 'high';
 };
 
 /**
@@ -34,7 +40,7 @@ type CoverImageProps = {
  * until the owner approves Vercel Image Optimization or a CMS derivative URL (the cdn loader, src/lib/image-loader.ts).
  * CMS covers are stored at full upload resolution; served raw they cost up to 11 MB each.
  */
-export default function CoverImage({ src, alt, sizes, className, priority = false }: CoverImageProps) {
+export default function CoverImage({ src, alt, sizes, className, priority = false, fetchPriority }: CoverImageProps) {
   const classes = clsx('size-full object-cover', className);
   // The resized copy could not be loaded (the cdn loader's derivative is missing for this cover): show the stored file.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -48,6 +54,7 @@ export default function CoverImage({ src, alt, sizes, className, priority = fals
       fill
       sizes={sizes}
       priority={priority}
+      fetchPriority={fetchPriority}
       unoptimized={!canOptimize(src) || failedSrc === src}
       onError={() => setFailedSrc(src)}
       className={classes}
