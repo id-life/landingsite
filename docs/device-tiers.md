@@ -48,3 +48,8 @@ stops after three direction changes. The canvas wrapper exposes `data-tier` and 
   depth write): the idle phone frame drops from 26 draws (37k triangles) to 14 (15k). Each layer is still drawn once
   after it mounts (that draw uploads its geometry, which the reduced-motion still frame settles after, as before). Same
   pixels, byte for byte, through the swap's fades and with reduced motion.
+- **Shaders compile before the hero is shown** (`HeroShaderWarmup.tsx`, `shaderWarmup.ts`), in the background where
+  the browser can (KHR_parallel_shader_compile), for the render targets the scene is drawn into, while the loader
+  covers the screen. The first frame that draws the dragon compiled its glass on the main thread (on the phone, the
+  intro's first frame), and drei's `<Preload all>` did it at mount on the desktop deck, twice (once for the screen,
+  where nothing on this canvas draws).

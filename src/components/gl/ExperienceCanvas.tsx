@@ -4,7 +4,7 @@ import ConnectGL from '@/components/gl/ConnectGL';
 import VisionGL from '@/components/gl/VisionGL';
 import { mobileCurrentPageAtom } from '@/atoms';
 import { NAV } from '@/components/nav/nav';
-import { PerspectiveCamera, Preload, useGLTF } from '@react-three/drei';
+import { PerspectiveCamera, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { EffectComposer } from '@react-three/postprocessing';
 import { clsx } from 'clsx';
@@ -13,7 +13,8 @@ import dynamic from 'next/dynamic';
 import { Fluid } from './fluid/Fluid';
 import GLBoundary, { ModelBoundary, onCanvasCreated, ReleaseOnUnmount } from '@/components/gl/GLBoundary';
 import { markHeroSceneFailed } from '@/hooks/useExperienceMode';
-import { HeroAssetsGate, HeroReady, preloadHeroAssets } from '@/components/gl/heroAssets';
+import { HeroAssetsGate, preloadHeroAssets } from '@/components/gl/heroAssets';
+import HeroShaderWarmup from '@/components/gl/HeroShaderWarmup';
 import FrameDriver from '@/components/gl/FrameDriver';
 import { AdaptiveDprMonitor, useAdaptiveDpr } from '@/components/gl/AdaptiveDpr';
 import { useGpuTier } from '@/motion/gpuTier';
@@ -89,9 +90,10 @@ export default function ExperienceCanvas() {
             deck change remounts the scene (and its timelines) inside the same canvas. */}
         <ModelBoundary key={`hero-${variant}`} canvas="vision" model="hero" onError={markHeroSceneFailed}>
           <HeroAssetsGate variant={variant}>
-            <VisionGL deck={variant} />
-            {!phone && <Preload all />}
-            <HeroReady />
+            {/* Shown, and flagged ready for the loader, once its shaders are compiled (HeroShaderWarmup). */}
+            <HeroShaderWarmup>
+              <VisionGL deck={variant} />
+            </HeroShaderWarmup>
           </HeroAssetsGate>
         </ModelBoundary>
         <ModelBoundary key={`connect-${variant}`} canvas="vision" model="connect">
