@@ -1,7 +1,7 @@
 'use client';
 
-import { useLoader, type ThreeElements } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useFrame, useLoader, type ThreeElements } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { SVGLoader } from 'three-stdlib';
 
@@ -46,11 +46,29 @@ export default function MergedSvg({
   }, [svg]);
   useEffect(() => () => layers.forEach((layer) => layer.geometry.dispose()), [layers]);
 
+  // A layer at opacity 0 is not drawn at all (PERF). The lockup not shown (the Chinese pair until a tap swaps to it,
+  // then the English) sits in the scene at opacity 0, and three.js drew it anyway: twice per mesh (back faces, then
+  // front), in the main pass and again in the glass's transmission pass, 26 draws and 37k triangles a frame on the
+  // phone hero for nothing. Drawn at opacity 0 these meshes changed no pixel (no colour, and no depth write), so
+  // skipping them changes nothing on screen; they stay in the scene, so taps and the focus ring still measure them
+  // (three's raycaster and bounding boxes ignore visibility). GSAP tweens the opacity (CenterLogo's swap) before the
+  // frame, so it is read in every frame ahead of all its draws (priority -1 runs before the glass's transmission pass,
+  // which mounted first, and takes nothing over from the composer). Each layer is still drawn once, as before, in the
+  // frame after it mounts (afterFirstDraw): that draw uploads its geometry, which the reduced-motion still frame
+  // (FrameDriver) counts among the changes it settles after.
+  const layersRef = useRef<THREE.Object3D>(null);
+  useFrame(() => {
+    for (const child of layersRef.current?.children ?? []) {
+      const mesh = child as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+      if (mesh.userData.drawn) mesh.visible = mesh.material.opacity > 0;
+    }
+  }, -1);
+
   return (
     <object3D {...props}>
-      <object3D scale={[1, -1, 1]}>
+      <object3D ref={layersRef} scale={[1, -1, 1]}>
         {layers.map((layer, i) => (
-          <mesh key={i} geometry={layer.geometry} renderOrder={i}>
+          <mesh key={i} geometry={layer.geometry} renderOrder={i} onAfterRender={afterFirstDraw}>
             <meshBasicMaterial
               color={layer.color}
               opacity={layer.opacity * opacity}
@@ -64,4 +82,11 @@ export default function MergedSvg({
       </object3D>
     </object3D>
   );
+}
+
+/** After a layer's first draw (the one that uploads its geometry): hidden from then on while it is at opacity 0. */
+function afterFirstDraw(this: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>) {
+  if (this.userData.drawn) return;
+  this.userData.drawn = true;
+  this.visible = this.material.opacity > 0;
 }

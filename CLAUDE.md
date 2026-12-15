@@ -135,6 +135,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Hero gate.** `HeroAssetsGate` (`src/components/gl/heroAssets.ts`) mounts the hero only once its resources are in
   R3F's loader cache, so it never suspends: React 19 holds back the reveal of a Suspense boundary that resolves within
   300 ms of its fallback, which delayed every first screen. Add any new hero resource to its cache keys.
+- **Experience canvas buffers.** The canvas has no antialias, depth or stencil buffer of its own: the composer draws
+  every frame (the scene into its own multisampled buffer with its own depth), and the only draw to the canvas is its
+  last full-screen pass. Anything drawn straight to this canvas, or a frame that skips the composer, would be aliased
+  and have no depth test.
 - **Fail safe (ENG-02).** `HeroPreloads` runs an inline WebGL probe while the HTML is parsed (`window.__idlWebGL`,
   `__idlGpu`) and preloads the hero model only when WebGL works. `useExperienceMode` (`full` | `static` | `poster`):
   without WebGL no canvas, loader or model mounts (`StaticReveal`); a lost hero context or a failed hero scene shows the
