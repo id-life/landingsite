@@ -43,3 +43,8 @@ stops after three direction changes. The canvas wrapper exposes `data-tier` and 
   2880 x 1800 and phone 780 x 1688, three glass looks each, idle, with pointer ink, through the wordmark swap and with
   reduced motion); they cost the GPU process about 180 MB at 2880 x 1800 (45 MB on a phone) and a multisample resolve
   every frame.
+- **Phone wordmark layers at opacity 0 are not drawn** (`MergedSvg.tsx`): the lockup not shown (the Chinese one until
+  a tap) drew two passes per layer, in the main pass and in the glass's transmission pass, for no pixel (no colour, no
+  depth write): the idle phone frame drops from 26 draws (37k triangles) to 14 (15k). Each layer is still drawn once
+  after it mounts (that draw uploads its geometry, which the reduced-motion still frame settles after, as before). Same
+  pixels, byte for byte, through the swap's fades and with reduced motion.
