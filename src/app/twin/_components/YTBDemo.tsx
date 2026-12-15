@@ -5,6 +5,7 @@ import RightSVG from '@/../public/svgs/twin/right.svg?component';
 import YoutubeSVG from '@/../public/svgs/twin/youtube.svg?component';
 import ClipBorderSVG from '@/../public/svgs/twin/clip-border.svg?component';
 import type { TwinDeck } from '@/app/twin/twin-deck';
+import SectionImage from '@/components/common/SectionImage';
 
 /**
  * The DEMO link to the Digital Twin video, one component for both decks (RWD-02; it was YTBDemo and its mobile twin).
@@ -32,7 +33,7 @@ export default function YTBDemo({ deck }: { deck: TwinDeck }) {
             <YoutubeSVG className="w-4 fill-black" />
             DEMO
           </div>
-          <img src="/imgs/twin/arrow.webp" alt="" className="ml-1 h-2 w-3" />
+          <SectionImage section="twin_page" src="/imgs/twin/arrow.webp" alt="" className="ml-1 h-2 w-3" />
         </a>
       </div>
     );

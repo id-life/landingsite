@@ -11,6 +11,8 @@ import {
   podcastIDAtom,
   podcastLTAtom,
 } from '@/atoms/audio-player';
+import { globalLoadedAtom } from '@/atoms/geo';
+import { heroReadyAtom } from '@/atoms/loading';
 import { cancelPlayWhenReady, isPlayWhenReadyPending } from '@/hooks/audio/useCurrentAudio';
 
 export function useFetchAudioData() {
@@ -18,28 +20,20 @@ export function useFetchAudioData() {
   const setPodcastID = useSetAtom(podcastIDAtom);
   const setPodcastLT = useSetAtom(podcastLTAtom);
 
-  // The list is 1.3 MB (uncompressed from the API). The player shows the first track's name at rest, as the original
-  // does, so the list is fetched once the page is idle after load (or at once on intent); no audio is fetched or played
-  // until the visitor asks.
+  // The list (every track and episode, about 60 kB, which the API sends uncompressed and has no parameter to shorten)
+  // gives the player its first track: its name at rest on the laptop, as the original shows it, and the track that
+  // the first click starts. It is requested once the hero is ready, while the loader fills and the intro plays (about
+  // 3 s before the player is revealed), or at once on intent. Then only the start of the first track's file is read,
+  // so that the first click starts it at once (useCurrentAudio); nothing more is fetched or played until the visitor
+  // asks. It used to wait only for the load event, which fires as the deck renders: the list then shared the link with
+  // the hero's last files. A loader that fails open, or a page without WebGL, marks the experience loaded instead.
   const enabled = useAtomValue(audioListRequestedAtom);
   const requestList = useSetAtom(audioListRequestedAtom);
+  const heroReady = useAtomValue(heroReadyAtom);
+  const experienceLoaded = useAtomValue(globalLoadedAtom);
   useEffect(() => {
-    if (enabled) return;
-    let idle = 0;
-    let timer = 0;
-    const schedule = () => {
-      if (typeof window.requestIdleCallback === 'function') {
-        idle = window.requestIdleCallback(() => requestList(true), { timeout: 4000 });
-      } else timer = window.setTimeout(() => requestList(true), 2000);
-    };
-    if (document.readyState === 'complete') schedule();
-    else window.addEventListener('load', schedule, { once: true });
-    return () => {
-      window.removeEventListener('load', schedule);
-      if (idle) window.cancelIdleCallback(idle);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, [enabled, requestList]);
+    if (!enabled && (heroReady || experienceLoaded)) requestList(true);
+  }, [enabled, heroReady, experienceLoaded, requestList]);
 
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['fetch_audio_data'],

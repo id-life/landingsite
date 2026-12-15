@@ -7,6 +7,8 @@ import { globalLoadedAtom } from '@/atoms/geo';
 import { DeferredGroup, deferredSettledAtom, furthestSectionAtom } from '@/atoms/loading';
 import { currentPageIndexAtom, mobileCurrentPageIndexAtom } from '@/atoms/nav';
 import { NAV_LIST } from '@/components/nav/nav';
+import { isRevealedAndIdle, useRevealedAndIdle } from '@/hooks/revealIdle';
+import { jotaiStore } from '@/atoms/store';
 import { PHONE_TREE_QUERY } from '@/styles/device-classes';
 
 /**
@@ -59,6 +61,39 @@ export function useSectionNear(section: number) {
   const globalLoaded = useAtomValue(globalLoadedAtom);
   const furthest = useFurthestSection();
   return isNear(section, furthest, globalLoaded);
+}
+
+// The section the experience first mounted on in this page load (the address it was opened at, or reached from a
+// content page). Read once: the address follows the visitor as they move, and a section once let load stays loaded.
+let landing: number | null = null;
+const landingSection = () => (typeof window === 'undefined' ? 0 : (landing ??= Math.max(0, routeSection())));
+
+/**
+ * Whether a section's own images and data may load (PERF): `reached` is the furthest section the visitor has reached
+ * or landed on, `later` whether the intro has revealed the UI and the page has since been idle (revealIdle.ts).
+ * The landing section, every section before it and the next one load with the deck, as before; a section further on
+ * waits until the visitor comes within one section of it, or until `later`, whichever is first. Such a section can only
+ * be reached after the intro, so its files are asked for either about a second after the nav appears or as the
+ * visitor sets off towards it (the subscribe popup that opens on arrival, answer 5c, comes first).
+ */
+export function sectionAssetsWanted(section: number, reached: number, later: boolean) {
+  return later || reached >= section - 1;
+}
+
+/**
+ * True once the images and data of `section` (a NAV_LIST index) may load, and from then on (sectionAssetsWanted).
+ * Before, every section's images and lists were requested as the deck rendered, on the same link as the hero, the
+ * loader and the intro, and before the nav appeared.
+ */
+export function useSectionAssets(section: number) {
+  const furthest = useFurthestSection();
+  const later = useRevealedAndIdle();
+  return sectionAssetsWanted(section, Math.max(furthest, landingSection()), later);
+}
+
+/** The same rule as useSectionAssets, read outside React (a query's `enabled`). */
+export function sectionAssetsWantedNow(section: number) {
+  return sectionAssetsWanted(section, Math.max(jotaiStore.get(furthestSectionAtom), landingSection()), isRevealedAndIdle());
 }
 
 /** True once the assets of `group` may mount (and from then on). */

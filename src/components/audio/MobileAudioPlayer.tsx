@@ -21,13 +21,14 @@ import useCurrentMusicControl, {
 import { clsx } from 'clsx';
 import { useAtomValue, useSetAtom } from 'jotai';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import DesktopMusicContent from './DesktopAudioContent';
 import DesktopAudioSiriWave from './DesktopAudioSiriWave';
 import { eventBus } from '@/components/event-bus/eventBus';
 import { MessageType } from '@/components/event-bus/messageType';
 import { PLAY_TRIGGER } from '@/atoms/audio-player';
 import { usePlayerTapAreas } from './usePlayerTapAreas';
 import { useSitePlayerAnalytics } from '@/hooks/audio/useAudioAnalytics';
+import { whenRevealedAndIdle } from '@/hooks/revealIdle';
+import { loadPlaylist, PlaylistContent, playlistLoaded } from './playlist';
 
 function MobileAudioPlayer({ className }: { className?: string }) {
   const { retryIfFailed: retryAudioList } = useFetchAudioData();
@@ -45,6 +46,23 @@ function MobileAudioPlayer({ className }: { className?: string }) {
   const onIntent = () => {
     requestAudioList(true);
     retryAudioList();
+    void loadPlaylist().catch(() => {});
+  };
+  // The playlist's own code is asked for once the intro has revealed the UI (playlist.ts), so that it is in long before
+  // anyone opens it; opened earlier, it opens as soon as it has arrived (unless closed again meanwhile).
+  useEffect(() => whenRevealedAndIdle(() => void loadPlaylist().catch(() => {})), []);
+  const wantsOpenRef = useRef(false);
+  const changeOpen = (open: boolean) => {
+    wantsOpenRef.current = open;
+    if (open) onIntent();
+    if (open && !playlistLoaded()) {
+      void loadPlaylist().then(
+        () => wantsOpenRef.current && setIsOpen(true),
+        () => {},
+      );
+      return;
+    }
+    setIsOpen(open);
   };
   // The play button sits beside the playlist button, outside the dialog: pressing it while the playlist is open plays
   // or pauses and leaves the playlist open (the whole pill used to be the dialog's trigger, which never closes it).
@@ -106,10 +124,7 @@ function MobileAudioPlayer({ className }: { className?: string }) {
       <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-tone-650" />
       <Dialog
         open={isOpen}
-        onOpenChange={(open) => {
-          if (open) onIntent();
-          setIsOpen(open);
-        }}
+        onOpenChange={changeOpen}
         overlayClassName="backdrop-blur-[2px] bg-transparent"
         className="border-0 bg-transparent shadow-none"
         contentClassName="mobile:min-h-[22.625rem] pb-20"
@@ -120,7 +135,7 @@ function MobileAudioPlayer({ className }: { className?: string }) {
         anim="fade"
         render={() => (
           <div className="w-[calc(100vw_-_2rem)] rounded-lg bg-tone-950/80 p-4.5 before:absolute before:inset-0 before:bottom-[4.75rem] before:-z-10 before:block before:backdrop-blur">
-            <DesktopMusicContent isPlaying={isPlaying} />
+            <PlaylistContent isPlaying={isPlaying} />
           </div>
         )}
       >

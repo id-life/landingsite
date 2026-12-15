@@ -92,8 +92,14 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Loader gate.** `src/components/gl/ProgressLoader.tsx` gates on the hero assets only and sets `globalLoadedAtom`
   (`src/atoms/geo.ts`); later-section 3D mounts on approach. A 15 s fail-open reveals the UI if loading stalls.
   `HeroPreloads` (in each section layout) preloads the hero model and wordmark textures.
+- **Later sections' files.** Images and lists of a section more than one past the landing section wait for
+  `useSectionAssets` (`src/hooks/useDeferredAssets.ts`): the visitor approaching it, or `revealIdle.ts` (the intro has
+  revealed the UI, the bar has faded in and the page is idle). Images use `SectionImage`; Insights' three lists are
+  held back in `src/hooks/insights/fetch.ts` (the rows' query keys through query defaults). Nothing a far section
+  needs may be requested with the deck again.
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
-  tween in `DragonModel` only runs on a first visit.
+  tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
+  `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).
 - **Desktop scrolling.** GSAP ScrollSmoother (created in `src/hooks/anim/useHomeAnimations.tsx`) with one scrubbed
   ScrollTrigger timeline per section. Each ends its entrance on a `'rest'` label, where every arrival lands
   (`src/utils/section-step.ts`); add one to any new section timeline. A window resize is refreshed once, by

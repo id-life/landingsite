@@ -28,6 +28,7 @@ import SwitchAnatomyCamera from './_components/SwitchAnatomyCamera';
 import SwitchModel from './_components/SwitchModel';
 import SwitchSkin from './_components/SwitchSkin';
 import YTBDemo from './_components/YTBDemo';
+import SectionImage from '@/components/common/SectionImage';
 import { showTwinOpening, TWIN_AVATAR, TWIN_OFFSTAGE_CLASS, twinModelRestTop, type TwinAvatar } from './twin-deck';
 import { TWIN } from '@/motion/original';
 
@@ -124,11 +125,16 @@ function DesktopTwin() {
   return (
     <div id={PAGE_ID} ref={ref} className="page-container twin">
       <div ref={imageContainerRef} className="absolute left-0 top-0 h-0 overflow-hidden">
-        <img className="relative right-0 top-0 h-screen w-screen" src="/svgs/twin-bg.svg" alt="" />
+        <SectionImage section="twin_page" className="relative right-0 top-0 h-screen w-screen" src="/svgs/twin-bg.svg" alt="" />
       </div>
       <div className="twin-title-wrapper relative h-screen">
         <h2 className="twin-title absolute left-10 top-[max(10rem,calc(var(--site-header-h,7.5rem)_+_1rem))] w-screen">
-          <img className="w-[964px] xl:w-[1084px] 2xl:w-[1205px]" src="/svgs/twin/title-page.svg" alt={HEADLINE_ALT} />
+          <SectionImage
+            section="twin_page"
+            className="w-[964px] xl:w-[1084px] 2xl:w-[1205px]"
+            src="/svgs/twin/title-page.svg"
+            alt={HEADLINE_ALT}
+          />
         </h2>
         {/* A list of features: list markup, at the original's size. The Chinese line is the same list. */}
         <div className="twin-title absolute bottom-[calc(var(--t)*5)] right-[64px] text-right text-base font-medium">
@@ -142,7 +148,12 @@ function DesktopTwin() {
           </p>
         </div>
         <div className={cn(titleItem, 'twin-title-M0', titleTop)}>
-          <img className="w-[325px] xl:w-[363px] 2xl:w-[403px]" src="/svgs/twin/title-ontology.svg" alt="" />
+          <SectionImage
+            section="twin_page"
+            className="w-[325px] xl:w-[363px] 2xl:w-[403px]"
+            src="/svgs/twin/title-ontology.svg"
+            alt=""
+          />
         </div>
         <div className={cn(titleItem, 'twin-title-M0 bottom-32 max-w-[31.25rem]')}>
           <p className="text-xl/6 font-semibold">{TWIN_ONTOLOGY.title}</p>
@@ -150,13 +161,28 @@ function DesktopTwin() {
           <p className="mt-2 text-base font-medium">{TWIN_ONTOLOGY.cn}</p>
         </div>
         <div className={cn(titleItem, 'twin-title-M1', titleTop)}>
-          <img className="w-[512px] xl:w-[576px] 2xl:w-[640px]" src="/svgs/twin/title-clone-01.svg" alt="" />
+          <SectionImage
+            section="twin_page"
+            className="w-[512px] xl:w-[576px] 2xl:w-[640px]"
+            src="/svgs/twin/title-clone-01.svg"
+            alt=""
+          />
         </div>
         <div className={cn(titleItem, 'twin-title-M2', titleTop)}>
-          <img className="w-[455px] xl:w-[512px] 2xl:w-[569px]" src="/svgs/twin/title-clone-02.svg" alt="" />
+          <SectionImage
+            section="twin_page"
+            className="w-[455px] xl:w-[512px] 2xl:w-[569px]"
+            src="/svgs/twin/title-clone-02.svg"
+            alt=""
+          />
         </div>
         <div className={cn(titleItem, 'twin-title-M3', titleTop)}>
-          <img className="w-[720px] xl:w-[810px] 2xl:w-[900px]" src="/svgs/twin/title-clone-03.svg" alt="" />
+          <SectionImage
+            section="twin_page"
+            className="w-[720px] xl:w-[810px] 2xl:w-[900px]"
+            src="/svgs/twin/title-clone-03.svg"
+            alt=""
+          />
         </div>
       </div>
     </div>
@@ -204,7 +230,7 @@ function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
   return (
     <div id={PAGE_ID} className={cn('page-container-mobile', { hidden: currentPage.id !== PAGE_ID })}>
       <div className="absolute left-0 top-0 h-0 overflow-hidden">
-        <img className="relative right-0 top-0 h-screen w-screen" src="/svgs/twin-bg.svg" alt="" />
+        <SectionImage section="twin_page" className="relative right-0 top-0 h-screen w-screen" src="/svgs/twin-bg.svg" alt="" />
       </div>
 
       <div className="twin-title-wrapper relative h-[31.25rem]">
@@ -213,23 +239,24 @@ function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
           {/* His lettering at its size; only in windows narrower than 355 px (his 20 px offset plus its 335 px), where his
               headline is cut at the right edge, no wider than the window less both 20 px margins. From 355 px up it is his
               to the pixel. */}
-          <img
+          <SectionImage
+            section="twin_page"
             src="/svgs/twin/mobile/title-page.svg"
             alt={HEADLINE_ALT}
             className="w-[20.9375rem] [@media(max-width:354.98px)]:max-w-[calc(100vw_-_2.5rem)]"
           />
         </h2>
         <div className={cn(titleItem, 'twin-title-M0')}>
-          <img src="/svgs/twin/title-ontology.svg" alt="" className="h-[7.25rem] w-auto" />
+          <SectionImage section="twin_page" src="/svgs/twin/title-ontology.svg" alt="" className="h-[7.25rem] w-auto" />
         </div>
         <div className={cn(titleItem, 'twin-title-M1')}>
-          <img src="/svgs/twin/title-clone-01.svg" alt="" className="h-[7.25rem] w-auto" />
+          <SectionImage section="twin_page" src="/svgs/twin/title-clone-01.svg" alt="" className="h-[7.25rem] w-auto" />
         </div>
         <div className={cn(titleItem, 'twin-title-M2')}>
-          <img src="/svgs/twin/title-clone-02.svg" alt="" className="h-[7.25rem] w-auto" />
+          <SectionImage section="twin_page" src="/svgs/twin/title-clone-02.svg" alt="" className="h-[7.25rem] w-auto" />
         </div>
         <div className={cn(titleItem, 'twin-title-M3')}>
-          <img src="/svgs/twin/title-clone-03.svg" alt="" className="h-[7.25rem] w-auto" />
+          <SectionImage section="twin_page" src="/svgs/twin/title-clone-03.svg" alt="" className="h-[7.25rem] w-auto" />
         </div>
       </div>
 

@@ -51,6 +51,9 @@ function DesktopAudioSiriWave({ className }: { className?: string; amplitude?: n
       wave.start();
       return;
     }
+    // A wave created while nothing plays (each pause creates a new one, as the amplitude changes) is flat already, and
+    // Siriwave stops it itself once its picture has settled.
+    if (wave.amplitude < 0.002) return;
     wave.setAmplitude(0);
     wave.setSpeed(0);
     // MOT-03: once the wave has eased down to a flat line, stop its draw loop (it redrew the same flat line 60 times
@@ -71,7 +74,16 @@ function DesktopAudioSiriWave({ className }: { className?: string; amplitude?: n
         ref={boxRef}
         className="absolute left-1/2 top-1/2 mt-[3px] -translate-x-1/2 -translate-y-1/2 mobile:mt-[0.1875rem] mobile:w-[7.5rem]"
       >
-        <Siriwave width={waveWidth} amplitude={playStatus ? 0.5 : 0} height={waveWidth / 2} theme="ios9" onInit={onInit} />
+        {/* Created still while nothing plays (it draws until its flat picture has settled, then holds it); play creates
+            it running. */}
+        <Siriwave
+          width={waveWidth}
+          amplitude={playStatus ? 0.5 : 0}
+          height={waveWidth / 2}
+          theme="ios9"
+          autostart={playStatus}
+          onInit={onInit}
+        />
       </div>
     </div>
   );

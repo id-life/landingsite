@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import * as Popover from '@radix-ui/react-popover';
 import { useAtomValue, useSetAtom } from 'jotai';
-import DesktopMusicContent from './DesktopAudioContent';
 import { useFetchAudioData } from '@/hooks/audio/fetch';
 import AudioTitle from '@/components/audio/AudioTitle';
 import DesktopAudioSiriWave from './DesktopAudioSiriWave';
@@ -30,6 +29,8 @@ import { MessageType } from '@/components/event-bus/messageType';
 import { PLAY_TRIGGER } from '@/atoms/audio-player';
 import { usePlayerTapAreas } from './usePlayerTapAreas';
 import { useSitePlayerAnalytics } from '@/hooks/audio/useAudioAnalytics';
+import { whenRevealedAndIdle } from '@/hooks/revealIdle';
+import { loadPlaylist, PlaylistContent, playlistLoaded } from './playlist';
 
 export const motionVariants = {
   visible: {
@@ -66,6 +67,23 @@ function DesktopAudioPlayer({ className }: { className?: string }) {
   const onIntent = () => {
     requestAudioList(true);
     retryAudioList();
+    void loadPlaylist().catch(() => {});
+  };
+  // The playlist's own code is asked for once the intro has revealed the UI (playlist.ts), so that it is in long before
+  // anyone opens it; opened earlier, it opens as soon as it has arrived (unless closed again meanwhile).
+  useEffect(() => whenRevealedAndIdle(() => void loadPlaylist().catch(() => {})), []);
+  const wantsOpenRef = useRef(false);
+  const changeOpen = (open: boolean) => {
+    wantsOpenRef.current = open;
+    if (open) onIntent();
+    if (open && !playlistLoaded()) {
+      void loadPlaylist().then(
+        () => wantsOpenRef.current && setIsOpen(true),
+        () => {},
+      );
+      return;
+    }
+    setIsOpen(open);
   };
   // The play button is not the popover's trigger, so Radix counts a press on it as outside the playlist. It plays or
   // pauses and leaves the playlist open (the whole pill used to be the trigger, which never closes it).
@@ -104,13 +122,7 @@ function DesktopAudioPlayer({ className }: { className?: string }) {
   );
 
   return (
-    <Popover.Root
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (open) onIntent();
-        setIsOpen(open);
-      }}
-    >
+    <Popover.Root open={isOpen} onOpenChange={changeOpen}>
       {/* Two buttons (they were clickable divs, unreachable by keyboard): play / pause, and the playlist. The
           play button's name switches between "Play music" and "Pause music" (no aria-pressed, per the APG
           button pattern). Sound also starts at the first click anywhere on the page (useCurrentAudio). */}
@@ -174,7 +186,7 @@ function DesktopAudioPlayer({ className }: { className?: string }) {
                 style={{ originX: 1, originY: 1 }}
                 className="z-[51] w-[400px] overflow-hidden rounded-lg bg-tone-950/80 p-[20px] before:absolute before:inset-0 before:-z-10 before:backdrop-blur"
               >
-                <DesktopMusicContent isPlaying={isPlaying} />
+                <PlaylistContent isPlaying={isPlaying} />
               </motion.div>
             </Popover.Content>
           </Popover.Portal>
