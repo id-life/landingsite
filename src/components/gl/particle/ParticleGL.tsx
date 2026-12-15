@@ -4,10 +4,10 @@ import { useSyncExternalStore } from 'react';
 import { currentPageIndexAtom, mobileCurrentPageIndexAtom } from '@/atoms/nav';
 
 /**
- * PERF-05: the particle sketches (and p5 with them) start on approach, not with the hero. The Portfolio and Spectrum
- * logos sit one and three sections below Mission, so they are wanted once the visitor is past the hero, lands deeper,
- * or shows an intent to move on (the first wheel, key, touch or pointer press): the Mission-to-Portfolio transition
- * then covers p5's download. A visitor who stays on the hero downloads no p5 and no particle data.
+ * PERF-05: the particle sketches start on approach, not with the hero. The Portfolio and Spectrum logos sit one and
+ * three sections below Mission, so they are wanted once the visitor is past the hero, lands deeper, or shows an intent
+ * to move on (the first wheel, key, touch or pointer press): the Mission-to-Portfolio transition then covers the
+ * sketches' download. A visitor who stays on the hero downloads no sketch code and no particle data.
  */
 let intent = false;
 const intentListeners = new Set<() => void>();
@@ -36,11 +36,11 @@ function useParticlesWanted() {
   return moved || desktop > 0 || mobile > 0 || (typeof window !== 'undefined' && window.location.pathname !== '/');
 }
 
-// 使用动态导入确保 ReactP5Wrapper 只在客户端加载
-const DynamicReactP5Wrapper = dynamic(() => import('./DynamicParticleGL').then((mod) => mod.default), {
+// The sketches draw on a canvas in the browser only.
+const DynamicParticles = dynamic(() => import('./DynamicParticleGL').then((mod) => mod.default), {
   ssr: false,
 });
-const StaticReactP5Wrapper = dynamic(() => import('./StaticParticleGL').then((mod) => mod.default), {
+const StaticParticles = dynamic(() => import('./StaticParticleGL').then((mod) => mod.default), {
   ssr: false,
 });
 
@@ -68,9 +68,9 @@ const ParticleGL = ({
   const wanted = useParticlesWanted();
   if (!wanted) return null;
   return isStatic ? (
-    <StaticReactP5Wrapper activeAnim={activeAnim} imageIdx={imageIdx} id={id} getSourceImgInfos={getSourceImgInfos} />
+    <StaticParticles activeAnim={activeAnim} imageIdx={imageIdx} id={id} getSourceImgInfos={getSourceImgInfos} />
   ) : (
-    <DynamicReactP5Wrapper activeAnim={activeAnim} imageIdx={imageIdx} id={id} getSourceImgInfos={getSourceImgInfos} />
+    <DynamicParticles activeAnim={activeAnim} imageIdx={imageIdx} id={id} getSourceImgInfos={getSourceImgInfos} />
   );
 };
 

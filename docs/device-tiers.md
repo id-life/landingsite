@@ -10,15 +10,15 @@ period, never in the first seconds.
 
 Source: `src/motion/gpuTier.ts` (`TIER_BUDGETS`, the same original values on every tier).
 
-| Setting                   | Value (as the original)                                                    |
-| ------------------------- | -------------------------------------------------------------------------- |
-| Hero pixel ratio          | the device's own, up to 2 (then adaptive, below)                           |
-| Hero canvas               | high-performance context; MSAA in the composer (below), none on the canvas |
-| Hero composer MSAA        | 8                                                                          |
-| Glass transmission        | 10 samples; buffer 128 px on the desktop deck, 256 px on the phone deck    |
-| Pointer fluid             | 128 grid                                                                   |
-| Digital Twin canvas       | pixel ratio 1 to 2, antialias on                                           |
-| Particle canvases (p5.js) | p5.js default: the full device pixel ratio                                 |
+| Setting                | Value (as the original)                                                    |
+| ---------------------- | -------------------------------------------------------------------------- |
+| Hero pixel ratio       | the device's own, up to 2 (then adaptive, below)                           |
+| Hero canvas            | high-performance context; MSAA in the composer (below), none on the canvas |
+| Hero composer MSAA     | 8                                                                          |
+| Glass transmission     | 10 samples; buffer 128 px on the desktop deck, 256 px on the phone deck    |
+| Pointer fluid          | 128 grid                                                                   |
+| Digital Twin canvas    | pixel ratio 1 to 2, antialias on                                           |
+| Particle canvases (2D) | the device pixel ratio rounded up (as p5.js had it)                        |
 
 The tier (`low` / `mid` / `high`, from the inline capability probe in `src/components/gl/HeroPreloads.tsx`) is still
 detected: it is a parameter of GA4's `experience_ready` (`gpu_tier`, or none without WebGL), and every WebGL error

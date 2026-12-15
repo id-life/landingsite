@@ -147,16 +147,16 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   from a model. Canvases use `onCanvasCreated(name)` from `GLBoundary.tsx`.
 - **Rendering (MOT-03).** Every `<Canvas>` has `frameloop="never"` and a `FrameDriver`: it renders from the GSAP ticker
   and only while the canvas can be seen (hide a canvas with opacity 0 or visibility hidden and it stops drawing in the
-  same frame). `src/motion/runtime.ts` pauses everything (ticker, p5, held animation frames) after 60 s without input
-  and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. p5 sketches loop only while active and on
-  screen (`P5Canvas`).
+  same frame). `src/motion/runtime.ts` pauses everything (ticker, particle sketches, held animation frames) after 60 s
+  without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. Particle sketches loop only
+  while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
 - **Reduced motion (MOT-02, `src/motion/preference.ts`)**: the only reader of `prefers-reduced-motion` (plus the CSS
   guard in `globals.css`); the OS setting is its only input. There is no on-page motion control: the owner rejected
   the Motion switch (it clutters the header), so do not add one back. Read `isReducedMotion()` /
   `useReducedMotionPref()` when starting a movement and `onReducedMotionChange` for loops; every `DURATION` token reads 0
   while reduced, `<html>` gets `.motion-reduced`, motion components follow `MotionPreferenceConfig`.
   Reduced mode is designed: section changes are 0.2 s crossfades (at least 400 ms apart), canvases render a settled
-  still frame and stop (`FrameDriver`), particle logos draw at their targets once (`P5Canvas` never loops), and the
+  still frame and stop (`FrameDriver`), particle logos draw at their targets once (`ParticleCanvas` never loops), and the
   ripples, carousel, marquee, map pulses, map auto-cards, Twin attention loops and visualiser stay still. Any new loop
   must stop when reduced. Scrubbed entrances are `fromTo` with explicit end values, not `from`.
 - **Quality tiers (MOT-06).** `src/motion/gpuTier.ts` (low / mid / high) sets DPR cap, composer MSAA, glass samples and
@@ -245,9 +245,13 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   goes through `src/components/seo/JsonLd.tsx`; links from API data through `src/utils/safe-href.ts`.
 - Server-rendered summaries for crawlers and assistive tech: `PageSEOContent`. Never hide text from people while
   serving it to crawlers (no `aria-hidden` text, no zero-height wrappers).
-- p5 sketches mount through `src/components/gl/particle/P5Canvas.tsx` (one instance per sketch, props through
-  `updateWithProps`). Do not bring back `@p5-wrapper/react`: version 4 bundles React 18's JSX runtime and breaks on
-  React 19, version 5 needs p5 2.
+- The particle logos (Portfolio, Spectrum) are 2D-canvas sketches without p5.js (A9): `sketch.ts` is the part of
+  p5 1.11 they used (canvas at the pixel ratio rounded up, the 60 fps frame rule, the pointer, point() as arc + fill),
+  `sketch-color.ts` p5's colour arithmetic and `noise.ts` a value noise of the same shape as p5's noise(); the
+  particles keep p5's arithmetic to the operation, so a logo moves and looks exactly as it did (a seeded run matches
+  p5's frames pixel for pixel). They mount through `src/components/gl/particle/ParticleCanvas.tsx` (one instance per
+  sketch, props through `updateWithProps`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB gzip (the
+  sketches are 8 KB) and took about twice as long a frame on the phone's Portfolio.
 - No `console.log` in src (ESLint `no-console`; `console.warn` and `console.error` are allowed for real problems).
   The drei `StatsGl` overlay loads only in development (`NEXT_PUBLIC_ENABLE_PREF=1 npm run dev`).
 - `reactStrictMode` is on (ENG-16): in development every effect mounts, unmounts and mounts again, so effects must be

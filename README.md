@@ -6,7 +6,7 @@ sections) plus server-rendered news, podcast and Spectrum tool pages.
 ## Stack
 
 Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS 3, three.js with React Three Fiber, GSAP 3.15
-(ScrollTrigger, ScrollSmoother, SplitText), p5, jotai, TanStack Query, Sentry, deployed on Vercel.
+(ScrollTrigger, ScrollSmoother, SplitText), jotai, TanStack Query, Sentry, deployed on Vercel.
 
 ## Getting started
 

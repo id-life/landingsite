@@ -1,26 +1,25 @@
-import P5 from 'p5';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { isMotionPaused, onMotionPause } from '@/motion/runtime';
 import { isReducedMotion, onReducedMotionChange } from '@/motion/preference';
+import { ParticleSketch, type SketchProps } from './sketch';
 
-// Mounts a p5 sketch. It replaces @p5-wrapper/react 4, which bundles React 18's JSX runtime (it reads React
-// internals that React 19 removed, so the experience never got past its loader) and its own second copy of p5
-// (1.9.4); version 5 needs p5 2. Same contract as the wrapper it replaces: one p5 instance per sketch, mounted in a
-// div.react-p5-wrapper, the other props handed to instance.updateWithProps after every render, the instance removed
-// on unmount, and no re-render while the props are unchanged.
+// Mounts a particle sketch (sketch.ts, a plain 2D canvas; A9 replaced p5.js, which these sketches were written for).
+// The contract is the one the p5 mount had: one sketch instance per sketch function, mounted in a div.particle-sketch,
+// the other props handed to instance.updateWithProps after every render, the instance removed on unmount, and no
+// re-render while the props are unchanged.
 
-export type SketchProps = { [key: string]: unknown };
-export type P5CanvasInstance<Props extends SketchProps = SketchProps> = P5 & {
-  updateWithProps?: (props: Props) => void;
+type Sketch<Props extends SketchProps = SketchProps> = (instance: ParticleSketch<Props>) => void;
+
+// Props are passed through untyped: a sketch declares what it reads in updateWithProps.
+type ParticleCanvasProps = SketchProps & {
+  sketch: Sketch<any>;
+  /** The sketch reads the pointer (mouseX, mouseY, mouseIsPressed), so its instance listens to the window's events. */
+  pointer?: boolean;
 };
-export type Sketch<Props extends SketchProps = SketchProps> = (instance: P5CanvasInstance<Props>) => void;
 
-// Props are passed through untyped, as the replaced wrapper did: a sketch declares what it reads in updateWithProps.
-type P5CanvasProps = SketchProps & { sketch: Sketch<any> };
-
-function P5CanvasComponent({ sketch, ...props }: P5CanvasProps) {
+function ParticleCanvasComponent({ sketch, pointer = false, ...props }: ParticleCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const instanceRef = useRef<P5CanvasInstance | null>(null);
+  const instanceRef = useRef<ParticleSketch | null>(null);
   // MOT-03: a sketch loops only while its section has it active, its canvas is on screen, and the experience is not
   // paused (60 s idle, hidden tab). Every sketch draws nothing while inactive and nobody sees one off screen, so
   // stopping the loop changes nothing visible; each used to request a frame about 60 times a second whatever the
@@ -44,9 +43,9 @@ function P5CanvasComponent({ sketch, ...props }: P5CanvasProps) {
   useEffect(() => {
     if (!containerRef.current) return;
     instanceRef.current?.remove();
-    instanceRef.current = new P5(sketch as (instance: P5) => void, containerRef.current) as P5CanvasInstance;
+    instanceRef.current = new ParticleSketch(sketch, containerRef.current, { pointer });
     syncLoop();
-  }, [sketch, syncLoop]);
+  }, [sketch, pointer, syncLoop]);
 
   useEffect(() => {
     loopState.current.active = active;
@@ -78,7 +77,7 @@ function P5CanvasComponent({ sketch, ...props }: P5CanvasProps) {
     [],
   );
 
-  return <div ref={containerRef} className="react-p5-wrapper" />;
+  return <div ref={containerRef} className="particle-sketch" />;
 }
 
-export const P5Canvas = memo(P5CanvasComponent);
+export const ParticleCanvas = memo(ParticleCanvasComponent);
