@@ -1,6 +1,6 @@
-// PERF: Spectrum's institution logos are WebP at the size they are drawn (scripts/build-sponsor-logos.mjs), never their
-// PNG sources (547 kB for nineteen), and each keeps its source's aspect ratio exactly, so the box the browser lays out
-// for it is the same (a ratio off by 1/35,000 moved logos by 1/64 px on the phone).
+// PERF: Spectrum's institution logos are lossless WebP made from their PNG sources (scripts/build-sponsor-logos.mjs),
+// never the PNGs (547 kB for nineteen). Each WebP has its PNG's own pixel size and draws exactly its pixels: the logos
+// are drawn in the layout unit, so on a wide retina screen a smaller file would be resampled up and look softer.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -10,6 +10,15 @@ const root = new URL('../', import.meta.url);
 const data = readFileSync(new URL('src/app/spectrum/_components/spectrumData.tsx', root), 'utf8');
 const logos = [...data.matchAll(/'(\/imgs\/investments\/sponsors\/[^']+)'/g)].map((match) => match[1]);
 const file = (path) => fileURLToPath(new URL(`public${path}`, root));
+
+/** RGBA pixels with the colour multiplied by alpha: what compositing draws (any colour under alpha 0 draws nothing). */
+async function drawn(path) {
+  const { data: pixels, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < pixels.length; i += 4) {
+    for (let c = 0; c < 3; c += 1) pixels[i + c] = Math.round((pixels[i + c] * pixels[i + 3]) / 255);
+  }
+  return { pixels, width: info.width, height: info.height };
+}
 
 describe('Spectrum institution logos', () => {
   test('every logo is named', () => {
@@ -22,13 +31,11 @@ describe('Spectrum institution logos', () => {
   });
 
   test.each(logos.filter((path) => existsSync(file(path.replace(/\.webp$/, '.png')))))(
-    '%s is no larger than its PNG source and has exactly its aspect ratio',
+    '%s has its PNG source pixel size and draws exactly its pixels',
     async (path) => {
-      const webp = await sharp(file(path)).metadata();
-      const png = await sharp(file(path.replace(/\.webp$/, '.png'))).metadata();
-      expect(webp.width).toBeLessThanOrEqual(png.width);
-      expect(webp.height).toBeLessThanOrEqual(png.height);
-      expect(webp.width * png.height).toBe(webp.height * png.width);
+      const [webp, png] = await Promise.all([drawn(file(path)), drawn(file(path.replace(/\.webp$/, '.png')))]);
+      expect([webp.width, webp.height]).toEqual([png.width, png.height]);
+      expect(webp.pixels.equals(png.pixels)).toBe(true);
     },
   );
 });

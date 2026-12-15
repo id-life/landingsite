@@ -147,8 +147,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   test fails otherwise) and start only once the visitor leaves the hero. Models come from
   `scripts/optimize-models.mjs` with hashed names in `src/components/gl/models-manifest.json`; never hand-edit a file
   under `public/models` (`docs/models.md`). The desktop wordmark is rasterised from the SVGs at screen resolution
-  (`useLogoTextures`). Spectrum's institution logos are WebP at their drawn size, made from the PNGs beside them by
-  `scripts/build-sponsor-logos.mjs` (exact source ratio, so no box moves); add or change a logo there, not by hand.
+  (`useLogoTextures`). Spectrum's institution logos are lossless WebP at their PNG's own pixel size (drawn in the layout
+  unit, they grow with the window), made from the PNGs beside them by `scripts/build-sponsor-logos.mjs`; add or change
+  a logo there, not by hand.
 - **Motion tokens** (MOT-08, `src/motion/tokens.ts`): every duration, ease, stagger and distance. GSAP gets the eases
   under their token names and `gsap.defaults` from `src/motion/gsap.ts` (imported by `gsap-plugins.ts`); CSS gets
   `--dur-*` / `--ease-*` (Tailwind `duration-<token>`, `ease-token-<name>`); motion gets `MOTION.*` (`presets.ts`).
