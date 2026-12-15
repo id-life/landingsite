@@ -25,10 +25,17 @@ type Inputs = {
 
 /**
  * The paged deck's SUBSCRIBE popup, a sheet over the bottom of the screen (its desktop counterpart is
- * SubscribeStrip). It opens only from a SUBSCRIBE button and is a modal dialog: role="dialog"
- * labelled by its heading, focus moves to its close button (no keyboard pops up) and stays inside, and the
- * X, Escape or a tap outside close it. A tap with the popup closed does nothing: the old window-level
- * mousedown handler ran on every tap anywhere, logged a close and marked the popup as dismissed.
+ * SubscribeStrip). It opens from a SUBSCRIBE button and, until a close is remembered, by itself when the experience's
+ * intro ends (the owner's answer 5c). Asked for, it is a modal dialog: role="dialog" labelled by its heading, focus
+ * moves to its close button (no keyboard pops up) and stays inside. The X, Escape or a tap outside close it either way.
+ * A tap with the popup closed does nothing: the old window-level mousedown handler ran on every tap anywhere, logged a
+ * close and marked the popup as dismissed.
+ *
+ * A scroll of the page does not close it, as on the original's phone popup (only its laptop one closed on a scroll).
+ * A phone's browser scrolls the page by itself as the keyboard comes and goes: iOS Safari lifts the focused email
+ * field above the keyboard and pans back when the keyboard is put away ('Done', or a tap that leaves the field). A
+ * close on that second scroll took the sheet, and the address typed in it, away before Submit, and was remembered as
+ * a dismissal (the owner's answer 5c), so the sheet never opened by itself again.
  */
 export default function SubscribeSheet() {
   const { onFormSubmit, isSubmitting, isSubmitted, submitError } = useMobileSubscribeAction();

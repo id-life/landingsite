@@ -87,7 +87,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   tween in `DragonModel` only runs on a first visit.
 - **Desktop scrolling.** GSAP ScrollSmoother (created in `src/hooks/anim/useHomeAnimations.tsx`) with one scrubbed
   ScrollTrigger timeline per section. Each ends its entrance on a `'rest'` label, where every arrival lands
-  (`src/utils/section-step.ts`); add one to any new section timeline.
+  (`src/utils/section-step.ts`); add one to any new section timeline. A window resize is refreshed once, by
+  `useResizeRefresh`, which re-snaps to the section read at the burst's first event in the same task; ScrollTrigger's
+  own resize refresh is off while the desktop deck is mounted (`autoRefreshEvents` without `resize`).
 - **Section controller** (MOT-01, `src/motion/sectionController.ts`): the one way to change section, on both trees:
   `goToSection(indexOrId, source)` and `stepSection(dir, source)`. State is `sectionStateAtom` (`index`, `target`,
   `phase`, `direction`; mirrored as `<html data-section-phase data-section-target>`); `isSectionMoving()`,

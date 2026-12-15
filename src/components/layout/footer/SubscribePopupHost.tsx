@@ -9,8 +9,12 @@ import { announceSubscribeState, SUBSCRIBE_REQUEST_EVENT, type SubscribeRequest 
 
 /**
  * Connects the SUBSCRIBE buttons (DOM events) to the popup's state (subscribePopupAtom): a request becomes an atom
- * action, every change of the open state is announced back, and a page scroll closes the popup without counting as
- * a dismissal. Used by the experience (Home) and by SubscribePopupHost on content pages.
+ * action, and every change of the open state is announced back. Used by the experience (Home) and by
+ * SubscribePopupHost on content pages. The closes are the popups' own: the X, Escape and a press outside on both
+ * (useSubscribeDialog), a page scroll on the laptop strip only (SubscribeStrip; the phone sheet stays through a scroll,
+ * as on the original), and on the phone the hand-over to the Connect contact panel (SubscribeSheet). Every close but
+ * the SUBSCRIBE button again is remembered as a dismissal, and a remembered one keeps the popup from opening by itself
+ * again (subscribePopupAtom, the owner's answer 5c).
  */
 export function useSubscribeBridge(first?: SubscribeRequest) {
   const dispatch = useSetAtom(subscribePopupAtom);
@@ -27,19 +31,7 @@ export function useSubscribeBridge(first?: SubscribeRequest) {
     return () => window.removeEventListener(SUBSCRIBE_REQUEST_EVENT, onRequest);
   }, [dispatch, first]);
 
-  useEffect(() => {
-    announceSubscribeState(open);
-    if (!open) return;
-    // A scroll while a field is being typed in is not the visitor moving on: iOS Safari pans the page itself to lift
-    // the focused field above the keyboard, and closing on that scroll took the keyboard away before a letter was typed.
-    const close = () => {
-      const focused = document.activeElement;
-      if (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement) return;
-      dispatch({ type: 'close', method: 'scroll' });
-    };
-    window.addEventListener('scroll', close, { passive: true });
-    return () => window.removeEventListener('scroll', close);
-  }, [open, dispatch]);
+  useEffect(() => announceSubscribeState(open), [open]);
 }
 
 /**

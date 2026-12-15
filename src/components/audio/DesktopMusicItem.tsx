@@ -5,6 +5,7 @@ import WaveSurfer from 'wavesurfer.js';
 import { AudioDataItem } from '@/apis/types';
 import { currentPlayStatusAtom, currentTimeAtom, durationAtom } from '@/atoms/audio-player';
 import { jotaiStore } from '@/atoms';
+import { loadWaveform } from './waveform';
 
 import { color } from '@/styles/tokens';
 
@@ -20,7 +21,7 @@ const BARS = 'repeating-linear-gradient(to right, currentColor 0 2px, transparen
 
 /**
  * The row's progress bar while its waveform is not drawn yet. The waveform needs the whole track downloaded a second
- * time (WaveSurfer decodes it), which on a slow link takes tens of seconds while the track is already playing; until
+ * time (waveform.ts decodes it), which on a slow link takes tens of seconds while the track is already playing; until
  * then the row was empty. This draws flat bars with the played part in the accent colour, and seeks on a click.
  */
 function LoadingProgress({ onSeekTo }: { onSeekTo?: (value: number) => void }) {
@@ -53,29 +54,51 @@ function DesktopMusicItem({ onClick, data, currentMusicId, onSeekTo, className }
   const wavesurferRef = useRef<WaveSurfer | null>(null);
   const [waveReady, setWaveReady] = useState(false);
 
+  // The waveform is drawn from the track's peaks, downloaded and decoded once per page visit (waveform.ts): closing the
+  // playlist leaves the download running, and opening it again draws the waveform at once. No url: with one, WaveSurfer
+  // also makes the track the source of its own hidden <audio>, which then loads it as the waveform follows the time.
   useEffect(() => {
     if (wavesurferRef.current) return;
-    if (!containerRef.current || !isCurrent) return;
-    const wavesurfer = WaveSurfer.create({
-      container: containerRef.current,
-      height: 'auto',
-      waveColor: color['tone-650'],
-      progressColor: color.accent,
-      cursorWidth: 0,
-      barWidth: 2,
-      barGap: 2,
-      barAlign: 'bottom',
-      url: data.url,
-    });
-    wavesurfer.setMuted(true);
-    wavesurfer.on('ready', () => setWaveReady(true));
-    wavesurfer.on('interaction', (newTime) => {
-      onSeekTo?.(newTime);
-    });
-    wavesurferRef.current = wavesurfer;
+    const container = containerRef.current;
+    if (!container || !isCurrent) return;
+    let stale = false;
+    loadWaveform(data.url).then(
+      ({ peaks, duration }) => {
+        if (stale || wavesurferRef.current) return;
+        const wavesurfer = WaveSurfer.create({
+          container,
+          height: 'auto',
+          waveColor: color['tone-650'],
+          progressColor: color.accent,
+          cursorWidth: 0,
+          barWidth: 2,
+          barGap: 2,
+          barAlign: 'bottom',
+          peaks,
+          duration,
+        });
+        wavesurfer.setMuted(true);
+        // Drawn at the track's place: a paused track's time does not change, so nothing else would move it there.
+        wavesurfer.on('ready', () => {
+          wavesurfer.setTime(jotaiStore.get(currentTimeAtom));
+          setWaveReady(true);
+        });
+        wavesurfer.on('interaction', (newTime) => {
+          onSeekTo?.(newTime);
+        });
+        wavesurferRef.current = wavesurfer;
+      },
+      // Not downloaded or not decoded: the flat bars stay (LoadingProgress), which follow and seek the track too, and
+      // the next open of the playlist tries again.
+      () => {},
+    );
+    return () => {
+      stale = true;
+    };
   }, [data.url, isCurrent, onSeekTo]);
 
-  // The playlist now unmounts when it closes: release the waveform (its audio buffer and listeners) with it.
+  // The playlist unmounts when it closes: release the waveform (its canvases and listeners) with it. Its peaks stay in
+  // waveform.ts for the next open.
   useEffect(
     () => () => {
       wavesurferRef.current?.destroy();

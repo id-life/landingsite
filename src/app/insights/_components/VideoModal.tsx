@@ -105,8 +105,16 @@ export default function VideoModal({ isOpen, onClose, videoId, title, placement 
         onClick={onClose}
         lockScroll
       >
-        <FloatingFocusManager context={context}>
-          <>
+        {/* The dialog itself is the first stop: focus starts on the box the video is in, as it did when that box was
+            the floating element (the same ring when opened from the keyboard), its name is read out, and Tab goes on
+            to the close button. */}
+        <FloatingFocusManager context={context} order={['floating', 'content']}>
+          {/* The dialog holds the close button as well as the video: the focus manager hides everything outside its
+              floating element from assistive technology and keeps Tab inside it, so a close button beside it was
+              hidden and out of reach. aria-modal is what the experience reads as an open modal (its sections turn
+              inert, sectionFocus.ts, and the desktop deck takes no input, useDesktopSections.ts). It is cleared when
+              the closing fade starts, so the sections are live again when focus returns to the card that opened it. */}
+          <div ref={refs.setFloating} role="dialog" aria-modal={isOpen ? 'true' : undefined} aria-label={title}>
             {/* Close button - fixed at screen top right */}
             <button
               onClick={onClose}
@@ -117,7 +125,7 @@ export default function VideoModal({ isOpen, onClose, videoId, title, placement 
             </button>
 
             {/* Not a control: it only keeps a click on the video from reaching the backdrop, which closes it. */}
-            <div ref={refs.setFloating} role="presentation" className="relative" onClick={(e) => e.stopPropagation()}>
+            <div role="presentation" className="relative" onClick={(e) => e.stopPropagation()}>
               <div className="relative aspect-video w-[80vw] max-w-[960px] overflow-hidden rounded-lg bg-black shadow-2xl">
                 <iframe
                   ref={frameRef}
@@ -136,7 +144,7 @@ export default function VideoModal({ isOpen, onClose, videoId, title, placement 
                 />
               </div>
             </div>
-          </>
+          </div>
         </FloatingFocusManager>
       </FloatingOverlay>
     </FloatingPortal>

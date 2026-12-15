@@ -6,12 +6,23 @@ import { SUBSCRIBE_TRIGGER } from '@/hooks/subscribe-trigger';
 
 export { SUBSCRIBE_TRIGGER };
 
+/** Input types nobody types in: a focused Submit (a laptop's click focuses it) is not a field in use. */
+const NOT_TYPED = new Set(['button', 'submit', 'reset', 'image', 'checkbox', 'radio', 'range', 'color', 'file', 'hidden']);
+
+/** Whether `element` (the focused one) is a field being typed in: a text area, or an input that takes text. */
+export function isTypingIn(element: { tagName: string; type?: string } | null) {
+  if (!element) return false;
+  if (element.tagName === 'TEXTAREA') return true;
+  return element.tagName === 'INPUT' && !NOT_TYPED.has(element.type ?? 'text');
+}
+
 /**
  * Dialog behaviour shared by the desktop and phone SUBSCRIBE popups (APG modal dialog): role="dialog"
  * labelled by its heading, Escape and a press outside close it, and the caller wraps it in a
  * FloatingFocusManager so focus moves in, stays inside and returns to the control that opened it.
+ * With `closeOnPageScroll` (the laptop strip) a scroll of the page closes it too.
  */
-export function useSubscribeDialog() {
+export function useSubscribeDialog({ closeOnPageScroll = false }: { closeOnPageScroll?: boolean } = {}) {
   const open = useAtomValue(isSubscribeShowAtom);
   const dispatch = useSetAtom(subscribePopupAtom);
   const titleId = useId();
@@ -47,6 +58,18 @@ export function useSubscribeDialog() {
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [open]);
+
+  // A scroll while a field is being typed in is not the visitor moving on: a tablet's browser pans the page itself to
+  // lift the focused field above its on-screen keyboard, and closing on that scroll took the keyboard away before a
+  // letter was typed.
+  useEffect(() => {
+    if (!open || !closeOnPageScroll) return;
+    const onScroll = () => {
+      if (!isTypingIn(document.activeElement)) dispatch({ type: 'close', method: 'scroll' });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [open, closeOnPageScroll, dispatch]);
 
   // A closed popup stays mounted for its closing animation; `inert` keeps it out of the Tab order and away
   // from assistive technology. Set as a render attribute so it is gone before the focus manager moves focus in.

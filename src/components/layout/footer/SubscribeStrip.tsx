@@ -27,9 +27,12 @@ type Inputs = {
 
 /**
  * The desktop deck's SUBSCRIBE popup, a strip that rises from the bottom edge (its phone counterpart is
- * SubscribeSheet: a different drawing and motion, so two parts, chosen by deck in SubscribePopupHost). It opens only when the visitor asks (subscribePopupAtom) and is a modal
- * dialog: role="dialog" labelled by its heading, focus moves to the email field and stays inside, Escape,
- * the X or a click outside close it, and focus returns to the button that opened it.
+ * SubscribeSheet: a different drawing and motion, so two parts, chosen by deck in SubscribePopupHost). It opens when
+ * the visitor asks and, until a close is remembered, by itself on arrival (subscribePopupAtom, the owner's answer 5c).
+ * Asked for, it is a modal dialog: role="dialog" labelled by its heading, focus moves to the email field and stays
+ * inside, and focus returns to the button that opened it. Escape, the X or a click outside close it either way, and so
+ * does a scroll of the page, as the original's desktop popup did (its nav and the news and podcast footers closed it on
+ * the window's scroll).
  */
 export default function SubscribeStrip({
   ease = 'quad',
@@ -53,7 +56,7 @@ export default function SubscribeStrip({
     titleId,
     closeWithX,
     closedProps,
-  } = useSubscribeDialog();
+  } = useSubscribeDialog({ closeOnPageScroll: true });
   useReturnFocusWithoutScroll(isSubscribeShow);
   const footerRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
