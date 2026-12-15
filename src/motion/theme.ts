@@ -181,6 +181,10 @@ function mirror() {
   const names = changedVariables(current, next);
   if (!names.length) return;
   current = next;
+  // While nothing was held, nothing watched the page, so the list may miss readers that mounted or gained their class
+  // since (the next deck's sections): it is found again. The phone deck's first theme is a single write, and a reader
+  // missed by it would keep the light theme until the next section change.
+  if (!watchingReaders) readers = null;
   for (const [element, reads] of allReaders()) {
     if (!element.isConnected) {
       readers = null;
@@ -192,7 +196,6 @@ function mirror() {
   if (names.includes('--background')) paintPage(next);
   // Readers that mount later inherit <html>'s values unless they are given these; with nothing held they need nothing.
   if (holdsTheme(next) && !watchingReaders) {
-    readers = null;
     watchingReaders = new MutationObserver(onReadersMutated);
     watchingReaders.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   } else if (!holdsTheme(next) && watchingReaders) {
