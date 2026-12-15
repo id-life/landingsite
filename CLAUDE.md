@@ -96,7 +96,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `useSectionAssets` (`src/hooks/useDeferredAssets.ts`): the visitor approaching it, or `revealIdle.ts` (the intro has
   revealed the UI, the bar has faded in and the page is idle). Images use `SectionImage`; Insights' three lists are
   held back in `src/hooks/insights/fetch.ts` (the rows' query keys through query defaults). Nothing a far section
-  needs may be requested with the deck again.
+  needs may be requested with the deck again. On a page loaded at /insights the NEWS & TALKS list starts at hydration
+  (`InsightsListStart` in its layout, `src/hooks/insights/early.ts`) and is handed to the list's query, so its covers
+  are not chained behind the deck's code; the covers are not preloaded in the head (they would share the phone's link
+  with the hero).
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
   tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
   `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).
