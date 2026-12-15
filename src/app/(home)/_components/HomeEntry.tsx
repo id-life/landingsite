@@ -99,7 +99,7 @@ export default function HomeEntry() {
                 canvas and the deck commit together (one Suspense boundary), so the deck's timelines find the canvas
                 (Portfolio fades #vision-canvas) and the canvas's intro finds the deck's fixed UI. */}
             <Suspense fallback={null}>
-              {/* The desktop deck's own parts, which its first commit waits for (desktop-parts.ts). */}
+              {/* The desktop deck's own parts, which its first commit waits for (desktop-parts.tsx). */}
               <DesktopPartsGate deck={deck} />
               {/* Module-level components (pick() returns the same one for a chunk on every render). */}
               {webgl && createElement(pick('canvas'))}
