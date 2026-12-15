@@ -9,6 +9,7 @@ import { WEBSITE_ID } from '@/constants/entity';
 import { CollectionPage, WithContext } from 'schema-dts';
 import JsonLd from '@/components/seo/JsonLd';
 import HeroPreloads from '@/components/gl/HeroPreloads';
+import InsightsListStart from '@/app/insights/_components/InsightsListStart';
 
 // Title topic and description from the content layer (src/content/pages.ts), shared with llms.txt.
 const PAGE = pageMeta('insights');
@@ -33,6 +34,8 @@ export default function InsightsLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <HeroPreloads />
+      {/* The NEWS & TALKS list starts at hydration, not after the experience's code (src/hooks/insights/early.ts). */}
+      <InsightsListStart />
       <JsonLd data={jsonLd} />
       <Style />
       <ExperienceHeader />

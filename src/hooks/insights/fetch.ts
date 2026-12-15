@@ -4,6 +4,7 @@ import { NAV, NAV_LIST } from '@/components/nav/nav';
 import { sectionAssetsWantedNow, useSectionAssets } from '@/hooks/useDeferredAssets';
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
+import { INSIGHTS_WITH_GEO_KEY, takeEarlyInsightsWithGeo } from './early';
 import { extractYouTubeVideoId, toInsightItems } from './insightItems';
 
 export { extractYouTubeVideoId, type InsightItem } from './insightItems';
@@ -98,10 +99,11 @@ function useInsightsListsWanted() {
   return wanted;
 }
 
+// On /insights the first fetch takes the request started at hydration (early.ts, InsightsListStart).
 export function useFetchInsightsWithGeo(enabled = true) {
   return useQuery({
-    queryKey: ['fetch_insights_with_geo'],
-    queryFn: () => fetchInsightsWithGeo(),
+    queryKey: [...INSIGHTS_WITH_GEO_KEY],
+    queryFn: () => takeEarlyInsightsWithGeo() ?? fetchInsightsWithGeo(),
     select: (res) => (res.code === 200 ? res.data : undefined),
     enabled,
   });
