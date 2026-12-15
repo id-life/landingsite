@@ -19,7 +19,7 @@ import { STORAGE_KEY } from '@/constants/storage';
 import { InsightItem } from '@/hooks/insights/fetch';
 import { NEWS_ROW_PAGE_LAPTOP } from '@/hooks/insights/insightItems';
 import { useContainerResize } from '@/hooks/useContainerResize';
-import { useSectionNear } from '@/hooks/useDeferredAssets';
+import { sectionNearAtom } from '@/hooks/useDeferredAssets';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { useWindowResize } from '@/hooks/useWindowResize';
 import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
@@ -51,24 +51,20 @@ const INSIGHTS_INDEX = NAV_LIST.findIndex((item) => item.id === NAV.insights_pag
 // is hidden until Insights is current, they would otherwise appear only after the landing.
 const EAGER_COVERS = 4;
 
-// Whether the section change under way ends within one section of Insights (Portfolio or beyond), as a value of its
-// own: the rows re-render when it turns true, not at the start and the end of every section change (the controller
-// writes its state at both).
-const headingForInsightsAtom = atom((get) => get(sectionStateAtom).target >= INSIGHTS_INDEX - 1);
+const insightsNearAtom = sectionNearAtom(INSIGHTS_INDEX);
 
 /**
  * The covers of the row's first page are the largest thing Insights draws when it arrives, so the rest of them (the
  * laptop's second row, every further card that fits on the phone) load at once too instead of when lazy loading finds
  * them in view: on a deep link to /insights the laptop's LCP was a lazy cover of the second row, requested after the
- * intro. They load from the moment the visitor is within one section of Insights (useSectionNear: Portfolio reached,
- * or a deep link to Insights or beyond) or a section change towards it starts (a nav jump from the hero), as
- * Spectrum's logos do; a visitor who stays on the hero downloads only the first four (EAGER_COVERS).
+ * intro. They load from the moment the visitor is within one section of Insights (sectionNearAtom: Portfolio reached,
+ * or a deep link to Insights or beyond) or a section change to Portfolio or beyond starts (a nav jump from the hero),
+ * as Spectrum's logos do; a visitor who stays on the hero downloads only the first four (EAGER_COVERS).
+ *
+ * One value of its own, read with useAtomValue: the row (every card of the list, none of them memoised) re-renders when
+ * it turns true, not on every section change (the current section and the controller's state change with each).
  */
-function useFirstCoversWanted() {
-  const near = useSectionNear(INSIGHTS_INDEX);
-  const headingThere = useAtomValue(headingForInsightsAtom);
-  return near || headingThere;
-}
+const firstCoversWantedAtom = atom((get) => get(insightsNearAtom) || get(sectionStateAtom).target >= INSIGHTS_INDEX - 1);
 
 function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -228,7 +224,7 @@ export default function NewsAndTalksSection({
   useKeptRowPage('news-phone', mobileSwiperRef, isMobile);
   const containerRef = useRef<HTMLDivElement>(null);
   const profile = useDeviceProfile();
-  const firstCoversWanted = useFirstCoversWanted();
+  const firstCoversWanted = useAtomValue(firstCoversWantedAtom);
   const itemsPerPage = ITEMS_PER_PAGE_DESKTOP;
   // Phone deck in landscape (a compact-height window): four cards across instead of two wide strips.
   const mobileColumns = profile?.height === 'compact' ? 4 : 2;

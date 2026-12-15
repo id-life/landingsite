@@ -1,6 +1,6 @@
 'use client';
 
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { onFirstInput } from '@/components/twin/twinReady';
 import { globalLoadedAtom } from '@/atoms/geo';
@@ -59,6 +59,19 @@ export function useSectionNear(section: number) {
   const globalLoaded = useAtomValue(globalLoadedAtom);
   const furthest = useFurthestSection();
   return isNear(section, furthest, globalLoaded);
+}
+
+/**
+ * useSectionNear as one value, for a component that draws much (the Insights news rows): read with useAtomValue, it
+ * re-renders the component when the value turns, not on every section change as the hook does (the hook reads the
+ * current section). The furthest section is the one the hook keeps for the sections that load on approach (the
+ * Digital Twin, Spectrum, Connect), or the current one if that is further.
+ */
+export function sectionNearAtom(section: number) {
+  return atom((get) => {
+    const reached = Math.max(get(furthestSectionAtom), get(currentPageIndexAtom), get(mobileCurrentPageIndexAtom));
+    return isNear(section, reached, get(globalLoadedAtom));
+  });
 }
 
 /** True once the assets of `group` may mount (and from then on). */
