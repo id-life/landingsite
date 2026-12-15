@@ -1,6 +1,6 @@
-// Later sections' images and data, the music list and the first track's metadata read wait for their moment
-// (PERF): the landing section and its neighbours load with the deck; a section further on once the visitor comes
-// within one section of it, or once the intro has revealed the UI and the page is idle.
+// Later sections' images and data wait for their moment (PERF): the landing section and its neighbours load with the
+// deck; a section further on once the visitor comes within one section of it, or once the intro has revealed the UI and
+// the page is idle.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test, vi } from 'vitest';
 

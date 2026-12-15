@@ -21,7 +21,6 @@ import type { AudioDataItem } from '@/apis/types';
 import { firstClickStarts, isOnMedia, otherSoundInPage, startAtLoad } from '@/hooks/audio/firstClick';
 import { NAV_LIST } from '@/components/nav/nav';
 import { controlShowsPause } from '@/hooks/audio/controlState';
-import { whenRevealedAndIdle } from '@/hooks/revealIdle';
 
 // Created on first use, not at import: an AudioContext made before any user gesture starts
 // suspended and logs an autoplay warning on every page load.
@@ -181,9 +180,8 @@ export default function useCurrentAudio() {
     setCurrentTime(0);
     setDuration(0);
 
-    let audio: HTMLAudioElement;
+    let audio;
     let isPreloaded = false;
-    let stopWaitingForReveal = () => {};
     if (nextAudioRef.current && nextAudioRef.current.src === currentAudio.url) {
       audio = nextAudioRef.current;
       nextAudioRef.current = null;
@@ -194,21 +192,12 @@ export default function useCurrentAudio() {
       audio.src = currentAudio.url;
     } else {
       // The first track of a page load asks only for its metadata (the start of the file), so that the first click can
-      // start it at once; nothing more is downloaded until it plays. It asks only once the intro has revealed the UI
-      // and the page is idle: before, the read (64 to 128 kB of a 5.7 MB file, on a range request the browser then
-      // drops) shared the link with the hero and the intro, before the nav. A play before then (the try at load where
-      // the browser allows it, a click during the intro) loads it as play always has. Any other track is created as
-      // it is chosen or reached and plays at once, so it asks for nothing ahead of that.
-      const element = new Audio();
-      element.crossOrigin = 'anonymous';
-      element.preload = 'none';
-      element.src = currentAudio.url;
-      if (firstOfPageLoad && !startOnLoad) {
-        stopWaitingForReveal = whenRevealedAndIdle(() => {
-          if (element.paused && element.readyState === HTMLMediaElement.HAVE_NOTHING) element.preload = 'metadata';
-        });
-      }
-      audio = element;
+      // start it at once; nothing more is downloaded until it plays. Any other track is created as it is chosen or
+      // reached and plays at once, so it asks for nothing ahead of that.
+      audio = new Audio();
+      audio.crossOrigin = 'anonymous';
+      audio.preload = firstOfPageLoad && !startOnLoad ? 'metadata' : 'none';
+      audio.src = currentAudio.url;
     }
 
     audio.volume = 0.3;
@@ -379,7 +368,6 @@ export default function useCurrentAudio() {
 
     return () => {
       stopWaitingForShow();
-      stopWaitingForReveal();
       if (audio) {
         leftAt = { id: currentAudio.id, time: audio.currentTime, playing: !audio.paused };
         audio.pause();

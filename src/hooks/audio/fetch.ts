@@ -23,9 +23,10 @@ export function useFetchAudioData() {
   // The list (every track and episode, about 60 kB, which the API sends uncompressed and has no parameter to shorten)
   // gives the player its first track: its name at rest on the laptop, as the original shows it, and the track that
   // the first click starts. It is requested once the hero is ready, while the loader fills and the intro plays (about
-  // 3 s before the player is revealed), or at once on intent; no audio is fetched or played until the visitor asks.
-  // It used to wait only for the load event, which fires as the deck renders: the list then shared the link with the
-  // hero's last files. A loader that fails open, or a page without WebGL, marks the experience loaded instead.
+  // 3 s before the player is revealed), or at once on intent. Then only the start of the first track's file is read,
+  // so that the first click starts it at once (useCurrentAudio); nothing more is fetched or played until the visitor
+  // asks. It used to wait only for the load event, which fires as the deck renders: the list then shared the link with
+  // the hero's last files. A loader that fails open, or a page without WebGL, marks the experience loaded instead.
   const enabled = useAtomValue(audioListRequestedAtom);
   const requestList = useSetAtom(audioListRequestedAtom);
   const heroReady = useAtomValue(heroReadyAtom);
