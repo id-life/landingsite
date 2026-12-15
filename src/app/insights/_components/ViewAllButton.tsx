@@ -14,7 +14,10 @@ interface ViewAllButtonProps {
 export const HEADING = 'font-display text-[1.625rem]/9 font-semibold uppercase';
 export const HEADING_PHONE = 'text-[1.625rem] leading-9';
 
-// A real link: it can be previewed, copied, middle-clicked and Cmd-clicked into a new tab.
+// A real link: it can be previewed, copied, middle-clicked and Cmd-clicked into a new tab. No prefetch, as on the
+// original (his VIEW ALL pushed the route, or opened it in a new tab, only when clicked): the rows sit in a section the
+// visitor may only pass through, where prefetching /news and /podcast cost seven requests and about 56 kB, and the
+// /podcast payload also had the browser preload the show logos its list draws (about 65 kB, measured 2026-12-15).
 export default function ViewAllButton({ href, external = false, onClick, isMobile = false }: ViewAllButtonProps) {
   const className = cn(
     // The original's size (a 2-unit frame, a 14-unit label). The ::before pseudo-element extends the hit area at least
@@ -41,7 +44,7 @@ export default function ViewAllButton({ href, external = false, onClick, isMobil
       {content}
     </a>
   ) : (
-    <Link href={href} onClick={onClick} className={className}>
+    <Link href={href} prefetch={false} onClick={onClick} className={className}>
       {content}
     </Link>
   );

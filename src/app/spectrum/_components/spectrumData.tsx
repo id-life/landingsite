@@ -59,53 +59,53 @@ const BOOK_VIEW: Record<string, Partial<SpectrumLinkData>> = {
 };
 
 const SPONSOR_VIEW: Record<string, Required<Pick<SpectrumLinkData, 'icon' | 'size' | 'mobileSize'>>> = {
-  ardd: { icon: '/imgs/investments/sponsors/ardd.png', size: 'h-15', mobileSize: 'h-10.5' },
-  'nakauchi-lab': { icon: '/imgs/investments/sponsors/nakauchi-lab.png', size: 'h-18', mobileSize: 'h-9' },
-  xprize: { icon: '/imgs/investments/sponsors/xprize.png', size: 'h-9', mobileSize: 'h-6' },
-  'lifespan-research-institute': { icon: '/imgs/investments/sponsors/lifespan.png', size: 'h-12', mobileSize: 'h-8' },
+  ardd: { icon: '/imgs/investments/sponsors/ardd.webp', size: 'h-15', mobileSize: 'h-10.5' },
+  'nakauchi-lab': { icon: '/imgs/investments/sponsors/nakauchi-lab.webp', size: 'h-18', mobileSize: 'h-9' },
+  xprize: { icon: '/imgs/investments/sponsors/xprize.webp', size: 'h-9', mobileSize: 'h-6' },
+  'lifespan-research-institute': { icon: '/imgs/investments/sponsors/lifespan.webp', size: 'h-12', mobileSize: 'h-8' },
   'public-longevity-group': {
-    icon: '/imgs/investments/sponsors/public-longevity.png',
+    icon: '/imgs/investments/sponsors/public-longevity.webp',
     size: 'h-15',
     mobileSize: 'h-10.5',
   },
-  '2060-longevity-forum': { icon: '/imgs/investments/sponsors/2060-longevity.png', size: 'h-12', mobileSize: 'h-8' },
-  'revive-me': { icon: '/imgs/investments/sponsors/revive-me.png', size: 'h-12', mobileSize: 'h-8' },
+  '2060-longevity-forum': { icon: '/imgs/investments/sponsors/2060-longevity.webp', size: 'h-12', mobileSize: 'h-8' },
+  'revive-me': { icon: '/imgs/investments/sponsors/revive-me.webp', size: 'h-12', mobileSize: 'h-8' },
   'healthy-longevity-medicine-conference': {
-    icon: '/imgs/investments/sponsors/healthy-longevity.png',
+    icon: '/imgs/investments/sponsors/healthy-longevity.webp',
     size: 'h-15',
     mobileSize: 'h-10.5',
   },
-  'vitalist-bay-summit': { icon: '/imgs/investments/sponsors/vitalist_bay.png', size: 'h-12', mobileSize: 'h-8' },
+  'vitalist-bay-summit': { icon: '/imgs/investments/sponsors/vitalist_bay.webp', size: 'h-12', mobileSize: 'h-8' },
   'copenhagen-aging-brain-rejuvenation': {
-    icon: '/imgs/investments/sponsors/aging-brain.png',
+    icon: '/imgs/investments/sponsors/aging-brain.webp',
     size: 'h-18',
     mobileSize: 'h-14',
   },
   'oxford-heart-aging-metabolism': {
-    icon: '/imgs/investments/sponsors/heart-aging.png',
+    icon: '/imgs/investments/sponsors/heart-aging.webp',
     size: 'h-18',
     mobileSize: 'h-14',
   },
   'stanford-brain-resilience': {
-    icon: '/imgs/investments/sponsors/brain-resilience.png',
+    icon: '/imgs/investments/sponsors/brain-resilience.webp',
     size: 'h-18',
     mobileSize: 'h-14',
   },
   'cornerstone-foundation': {
-    icon: '/imgs/investments/sponsors/cornerstone.png',
+    icon: '/imgs/investments/sponsors/cornerstone.webp',
     size: 'h-6.5',
     mobileSize: 'h-4.5',
   },
   'beyond-tomorrow-podcast': {
-    icon: '/imgs/investments/sponsors/beyond-tomorrow.png',
+    icon: '/imgs/investments/sponsors/beyond-tomorrow.webp',
     size: 'h-5',
     mobileSize: 'h-3.5',
   },
-  'hackaging-ai': { icon: '/imgs/investments/sponsors/hackaging.png', size: 'h-5', mobileSize: 'h-3.5' },
-  biohackerdao: { icon: '/imgs/investments/sponsors/biohackerdao.png', size: 'h-15', mobileSize: 'h-10.5' },
-  vitalism: { icon: '/imgs/investments/sponsors/vitalism.png', size: 'h-10', mobileSize: 'h-7.5' },
+  'hackaging-ai': { icon: '/imgs/investments/sponsors/hackaging.webp', size: 'h-5', mobileSize: 'h-3.5' },
+  biohackerdao: { icon: '/imgs/investments/sponsors/biohackerdao.webp', size: 'h-15', mobileSize: 'h-10.5' },
+  vitalism: { icon: '/imgs/investments/sponsors/vitalism.webp', size: 'h-10', mobileSize: 'h-7.5' },
   'longevity-science-foundation': {
-    icon: '/imgs/investments/sponsors/longevity-science.png',
+    icon: '/imgs/investments/sponsors/longevity-science.webp',
     size: 'h-12',
     mobileSize: 'h-8',
   },
@@ -114,7 +114,7 @@ const SPONSOR_VIEW: Record<string, Required<Pick<SpectrumLinkData, 'icon' | 'siz
     size: 'h-12',
     mobileSize: 'h-8',
   },
-  'timepie-longevity-forum': { icon: '/imgs/investments/sponsors/time-pie.png', size: 'h-15', mobileSize: 'h-10.5' },
+  'timepie-longevity-forum': { icon: '/imgs/investments/sponsors/time-pie.webp', size: 'h-15', mobileSize: 'h-10.5' },
 };
 
 const lab = (slug: string): SpectrumLinkData => {

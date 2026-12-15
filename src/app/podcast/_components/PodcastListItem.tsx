@@ -1,7 +1,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import { PodcastItem } from '@/apis/types';
-import { formatDuration } from '@/utils/podcast';
+import { albumSrc, formatDuration } from '@/utils/podcast';
 import { zhLang } from '@/utils/lang';
 
 type PodcastListItemProps = {
@@ -14,7 +14,11 @@ export default function PodcastListItem({ data }: PodcastListItemProps) {
   return (
     <div className="group flex cursor-pointer gap-4">
       {/* Square artwork: the box is reserved before the image loads, so the list does not shift (CLS). */}
-      <img className="aspect-square w-16 shrink-0 self-start rounded object-cover mobile:w-21" src={data.album} alt="" />
+      <img
+        className="aspect-square w-16 shrink-0 self-start rounded object-cover mobile:w-21"
+        src={albumSrc(data.album)}
+        alt=""
+      />
       <div className="flex-1 overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <h3 lang={zhLang(data.title)} className="truncate text-sm font-semibold group-hover:text-accent">

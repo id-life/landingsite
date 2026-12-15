@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import dayjs from 'dayjs';
+import { atom, useAtomValue } from 'jotai';
 import { Swiper as SwiperType } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { noteRowPage, rowSwiperCreated, useKeptRowPage } from '@/hooks/insights/useKeptRowPage';
@@ -11,16 +12,19 @@ import VideoModal from '@/app/insights/_components/VideoModal';
 import { PCNavigationArrowButton, MobileNavigationArrowButton } from '@/app/insights/_components/NavigationArrowButton';
 import ViewAllButton, { HEADING, HEADING_PHONE } from '@/app/insights/_components/ViewAllButton';
 import CardShell from '@/components/common/CardShell';
+import { NAV, NAV_LIST } from '@/components/nav/nav';
 import { isInternalHref } from '@/constants/site';
 import { cn } from '@/utils';
 import { STORAGE_KEY } from '@/constants/storage';
 import { InsightItem } from '@/hooks/insights/fetch';
 import { NEWS_ROW_PAGE_LAPTOP } from '@/hooks/insights/insightItems';
 import { useContainerResize } from '@/hooks/useContainerResize';
+import { sectionNearAtom } from '@/hooks/useDeferredAssets';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { useWindowResize } from '@/hooks/useWindowResize';
 import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
 import { layoutUnitPx } from '@/utils/layout-unit';
+import { sectionStateAtom } from '@/motion/sectionController';
 import { safeHref } from '@/utils/safe-href';
 import { trackOutbound } from '@/lib/analytics/outbound';
 import { track } from '@/lib/analytics/track';
@@ -40,9 +44,27 @@ type NewsAndTalksSectionProps = {
 
 const ITEMS_PER_PAGE_DESKTOP = NEWS_ROW_PAGE_LAPTOP; // 4x2 grid
 
-// The first page's covers are the largest thing Insights draws on arrival: they load with the section, not when
-// lazy loading finds them in view after the intro (on a deep link to /insights that was the page's LCP, late).
+const INSIGHTS_INDEX = NAV_LIST.findIndex((item) => item.id === NAV.insights_page.id);
+
+// The first page's first four covers (the laptop's first row, an upright phone's first two rows) load with the
+// section wherever the visitor is, so a nav jump from the hero lands on them already drawn; on the phone, whose panel
+// is hidden until Insights is current, they would otherwise appear only after the landing.
 const EAGER_COVERS = 4;
+
+const insightsNearAtom = sectionNearAtom(INSIGHTS_INDEX);
+
+/**
+ * The covers of the row's first page are the largest thing Insights draws when it arrives, so the rest of them (the
+ * laptop's second row, every further card that fits on the phone) load at once too instead of when lazy loading finds
+ * them in view: on a deep link to /insights the laptop's LCP was a lazy cover of the second row, requested after the
+ * intro. They load from the moment the visitor is within one section of Insights (sectionNearAtom: Portfolio reached,
+ * or a deep link to Insights or beyond) or a section change to Portfolio or beyond starts (a nav jump from the hero),
+ * as Spectrum's logos do; a visitor who stays on the hero downloads only the first four (EAGER_COVERS).
+ *
+ * One value of its own, read with useAtomValue: the row (every card of the list, none of them memoised) re-renders when
+ * it turns true, not on every section change (the current section and the controller's state change with each).
+ */
+const firstCoversWantedAtom = atom((get) => get(insightsNearAtom) || get(sectionStateAtom).target >= INSIGHTS_INDEX - 1);
 
 function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -192,6 +214,9 @@ export default function NewsAndTalksSection({
   const [isMobileBeginning, setIsMobileBeginning] = useState(true);
   const [isMobileEnd, setIsMobileEnd] = useState(false);
   const [mobileItemCount, setMobileItemCount] = useState(8); // Default to max
+  // Whether the phone's count has been measured on a drawn column: until then (the panel is hidden until Insights is
+  // current) its first page is the default eight, of which only the two rows every phone shows are known to be on it.
+  const [mobileCountMeasured, setMobileCountMeasured] = useState(false);
   const swiperRef = useRef<SwiperType>(undefined);
   const mobileSwiperRef = useRef<SwiperType>(undefined);
   // The page each row shows is kept in the history entry (NAV-02).
@@ -199,6 +224,7 @@ export default function NewsAndTalksSection({
   useKeptRowPage('news-phone', mobileSwiperRef, isMobile);
   const containerRef = useRef<HTMLDivElement>(null);
   const profile = useDeviceProfile();
+  const firstCoversWanted = useAtomValue(firstCoversWantedAtom);
   const itemsPerPage = ITEMS_PER_PAGE_DESKTOP;
   // Phone deck in landscape (a compact-height window): four cards across instead of two wide strips.
   const mobileColumns = profile?.height === 'compact' ? 4 : 2;
@@ -213,6 +239,7 @@ export default function NewsAndTalksSection({
       const containerHeight = (entry.target as HTMLElement).clientHeight || entry.contentRect.height;
       const count = calculateMobileItemCount(containerHeight, mobileColumns);
       setMobileItemCount(count);
+      if (containerHeight > 0) setMobileCountMeasured(true);
     },
     [isMobile, mobileColumns],
   );
@@ -231,6 +258,7 @@ export default function NewsAndTalksSection({
     const containerHeight = viewportHeight - 140 - 80;
     const count = calculateMobileItemCount(containerHeight, mobileColumns);
     setMobileItemCount(count);
+    setMobileCountMeasured(true);
   }, [isMobile, mobileColumns]);
 
   // Mobile: fallback to window resize if parent container is not found
@@ -318,7 +346,15 @@ export default function NewsAndTalksSection({
               <SwiperSlide key={pageIndex}>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 shortScreen:grid-cols-4">
                   {pageItems.map((item, i) => (
-                    <NewsCard key={item.id} item={item} isMobile eager={pageIndex === 0 && i < EAGER_COVERS} />
+                    <NewsCard
+                      key={item.id}
+                      item={item}
+                      isMobile
+                      eager={
+                        pageIndex === 0 &&
+                        (i < EAGER_COVERS || (firstCoversWanted && (mobileCountMeasured || i < 2 * mobileColumns)))
+                      }
+                    />
                   ))}
                 </div>
               </SwiperSlide>
@@ -352,7 +388,7 @@ export default function NewsAndTalksSection({
             <SwiperSlide key={pageIndex}>
               <div className="grid grid-cols-4 gap-x-4 gap-y-[var(--insights-card-gap,1rem)]">
                 {pageItems.map((item, i) => (
-                  <NewsCard key={item.id} item={item} eager={pageIndex === 0 && i < EAGER_COVERS} />
+                  <NewsCard key={item.id} item={item} eager={pageIndex === 0 && (i < EAGER_COVERS || firstCoversWanted)} />
                 ))}
               </div>
             </SwiperSlide>
