@@ -8,86 +8,86 @@
   "routes": {
     "/": {
       "kind": "experience",
-      "jsInitialGzipKB": 271.4
+      "jsInitialGzipKB": 266
     },
     "/news": {
       "kind": "content",
-      "jsInitialGzipKB": 167.2
+      "jsInitialGzipKB": 167.8
     },
     "/news/immortal-dragons-news-and-updates": {
       "kind": "content",
-      "jsInitialGzipKB": 157
+      "jsInitialGzipKB": 157.3
     },
     "/podcast": {
       "kind": "content",
-      "jsInitialGzipKB": 158.2
+      "jsInitialGzipKB": 158.5
     },
     "/podcast/long-talk": {
       "kind": "content",
-      "jsInitialGzipKB": 158.2
+      "jsInitialGzipKB": 158.5
     },
     "/podcast/56": {
       "kind": "content",
-      "jsInitialGzipKB": 166.3
+      "jsInitialGzipKB": 166.7
     },
     "/spectrum/disease-management": {
       "kind": "content",
-      "jsInitialGzipKB": 181.4
+      "jsInitialGzipKB": 181.8
     },
     "/spectrum/influence-network": {
       "kind": "content",
-      "jsInitialGzipKB": 164.7
+      "jsInitialGzipKB": 165.1
     }
   },
   "firstVisit": {
     "phone": {
       "/": {
-        "kB": 1453.3,
-        "jsKB": 994.4,
-        "requests": 101
+        "kB": 1398.2,
+        "jsKB": 978.4,
+        "requests": 115
       },
       "/news": {
-        "kB": 533.9,
-        "jsKB": 246.4,
+        "kB": 521.3,
+        "jsKB": 247,
         "requests": 38
       },
       "/podcast/56": {
-        "kB": 483.9,
-        "jsKB": 258.2,
+        "kB": 479.2,
+        "jsKB": 258.6,
         "requests": 47
       }
     },
     "tablet": {
       "/": {
-        "kB": 1453.3,
-        "jsKB": 994.4,
-        "requests": 101
+        "kB": 1434.1,
+        "jsKB": 1014.3,
+        "requests": 118
       },
       "/news": {
-        "kB": 533.9,
-        "jsKB": 246.4,
+        "kB": 534.5,
+        "jsKB": 247,
         "requests": 38
       },
       "/podcast/56": {
-        "kB": 483.9,
-        "jsKB": 258.2,
+        "kB": 479.2,
+        "jsKB": 258.6,
         "requests": 47
       }
     },
     "laptop": {
       "/": {
-        "kB": 1445,
-        "jsKB": 987.4,
-        "requests": 102
+        "kB": 1434.3,
+        "jsKB": 1015.8,
+        "requests": 120
       },
       "/news": {
-        "kB": 466,
-        "jsKB": 207.3,
+        "kB": 466.9,
+        "jsKB": 208.1,
         "requests": 34
       },
       "/podcast/56": {
-        "kB": 434.1,
-        "jsKB": 219.1,
+        "kB": 429.6,
+        "jsKB": 219.7,
         "requests": 44
       }
     }
@@ -110,5 +110,5 @@
       }
     }
   },
-  "recordedAt": "2026-12-15T04:33:37.955Z"
+  "recordedAt": "2026-12-15T17:49:05.456Z"
 }
