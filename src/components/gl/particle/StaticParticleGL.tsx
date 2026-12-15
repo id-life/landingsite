@@ -1,6 +1,6 @@
 import { ParticleCanvas } from './ParticleCanvas';
 import { useMemo } from 'react';
-import { StaticParticle } from './static-particle';
+import { StaticParticle, stepStaticParticles } from './static-particle';
 import { loadParticlePoints, loadStencilPixels, ParticlePoints, samplePixels } from './particle-points';
 import { isReducedMotion } from '@/motion/preference';
 import { particlePhoneBudget } from './particle-device';
@@ -43,8 +43,8 @@ const StaticParticleGL = ({
       let particles: StaticParticle[] = [];
       // A4: true once a frame changed nothing (every particle held at its target, its colour and size no longer
       // moving). Every later frame would draw the same picture over itself, so none is drawn (the canvas keeps it) until
-      // a new logo is set; the sketch used to redraw that picture at rest, 1.75 ms a frame on a laptop and 3.3 ms on a
-      // phone (4x) under p5.
+      // a new logo is set; the sketch used to redraw that picture at rest, about 1.2 ms a frame on a laptop and 2.6 ms on
+      // a phone (4x CPU throttle) under p5.
       let settled = false;
       const IS_MOBILE = particlePhoneBudget();
       const defaultConfig = {
@@ -177,29 +177,9 @@ const StaticParticleGL = ({
 
         if (settled) return;
         instance.clear();
-
-        // move and draw all particles
-        const len = particles.length;
-        let changed = false;
-        for (let i = len - 1; i >= 0; i--) {
-          const particle = particles[i];
-          const { x, y, currentSize, currentColor, isStable } = particle;
-          particle.move();
-          particle.draw(particleSize);
-          if (
-            particle.x !== x ||
-            particle.y !== y ||
-            particle.currentSize !== currentSize ||
-            particle.currentColor !== currentColor ||
-            particle.isStable !== isStable
-          ) {
-            changed = true;
-          }
-        }
-
-        // remove particles that have been killed or out of bounds
-        particles = particles.filter((particle) => !particle.isKilled && !particle.isOutOfBounds());
-        settled = !changed && particles.length === len;
+        const frame = stepStaticParticles(particles, particleSize);
+        particles = frame.particles;
+        settled = !frame.changed;
       };
 
       return instance;

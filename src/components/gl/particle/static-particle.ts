@@ -169,3 +169,31 @@ export class StaticParticle {
     return this.x < 0 || this.x > sketch.width || this.y < 0 || this.y > sketch.height;
   }
 }
+
+/**
+ * One frame of the moving Spectrum logo: every particle moved and drawn (the last first, as the sketch has always drawn
+ * them), then the killed ones and the ones that left the canvas dropped. `changed` is false when the frame drew the
+ * same picture as the frame before it (no particle moved, faded, grew or changed its shape, and none was dropped): from
+ * then on every frame would be that picture again, so the sketch stops drawing until a new logo is set (A4).
+ */
+export function stepStaticParticles(particles: StaticParticle[], particleSize: number) {
+  const len = particles.length;
+  let changed = false;
+  for (let i = len - 1; i >= 0; i--) {
+    const particle = particles[i];
+    const { x, y, currentSize, currentColor, isStable } = particle;
+    particle.move();
+    particle.draw(particleSize);
+    if (
+      particle.x !== x ||
+      particle.y !== y ||
+      particle.currentSize !== currentSize ||
+      particle.currentColor !== currentColor ||
+      particle.isStable !== isStable
+    ) {
+      changed = true;
+    }
+  }
+  const kept = particles.filter((particle) => !particle.isKilled && !particle.isOutOfBounds());
+  return { particles: kept, changed: changed || kept.length !== len };
+}

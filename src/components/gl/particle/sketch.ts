@@ -1,9 +1,10 @@
 import type { SketchColor } from './sketch-color';
 
 /**
- * A particle sketch on a plain 2D canvas (A9). The Portfolio and Spectrum logos were p5.js 1.11 sketches; p5 (245 KB)
- * drew them on the CPU through its own colour, vector and style objects (12.7 ms a frame for the phone's six Portfolio
- * fields at 4x). This is the part of p5 they used, with the same results:
+ * A particle sketch on a plain 2D canvas (A9). The Portfolio and Spectrum logos were p5.js 1.11 sketches; p5 (245 KB
+ * gzip) drew them on the CPU through its own colour, vector and style objects (9 to 12 ms a frame for the phone's six
+ * Portfolio fields at 4x CPU throttle, about twice what they take here). This is the part of p5 they used, with the
+ * same results:
  * - the canvas: CSS size width x height, backing store times the device pixel ratio rounded up (p5's pixel density,
  *   read once), the same transform each frame;
  * - the frame loop: the sketch draws on an animation frame at most 60 times a second, by p5's own rule (a frame is

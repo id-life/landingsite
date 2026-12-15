@@ -243,8 +243,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `sketch-color.ts` p5's colour arithmetic and `noise.ts` a value noise of the same shape as p5's noise(); the
   particles keep p5's arithmetic to the operation, so a logo moves and looks exactly as it did (a seeded run matches
   p5's frames pixel for pixel). They mount through `src/components/gl/particle/ParticleCanvas.tsx` (one instance per
-  sketch, props through `updateWithProps`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB and 12.7 ms a
-  frame on the phone's Portfolio.
+  sketch, props through `updateWithProps`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB gzip (the
+  sketches are 8 KB) and took about twice as long a frame on the phone's Portfolio.
 - No `console.log` in src (ESLint `no-console`; `console.warn` and `console.error` are allowed for real problems).
   The drei `StatsGl` overlay loads only in development (`NEXT_PUBLIC_ENABLE_PREF=1 npm run dev`).
 - `reactStrictMode` is on (ENG-16): in development every effect mounts, unmounts and mounts again, so effects must be
