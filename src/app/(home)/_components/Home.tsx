@@ -1,19 +1,11 @@
 'use client';
 
-import Portfolio from '@/app/portfolio/_components/Portfolio';
-import Twin from '@/app/twin/Twin';
-import Insights from '@/app/insights/Insights';
-import Connect from '@/app/connect/Connect';
 import Vision from '@/app/vision/Vision';
 import { currentPageAtom, initialRouteHandledAtom, mobileCurrentPageAtom } from '@/atoms';
 import FixedUI, { AudioPlayer } from '@/components/common/FixedUI';
-import Engagement from '@/components/engagement/Engagement';
 import { OuterLoader, StaticReveal } from '@/components/gl/ProgressLoader';
 import { useExperienceMode } from '@/hooks/useExperienceMode';
 import MotionRuntime from '@/components/gl/MotionRuntime';
-import SubscribeSheet from '@/components/layout/footer/SubscribeSheet';
-import ContactPanel from '@/components/layout/footer/ContactPanel';
-import Spectrum from '@/components/spectrum/Spectrum';
 import TwinStageFrame from '@/components/twin/TwinStageFrame';
 import { useHomeAnimations } from '@/hooks/anim/useHomeAnimations';
 import { useMobileHomeAnimateInit } from '@/hooks/anim/useMobileHomeAnimations';
@@ -25,7 +17,7 @@ import { useSectionUrlSync } from '@/hooks/useSectionUrlSync';
 import { useExperienceLifecycle } from '@/hooks/useExperienceLifecycle';
 import { useGSAP } from '@gsap/react';
 import { useAtomValue } from 'jotai';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useSkipToSection } from '@/hooks/useSkipToSection';
 import { useNavigation } from '@/hooks/useNavigation';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
@@ -38,6 +30,8 @@ import LinkTracker from '@/components/site/LinkTracker';
 import MotionPreferenceConfig from '@/components/common/MotionPreferenceConfig';
 import { screenCanShowDesktopTree } from '@/styles/device-classes';
 import { ContactBandPart, loadDesktopParts, SubscribeStripPart, TwinStagePart } from './desktop-parts';
+import { DeckSection, startDeferredSections } from './deck-sections';
+import { isPartMounted, subscribeDeckSections } from '@/motion/deckSections';
 
 export type Deck = 'desktop' | 'phone';
 
@@ -63,7 +57,9 @@ function ScrollSmootherRoot() {
  *   #wrapper, each section's timeline is pinned to the scroll (useHomeAnimations), the window's resize refreshes the
  *   pins (useResizeRefresh), and wheel, keys and touch step one section (useDesktopSections);
  * - the phone deck is paged: its section driver (usePhoneSectionDriver), vertical swipes (useMobileSwipe) and a
- *   background theme per section (useMobileHomeAnimateInit);
+ *   background theme per section (useMobileHomeAnimateInit). Only one section panel is drawn at a time there, so its
+ *   first commit holds only the sections a step from where the visit lands, and the others mount later
+ *   (src/motion/deckSections.ts); on the desktop deck every section is in the first commit;
  * - the parts that are drawn differently: the subscribe and contact parts at the end (SubscribeStrip and ContactBand
  *   against SubscribeSheet and ContactPanel), the Digital Twin's stage (mounted here on the desktop deck), where the
  *   music player is rendered (here on the desktop deck, for the Tab order; in FixedUI on the phone), and the phone's
@@ -88,9 +84,16 @@ export default function Home({ deck }: { deck: Deck }) {
   useExperienceLifecycle();
   // The header's SUBSCRIBE buttons are plain DOM events (NAV-04, PERF-10); this connects them to the popup.
   useSubscribeBridge();
-  // The popup also opens by itself when the intro ends (the owner's answer 5c).
+  // The popup also opens by itself when the intro ends (the owner's answer 5c). The phone's sheet is in the deck's
+  // first commit (deck-sections.tsx); only a phone deck that a turned window mounts after the laptop deck waits for its
+  // code, and the popup then opens as it arrives.
   const arrived = useAtomValue(fadeInAnimCompletedAtom);
-  useSubscribeOnArrival(arrived);
+  const sheetIn = useSyncExternalStore(
+    subscribeDeckSections,
+    () => desktop || isPartMounted('subscribe_sheet'),
+    () => false,
+  );
+  useSubscribeOnArrival(arrived && sheetIn);
   // The section titles are set in Xirod, which is not preloaded (src/styles/fonts.ts). Requested once the intro has
   // ended and the page is idle, so the first title a visitor moves to (Spectrum, on a phone) is not drawn in the
   // fallback face first, and the file does not share the link with what the loader waits for.
@@ -110,6 +113,9 @@ export default function Home({ deck }: { deck: Deck }) {
   useDesktopSections(desktop);
   usePhoneSectionDriver(!desktop);
   useMobileSwipe(!desktop);
+  // The phone deck's sections that were not in its first commit (deck-sections.tsx) mount after the intro, or as the
+  // visitor moves; a move to one of them waits for its first commit (the phone driver).
+  useEffect(() => (desktop ? undefined : startDeferredSections()), [desktop]);
   // Address bar and tab title follow the visible section (after the initial deep link is applied). The phone's section
   // changes push their own URL.
   const initialRouteHandled = useAtomValue(initialRouteHandledAtom);
@@ -149,17 +155,19 @@ export default function Home({ deck }: { deck: Deck }) {
     };
   }, [deck]);
 
+  // The six lower sections are chunks of their own (deck-sections.tsx), each drawn in its place: on the laptop deck all
+  // of them from the first commit, on the phone deck the ones a step from where the visit lands, the others later.
   const sections = (
     <>
       <Vision />
-      <Portfolio deck={deck} />
-      <Insights />
-      <Spectrum />
-      <Engagement deck={deck} />
-      <Twin deck={deck} />
-      <Connect />
-      {desktop ? <SubscribeStripPart /> : <SubscribeSheet />}
-      {desktop ? <ContactBandPart /> : <ContactPanel />}
+      <DeckSection part="portfolio_page" deck={deck} />
+      <DeckSection part="insights_page" deck={deck} />
+      <DeckSection part="spectrum_page" deck={deck} />
+      <DeckSection part="engagement_page" deck={deck} />
+      <DeckSection part="twin_page" deck={deck} />
+      <DeckSection part="connect_page" deck={deck} />
+      {desktop ? <SubscribeStripPart /> : <DeckSection part="subscribe_sheet" deck={deck} />}
+      {desktop ? <ContactBandPart /> : <DeckSection part="contact_panel" deck={deck} />}
     </>
   );
 

@@ -82,6 +82,17 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   static. Never let a part suspend HomeEntry's boundary after its first commit (the fallback would take the canvas
   away); a part that only a turned window can miss waits in its own boundary, so it must be fixed or a portal, never
   part of `#content`'s layout.
+  **Hero-first phone deck.** The six lower sections, Connect's `ContactPanel` and the phone's `SubscribeSheet` are
+  chunks of their own, drawn in place through `DeckSection` (`(home)/_components/deck-sections.tsx`; when each mounts:
+  `src/motion/deckSections.ts`). `DeckSectionsGate` in HomeEntry's boundary makes the laptop deck's first commit wait
+  for all of them (ScrollSmoother's pins need every section laid out) and the phone deck's only for the SUBSCRIBE sheet
+  (5c), the landing section and the ones a step from it (for a share link also Spectrum and the linked section). Never
+  make the loader wait for code asked for after the first commit: it shares the link with the landing section's files
+  (the sheet that way held the nav back 1.6 s). The other phone sections mount after `revealIdle.ts` or the visitor's
+  first move, one per idle period, nearest first. A phone move to a section not mounted yet asks for it and is shown
+  once it has committed (`usePhoneSectionDriver`); a window that turns into the laptop deck keeps the phone deck until
+  every section's code is in (`keepsPhoneDeck`). Never import a lower section statically from the shell
+  (`test/deck-sections.test.mjs`).
 - **Site header and footer (NAV-04).** One `SiteHeader` (`src/components/site`) on every route: hook-free, so content
   pages render it on the server; client islands are `SubscribeTrigger` (an `idl:subscribe` DOM event,
   `subscribe-events.ts`; `SubscribePopup` / `useSubscribeBridge` connect it to the popup), `MenuToggle` (+ `SiteMenu`,
