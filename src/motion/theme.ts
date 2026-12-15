@@ -9,12 +9,13 @@
  *
  * So the tweens move the variables on one leaf element, the page's background layer (Background.tsx, the element
  * marked data-theme-source; it draws the gradient from them itself), and this module mirrors each change onto the
- * elements that read the variables, in the same frame: a MutationObserver on the source's style attribute is called
- * before the browser restyles and paints, after every write, however it was made (a tween, a set, a scrubbed
- * timeline rendered by a refresh without callbacks, a revert). Every reader therefore has, frame by frame, the value
- * <html> would have given it, and the restyle covers the readers' own subtrees (about 400 elements) instead of the
- * document. <html> keeps the stylesheet's values (the light theme) and is never written. A reader that mounts or gains
- * its class later is given the current values by a second observer before it is painted. The page's own background
+ * elements that read the variables (each one given the variables its own style reads), in the same frame: a
+ * MutationObserver on the source's style attribute is called before the browser restyles and paints, after every
+ * write, however it was made (a tween, a set, a scrubbed timeline rendered by a refresh without callbacks, a revert).
+ * Every reader therefore has, frame by frame, the value <html> would have given it, and the restyle covers the
+ * readers' own subtrees (about 400 elements) instead of the document. <html> keeps the stylesheet's values (the light theme) and is never written. A reader that mounts or gains
+ * its class later is given the current values by a second observer before it is painted; one that loses it gives
+ * them back. The page's own background
  * (body, `background: var(--background)` in the experience's style) is given the colour directly: the variable written
  * on body would restyle the document again. Inline custom properties are all this needs, so it behaves the same in
  * every browser.
@@ -33,32 +34,59 @@ export const THEME_VARIABLES = [
   '--gradient-rotate',
 ] as const;
 
-/**
- * The elements whose own style reads a theme variable: the background layers, the nav items' underline
- * (globals.css), any colour utility or arbitrary value naming the foreground, the background, the subscribe box or the
- * gradient (any variant: `hover:`, `group-hover:`, `/50`), SVG paint attributes and inline styles that name them.
- * test/theme-readers.test.mjs checks that every reader in src is matched. Matching a few elements that read nothing
- * only costs their restyle.
- */
-export const THEME_READERS = [
-  '.base-background1',
-  '.nav-item',
-  '.nav-page-item',
-  '[class*="foreground"]',
-  '[class*="bg-background"]',
-  '[class*="--subscribe-"]',
-  '[class*="--gradient-"]',
-  '[fill*="--foreground"]',
-  '[stroke*="--foreground"]',
-  '[fill*="--background"]',
-  '[stroke*="--background"]',
-  '[style*="var(--foreground"]',
-  '[style*="var(--background"]',
-  '[style*="var(--subscribe-"]',
-  '[style*="var(--gradient-"]',
-].join(',');
+type ThemeVariable = (typeof THEME_VARIABLES)[number];
 
-type ThemeValues = Record<(typeof THEME_VARIABLES)[number], string>;
+/**
+ * For each group of variables, the elements whose own style reads one of them: the background layers (the gradient),
+ * the nav items' underline (globals.css), any colour utility or arbitrary value naming the foreground, the background,
+ * the subscribe box or the gradient (any variant: `hover:`, `group-hover:`, `/50`), SVG paint attributes and inline
+ * styles that name them. Each reader is given only its groups' variables: during a fade every variable changes every
+ * frame, and writing all nine on every reader cost as much script on a phone as the restyle it saved.
+ * test/theme-readers.test.mjs checks that every reader in src is matched by the group of each variable it reads.
+ * Matching a few elements that read nothing only costs their restyle.
+ */
+export const THEME_READER_GROUPS: readonly { variables: readonly ThemeVariable[]; selectors: readonly string[] }[] = [
+  {
+    variables: ['--foreground'],
+    selectors: [
+      '.nav-item',
+      '.nav-page-item',
+      '[class*="foreground"]',
+      '[fill*="--foreground"]',
+      '[stroke*="--foreground"]',
+      '[style*="var(--foreground"]',
+    ],
+  },
+  {
+    variables: ['--background'],
+    selectors: [
+      '[class*="bg-background"]',
+      '[fill*="--background"]',
+      '[stroke*="--background"]',
+      '[style*="var(--background"]',
+    ],
+  },
+  {
+    variables: ['--subscribe-border', '--subscribe-bg'],
+    selectors: ['[class*="--subscribe-"]', '[style*="var(--subscribe-"]'],
+  },
+  {
+    variables: ['--gradient-from', '--gradient-via', '--gradient-to', '--gradient-via-percent', '--gradient-rotate'],
+    selectors: ['.base-background1', '[class*="--gradient-"]', '[style*="var(--gradient-"]'],
+  },
+];
+
+/** Every reader of any theme variable (the observers' and the tests' selector). */
+export const THEME_READERS = THEME_READER_GROUPS.flatMap((group) => group.selectors).join(',');
+
+const GROUP_SELECTORS = THEME_READER_GROUPS.map((group) => group.selectors.join(','));
+
+/** The variables an element's own style reads (empty for an element that reads none). */
+export function variablesReadBy(element: Pick<Element, 'matches'>): ThemeVariable[] {
+  return THEME_READER_GROUPS.flatMap((group, i) => (element.matches(GROUP_SELECTORS[i]) ? group.variables : []));
+}
+
+type ThemeValues = Record<ThemeVariable, string>;
 
 const EMPTY = Object.fromEntries(THEME_VARIABLES.map((name) => [name, ''])) as ThemeValues;
 
@@ -68,7 +96,7 @@ export function readTheme(style: Pick<CSSStyleDeclaration, 'getPropertyValue'>):
 }
 
 /** The variables whose value differs between two readings. */
-export function changedVariables(before: ThemeValues, after: ThemeValues) {
+export function changedVariables(before: ThemeValues, after: ThemeValues): ThemeVariable[] {
   return THEME_VARIABLES.filter((name) => before[name] !== after[name]);
 }
 
@@ -76,7 +104,7 @@ export function changedVariables(before: ThemeValues, after: ThemeValues) {
 export function writeTheme(
   style: Pick<CSSStyleDeclaration, 'setProperty' | 'removeProperty'>,
   values: ThemeValues,
-  names: readonly (typeof THEME_VARIABLES)[number][] = THEME_VARIABLES,
+  names: readonly ThemeVariable[] = THEME_VARIABLES,
 ) {
   for (const name of names) {
     const value = values[name];
@@ -88,13 +116,19 @@ export function writeTheme(
 let source: HTMLElement | null = null;
 let watchingSource: MutationObserver | null = null;
 let current: ThemeValues = EMPTY;
-let readers: Element[] | null = null;
+/** Every reader with the variables it reads, found again after any reader mounts, unmounts or changes class. */
+let readers: [HTMLElement | SVGElement, ThemeVariable[]][] | null = null;
 let watchingReaders: MutationObserver | null = null;
 
 const holdsTheme = (values: ThemeValues) => THEME_VARIABLES.some((name) => values[name] !== '');
 
+const styled = (element: Element): element is HTMLElement | SVGElement =>
+  element instanceof HTMLElement || element instanceof SVGElement;
+
 function allReaders() {
-  readers ??= Array.from(document.querySelectorAll(THEME_READERS)).filter((element) => element !== source);
+  readers ??= Array.from(document.querySelectorAll(THEME_READERS))
+    .filter((element) => element !== source && styled(element))
+    .map((element) => [element as HTMLElement | SVGElement, variablesReadBy(element)]);
   return readers;
 }
 
@@ -105,12 +139,27 @@ function paintPage(values: ThemeValues) {
   else document.body.style.removeProperty('background-color');
 }
 
-/** Gives readers that appeared (mounted, or given a reader class) the current values, before they are painted. */
+/**
+ * Gives readers that appeared (mounted, or given a reader class) the current values of what they read, before they
+ * are painted. An element whose class no longer reads a variable gives back what it was given, so that the elements
+ * inside it inherit the page's values again.
+ */
 function onReadersMutated(records: MutationRecord[]) {
   const found = new Set<Element>();
   for (const record of records) {
     if (record.type === 'attributes') {
-      if (record.target instanceof Element && record.target.matches(THEME_READERS)) found.add(record.target);
+      const element = record.target;
+      if (!(element instanceof Element) || element === source || !styled(element)) continue;
+      const reads = variablesReadBy(element);
+      const given = THEME_VARIABLES.filter((name) => element.style.getPropertyValue(name));
+      if (!reads.length && !given.length) continue;
+      readers = null;
+      writeTheme(element.style, current, reads);
+      writeTheme(
+        element.style,
+        EMPTY,
+        given.filter((name) => !reads.includes(name)),
+      );
       continue;
     }
     for (const node of record.addedNodes) {
@@ -122,23 +171,23 @@ function onReadersMutated(records: MutationRecord[]) {
   found.delete(source as Element);
   if (!found.size) return;
   readers = null;
-  for (const element of found)
-    if (element instanceof HTMLElement || element instanceof SVGElement) writeTheme(element.style, current);
+  for (const element of found) if (styled(element)) writeTheme(element.style, current, variablesReadBy(element));
 }
 
-/** Copies the source's values to every reader (only the variables that changed) and keeps later readers in step. */
+/** Copies the source's values to every reader (what changed of what it reads) and keeps later readers in step. */
 function mirror() {
   if (!source) return;
   const next = readTheme(source.style);
   const names = changedVariables(current, next);
   if (!names.length) return;
   current = next;
-  for (const element of allReaders()) {
+  for (const [element, reads] of allReaders()) {
     if (!element.isConnected) {
       readers = null;
       continue;
     }
-    if (element instanceof HTMLElement || element instanceof SVGElement) writeTheme(element.style, next, names);
+    const write = reads.filter((name) => names.includes(name));
+    if (write.length) writeTheme(element.style, next, write);
   }
   if (names.includes('--background')) paintPage(next);
   // Readers that mount later inherit <html>'s values unless they are given these; with nothing held they need nothing.
