@@ -73,18 +73,33 @@ export default function SubscribeStrip({
   const trackPortal = useCallback((node: HTMLDivElement | null) => setPortalReady(!!node), []);
   const boxMergedRef = useMergeRefs([refs.setFloating, boxRef, trackPortal]);
 
-  // Opened, the strip rises and grows by CSS transitions of its bottom, width and height (it was a GSAP timeline:
-  // 26 kB of GSAP on pages that load nothing else of it, and a popup that opens by itself there, PERF-09). Drawn
-  // open one frame after the portal exists, so the transition starts from the closed box.
+  // Opened, the strip rises and grows by CSS transitions (it was a GSAP timeline: 26 kB of GSAP on pages that load
+  // nothing else of it, and a popup that opens by itself there, PERF-09). Drawn open one frame after the portal
+  // exists, so the transition starts from the closed box.
+  //
+  // Neither box moves in layout while it does: the rise by `bottom` and the growth from the centre were every layout
+  // shift of the laptop's /news, /podcast and Insights (CLS 0.017 to 0.034). While it moves, the strip sits where it
+  // ends and is drawn lower by a transform of --strip-rise, a registered length that transitions on the main thread, in
+  // the same frames as the box's growth, as the timeline's tweens did (a transform transition would run on the
+  // compositor, ahead of a busy page's growth); the box still grows by width and height, which reflows its form as
+  // before, but from the top-left corner of its open place, drawn centred by a transform (subscribe-strip-box,
+  // globals.css). Once it is open (`settled`, at the end of the growth) both are laid out as they always were: the
+  // absolute place can differ from the flex box's centre by a 64th of a pixel, which moved the subpixel phase of the
+  // text of the open strip.
+  const [settled, setSettled] = useState(false);
   const [drawn, setDrawn] = useState(false);
   useEffect(() => {
     if (!isSubscribeShow || !portalReady) {
-      const frame = requestAnimationFrame(() => setDrawn(false));
+      const frame = requestAnimationFrame(() => {
+        setSettled(false);
+        setDrawn(false);
+      });
       return () => cancelAnimationFrame(frame);
     }
     const frame = requestAnimationFrame(() => setDrawn(true));
     return () => cancelAnimationFrame(frame);
   }, [isSubscribeShow, portalReady]);
+  const moving = !(drawn && settled);
   // Up on the timeline's ease, down on the same run backwards (its mirror), as the timeline played and reversed.
   const motionStyle = {
     transitionDuration: `${DURATION.base}s`,
@@ -143,10 +158,15 @@ export default function SubscribeStrip({
       <FloatingPortal>
         <div
           ref={footerRef}
-          style={motionStyle}
+          style={{
+            ...motionStyle,
+            transitionProperty: '--strip-rise',
+            transform: moving ? 'translateY(var(--strip-rise))' : undefined,
+          }}
           className={clsx(
-            'page-footer pointer-events-none fixed z-[52] flex h-52 w-full items-center justify-center transition-[bottom] mobile:inset-x-5 mobile:h-auto mobile:w-auto',
-            drawn ? 'bottom-9' : '-bottom-40',
+            'page-footer pointer-events-none fixed bottom-9 z-[52] flex h-52 w-full items-center justify-center mobile:inset-x-5 mobile:h-auto mobile:w-auto',
+            // Closed, 12.25 units lower: where bottom -10 units (-bottom-40) drew it, open at bottom 2.25 (bottom-9).
+            drawn ? '[--strip-rise:0px]' : '[--strip-rise:calc(var(--u)*12.25)]',
           )}
         >
           <FloatingFocusManager context={context} disabled={!isSubscribeShow || auto} initialFocus={-1} returnFocus={false}>
@@ -156,8 +176,13 @@ export default function SubscribeStrip({
               aria-modal={isSubscribeShow && !auto ? 'true' : undefined}
               {...closedProps}
               style={motionStyle}
+              onTransitionEnd={(event) => {
+                if (drawn && event.target === event.currentTarget && event.propertyName === 'width') setSettled(true);
+              }}
               className={clsx(
                 'footer-box-clip pointer-events-auto relative overflow-visible border-2 border-[var(--subscribe-border)] bg-[var(--subscribe-bg)] px-7.5 py-9 text-[var(--foreground)] backdrop-blur-md transition-[width,height] mobile:px-4 mobile:py-7.5',
+                // While it grows or shrinks: from the top-left corner of its open place, drawn centred (globals.css).
+                moving && 'subscribe-strip-box',
                 // Closed, the box is its padding and border (what h-0 w-0 drew): the transition runs from that size, as
                 // the timeline did from the computed size, and not from a zero the padding hides.
                 drawn ? 'h-[13rem] w-[40rem]' : 'h-[calc(4.5rem_+_4px)] w-[calc(3.75rem_+_4px)]',
