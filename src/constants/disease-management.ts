@@ -566,7 +566,7 @@ const manageableDiseasesColumns: ColumnDef<DataType>[] = [
 
 export const diseaseManagementStatusItems: DiseaseManagementStatusItemType[] = [
   {
-    img: '/imgs/particle/spectrum/09.png',
+    img: '/imgs/particle/spectrum/09.webp',
     title: 'How Many Diseases Are Curable?',
     counts: [801, 669],
     data: curableData,
@@ -574,7 +574,7 @@ export const diseaseManagementStatusItems: DiseaseManagementStatusItemType[] = [
     pdf: 'https://resources.id.life/curable_disease_survey.csv',
   },
   {
-    img: '/imgs/particle/spectrum/10.png',
+    img: '/imgs/particle/spectrum/10.webp',
     title: 'How Many Rare Diseases Are Manageable?',
     counts: [1333, 5332],
     data: manageableData,
