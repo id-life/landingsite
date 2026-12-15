@@ -57,10 +57,11 @@ Meshopt; most of its 90 kB were float positions and UVs at full precision. `hero
 
 Checked on a dev server by rendering the same frame (same clock time, ink and resolution) with the old and the new
 geometry, for all six looks on both decks, idle and with pointer ink: 0.4 to 1.8 % of the canvas pixels differ, 65 to
-87 % of those by one level of 255 and 94 to 98 % by at most 8. The larger ones (0.003 to 0.011 % of the canvas) are
-anti-aliased edge pixels where one MSAA sample changed sides. One frame of the idle motion changes 1 to 12 % of the
-pixels. The same frame rendered twice is identical, as is the in-page parse of the new file and the model the page
-loads.
+87 % of those by one level of 255 and 94 to 98 % by at most 8. The larger ones (0.003 to 0.013 % of the canvas over
+two runs, nearly all on the dragon's outline) are outline pixels whose sample point the edge crossed: the positions
+move by a few hundredths of a pixel at most at the hero's size, and at 8x zoom the two outlines look the same. The
+reduced-motion still frame gives the same figures. One frame of the idle motion changes 1 to 12 % of the pixels. The
+same frame rendered twice is identical, as is the in-page parse of the new file and the model the page loads.
 
 ## Budgets
 

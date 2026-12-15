@@ -49,8 +49,9 @@ function registerScrollTrigger() {
 }
 
 registerScrollTrigger();
-// DrawSVG and SplitText were registered too but nothing uses them (MOT-14). MotionPathPlugin is registered by its one
-// user, Connect's camera path (useConnectCrossAnimations.ts), so it loads with the 3D canvas instead of in every
-// experience page's first-load JavaScript (about 8 kB compressed, with the path and matrix helpers it brings).
+// DrawSVG was registered too but nothing uses it (MOT-14). SplitText and MotionPathPlugin have one user each, which
+// registers it: ConnectGL.tsx and Connect's camera path (useConnectCrossAnimations.ts). They then load with the 3D
+// canvas instead of in every experience page's first-load JavaScript (MotionPathPlugin is about 8 kB compressed, with
+// the path and matrix helpers it brings).
 gsap.registerPlugin(useGSAP, ScrollSmoother, ScrollToPlugin);
 registerSmootherLookup(() => ScrollSmoother.get());

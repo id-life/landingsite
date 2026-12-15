@@ -76,7 +76,9 @@ const [repo, sourceDir] = process.argv.slice(2);
 if (!repo || !sourceDir) throw new Error('usage: optimize-models.mjs <repo> <source dir>');
 const modelsDir = join(repo, 'public/models');
 
-await MeshoptEncoder.ready;
+// hero() calls the decoder directly, not through glTF Transform (which waits for it itself), and the decoder's
+// WebAssembly is instantiated asynchronously: without this wait an ONLY=hero run could decode before it is ready.
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
   'draco3d.decoder': await draco3d.createDecoderModule(),
   'meshopt.encoder': MeshoptEncoder,

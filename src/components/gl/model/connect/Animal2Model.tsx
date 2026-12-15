@@ -9,8 +9,9 @@ import { useAtomValue } from 'jotai';
 import { forwardRef, memo, Ref, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-// The glass is drawn from its front faces only. A back-face pass (drei's `backside`, rendering the scene into a second
-// target first) was wired here but switched off, so its target and branch are gone: the target was never drawn into.
+// The glass is drawn from its front faces only. A back-face pass (what drei's `backside` option does: the scene
+// rendered into a second target first, then the back faces) was wired here but switched off by a constant, so its
+// target and branch are gone: the target was never drawn into.
 const thickness = 1;
 const animation = 0;
 
