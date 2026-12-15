@@ -10,6 +10,9 @@ import ServerLoader from '@/components/gl/ServerLoader';
 import { useExperienceMode } from '@/hooks/useExperienceMode';
 import { type ComponentType, createElement, lazy, Suspense, useEffect } from 'react';
 import { loadBrandFace } from '@/lib/brand-fonts';
+import { jotaiStore } from '@/atoms/store';
+import { heroReadyAtom } from '@/atoms/loading';
+import { globalLoadedAtom } from '@/atoms/geo';
 import '@/utils/gsap-plugins';
 import type { Deck } from './Home';
 import { DesktopPartsGate, loadDesktopParts } from './desktop-parts';
@@ -71,9 +74,19 @@ export default function HomeEntry() {
     void load('home').catch(() => {});
     if (!isMobile) void loadDesktopParts().catch(() => {});
   }
-  // START (phone) and SCROLL / BACK (desktop) are set in Migrena and appear as the intro ends; the browser would request
-  // the face only once they are laid out, so they were drawn in the fallback first. Request it with the experience.
-  useEffect(() => loadBrandFace('--font-migrena'), []);
+  // START (phone) and SCROLL / BACK (desktop) are set in Migrena and appear as the intro ends, about 2.8 s after the hero
+  // is ready; the browser would request the face only once they are laid out, so they were drawn in the fallback
+  // first. Requested once the hero is ready (or the experience shows without it: no WebGL, a failed load) rather than
+  // with the experience, where its 37 kB shared a slow phone link with the code the hero waits for (about 0.2 s).
+  useEffect(() => {
+    const ready = () => jotaiStore.get(heroReadyAtom) || jotaiStore.get(globalLoadedAtom);
+    const request = () => {
+      if (ready()) loadBrandFace('--font-migrena');
+    };
+    request();
+    const unsubscribe = [heroReadyAtom, globalLoadedAtom].map((atom) => jotaiStore.sub(atom, request));
+    return () => unsubscribe.forEach((stop) => stop());
+  }, []);
 
   return (
     <>
