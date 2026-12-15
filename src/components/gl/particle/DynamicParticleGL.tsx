@@ -1,14 +1,13 @@
-import { P5Canvas, P5CanvasInstance, SketchProps } from './P5Canvas';
-import P5 from 'p5';
+import { ParticleCanvas } from './ParticleCanvas';
 import { useMemo } from 'react';
-import { Particle } from './particle-stuct';
-import { loadParticlePoints, ParticlePoints, samplePixels } from './particle-points';
+import { BLACK, Particle } from './particle-stuct';
+import { loadParticlePoints, loadStencilPixels, ParticlePoints, samplePixels } from './particle-points';
 import { isReducedMotion } from '@/motion/preference';
 import { particlePhoneBudget } from './particle-device';
+import { random, type ParticleSketch, type SketchProps } from './sketch';
+import { rgbColor } from './sketch-color';
 
-export const fundLogoLength = 2;
-
-export type MySketchProps = SketchProps & {
+type MySketchProps = SketchProps & {
   activeAnim: boolean;
   imageIdx: number;
   id?: string;
@@ -34,14 +33,14 @@ const DynamicParticleGL = ({
   }[];
 }) => {
   const wrappedSketch = useMemo(() => {
-    return function sketch(p5: P5CanvasInstance<MySketchProps>) {
+    return function sketch(instance: ParticleSketch<MySketchProps>) {
       let id = 'particle-container';
-      let canvas: P5.Renderer;
+      let canvas: HTMLCanvasElement | undefined;
       // The canvas lives in the section's container (id). Setup now runs at once (no image preload), possibly before
-      // that container is rendered: keep it where p5 made it until the container exists (props re-parent it).
+      // that container is rendered: keep it where it was made until the container exists (props re-parent it).
       const moveToContainer = () => {
         const target = canvas && document.getElementById(id);
-        if (target && canvas.elt.parentElement !== target) canvas.parent(target);
+        if (canvas && target && canvas.parentElement !== target) target.appendChild(canvas);
       };
       const allParticles: Particle[] = [];
       const IS_MOBILE = particlePhoneBudget();
@@ -64,7 +63,7 @@ const DynamicParticleGL = ({
       let pointSets: (ParticlePoints | null)[] | null = null;
       let pendingIdx: number | null = null;
 
-      p5.updateWithProps = (props) => {
+      instance.updateWithProps = (props) => {
         activeAnim = props.activeAnim ?? false;
         setImageIdx(props?.imageIdx || 0);
         id = props?.id ?? 'particle-container';
@@ -77,30 +76,24 @@ const DynamicParticleGL = ({
         sets.forEach((set, idx) => {
           if (set) return;
           const info = sourceImgInfos[idx];
-          p5.loadImage(info.url, (img) => {
-            const [w, h] = info.resize ?? [0, 0];
-            const scaleNum = info.scaleNum ?? defaultConfig.scaleNum;
-            if (w && h) img.resize(w * scaleNum, h * scaleNum);
-            img.loadPixels();
-            const threshold =
-              (info.loadPercentage ?? defaultConfig.loadPercentage) * (info.resolution ?? defaultConfig.resolution);
-            sets[idx] = samplePixels(
-              img.pixels,
-              img.width,
-              img.height,
-              (_x, _y, alpha) => alpha >= 128 && p5.random(1.0) <= threshold,
-            );
-            if (pendingIdx === idx) setImageIdx(idx);
-          });
+          loadStencilPixels(info.url, info.resize, info.scaleNum ?? defaultConfig.scaleNum).then(
+            ({ pixels, width, height }) => {
+              const threshold =
+                (info.loadPercentage ?? defaultConfig.loadPercentage) * (info.resolution ?? defaultConfig.resolution);
+              sets[idx] = samplePixels(pixels, width, height, (_x, _y, alpha) => alpha >= 128 && random(1.0) <= threshold);
+              if (pendingIdx === idx) setImageIdx(idx);
+            },
+            (error) => console.error(error),
+          );
         });
         if (pendingIdx !== null) setImageIdx(pendingIdx);
       });
 
-      p5.setup = () => {
+      instance.setup = () => {
         const ratio = 1280 / 750;
         const width = IS_MOBILE ? 800 : 1280;
         const height = width / ratio;
-        canvas = p5.createCanvas(width, height);
+        canvas = instance.createCanvas(width, height);
         moveToContainer();
         // An index asked for before the canvas existed is applied now; desktop starts on the idle shape.
         if (pendingIdx !== null) setImageIdx(pendingIdx);
@@ -123,23 +116,23 @@ const DynamicParticleGL = ({
           const x = points.xy[i * 2];
           const y = points.xy[i * 2 + 1];
           const pixelColor = forceColor
-            ? p5.color(...forceColor)
-            : p5.color(points.rgba[i * 4], points.rgba[i * 4 + 1], points.rgba[i * 4 + 2]);
+            ? rgbColor(...forceColor)
+            : rgbColor(points.rgba[i * 4], points.rgba[i * 4 + 1], points.rgba[i * 4 + 2]);
           let newParticle: Particle;
           if (preParticleIndexes.length > 0) {
             // Re-use existing particle - optimized random selection
-            const randomIndex = Math.floor(p5.random(preParticleIndexes.length));
+            const randomIndex = Math.floor(random(preParticleIndexes.length));
             const index = preParticleIndexes[randomIndex];
             preParticleIndexes[randomIndex] = preParticleIndexes[preParticleIndexes.length - 1];
             preParticleIndexes.pop();
             newParticle = allParticles[index];
           } else {
             // Create a new particle.
-            newParticle = new Particle(p5.width / 2, p5.height / 2, p5, IS_MOBILE);
+            newParticle = new Particle(instance.width / 2, instance.height / 2, instance, IS_MOBILE);
             allParticles.push(newParticle);
           }
-          newParticle.target.x = x + p5.width / 2 - points.width / 2;
-          newParticle.target.y = y + p5.height / 2 - points.height / 2;
+          newParticle.targetX = x + instance.width / 2 - points.width / 2;
+          newParticle.targetY = y + instance.height / 2 - points.height / 2;
           newParticle.endColor = pixelColor;
           if (instantColor) {
             newParticle.currentColor = pixelColor;
@@ -151,16 +144,16 @@ const DynamicParticleGL = ({
           for (let i = 0; i < preLen; i++) {
             const index = preParticleIndexes[i];
             allParticles[index].kill();
-            allParticles[index].endColor = p5.color(0);
+            allParticles[index].endColor = BLACK;
           }
         }
-        // Reduced motion: P5Canvas does not loop; draw the settled logo once.
-        if (isReducedMotion()) p5.redraw();
+        // Reduced motion: ParticleCanvas does not loop; draw the settled logo once.
+        if (isReducedMotion()) instance.redraw();
       }
-      p5.draw = () => {
-        if (canvas && canvas.elt.parentElement?.id !== id) moveToContainer();
+      instance.draw = () => {
+        if (canvas && canvas.parentElement?.id !== id) moveToContainer();
         if (!activeAnim || !allParticles?.length) return;
-        p5.clear();
+        instance.clear();
 
         // Reduced motion (MOT-02): one still frame of the finished logo, no flight, wander or fade.
         if (isReducedMotion()) {
@@ -195,10 +188,11 @@ const DynamicParticleGL = ({
         allParticles.length = writeIndex;
       };
 
-      return p5;
+      return instance;
     };
   }, [getSourceImgInfos]);
-  return <P5Canvas sketch={wrappedSketch} activeAnim={activeAnim} imageIdx={imageIdx} id={id} />;
+  // The Portfolio logos react to the pointer: pushed away from it, pulled towards it while pressed.
+  return <ParticleCanvas sketch={wrappedSketch} pointer activeAnim={activeAnim} imageIdx={imageIdx} id={id} />;
 };
 
 export default DynamicParticleGL;

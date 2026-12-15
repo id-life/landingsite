@@ -101,3 +101,37 @@ export function samplePixels(
   }
   return { width, height, count: xy.length / 2, xy: Uint16Array.from(xy), rgba: Uint8Array.from(rgba) };
 }
+
+/**
+ * The pixels of a stencil image at resize x scaleNum, for a logo with no precomputed points (the sketches' fallback).
+ * Made as p5.js made them (loadImage, Image.resize, loadPixels): the image drawn at its own size, then redrawn at the
+ * new size in whole pixels, then read back.
+ */
+export function loadStencilPixels(url: string, resize: number[] | undefined, scaleNum: number) {
+  return new Promise<{ pixels: Uint8ClampedArray; width: number; height: number }>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      const original = document.createElement('canvas');
+      original.width = image.width;
+      original.height = image.height;
+      original.getContext('2d')?.drawImage(image, 0, 0);
+      let source = original;
+      const [w, h] = resize ?? [0, 0];
+      if (w && h) {
+        const resized = document.createElement('canvas');
+        resized.width = Math.floor(w * scaleNum);
+        resized.height = Math.floor(h * scaleNum);
+        resized
+          .getContext('2d')
+          ?.drawImage(original, 0, 0, original.width, original.height, 0, 0, resized.width, resized.height);
+        source = resized;
+      }
+      const data = source.getContext('2d')?.getImageData(0, 0, source.width, source.height);
+      if (!data) reject(new Error(`${url}: no 2D context`));
+      else resolve({ pixels: data.data, width: source.width, height: source.height });
+    };
+    image.onerror = () => reject(new Error(`${url}: the image did not load`));
+    if (!url.startsWith('data:image/')) image.crossOrigin = 'Anonymous';
+    image.src = url;
+  });
+}

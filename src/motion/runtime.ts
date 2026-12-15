@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
  *
  * - After IDLE_MS without pointer, key, wheel or touch input on a visible page, and while the tab is hidden, the
  *   experience is paused: the GSAP ticker sleeps (it also drives the WebGL canvases, see FrameDriver, and every
- *   tween, ScrollTrigger and ScrollSmoother), every p5 sketch stops looping, and registered loops (the audio
+ *   tween, ScrollTrigger and ScrollSmoother), every particle sketch stops looping, and registered loops (the audio
  *   visualiser) stop. Nothing requests an animation frame while paused.
  * - The next input (or the tab becoming visible again) resumes everything where it was. So does anything else that
  *   asks the page to show something new (wakeMotion): every section change the controller is asked for, whatever

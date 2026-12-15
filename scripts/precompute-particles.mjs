@@ -8,7 +8,7 @@
 //   public/particles/<set>.<hash>.bin   packed points, renderer-agnostic (MOT-particles-gpu can read the same files)
 //   src/components/gl/particle/particle-points.json   key -> { file, index }; the sketches look their points up here
 // Sampling (the sketches' own rules, src/components/gl/particle/*ParticleGL.tsx):
-//   - the image is resized to resize x scaleNum (sharp, linear; p5 resized through a canvas);
+//   - the image is resized to resize x scaleNum (sharp, linear; the sketches' browser fallback resizes through a canvas);
 //   - dynamic sketches keep a pixel with alpha >= 128 at odds loadPercentage x resolution (seeded, so before/after
 //     screenshots can be compared); colour = forceColor or the pixel's RGB;
 //   - static sketches keep every `spacing`-th pixel on both axes with alpha > 128, spacing = ceil(1 / (loadPercentage x
