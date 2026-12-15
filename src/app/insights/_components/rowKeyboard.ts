@@ -1,6 +1,19 @@
 import type { Swiper as SwiperType } from 'swiper';
 
 /**
+ * Whether slide `index` lies wholly inside the row, give or take a pixel. Not Swiper's swiper-slide-fully-visible: it
+ * compares the slide's offsetLeft, which the browser rounds to a whole pixel, with widths that are not whole, so on a
+ * row of an odd width the second card of a page fell half a pixel "outside", was made inert and could not even be
+ * clicked (PODCAST and 长生周报 at 1280x720, 1536x864, 1600x900 and other common laptop sizes).
+ */
+const EDGE_TOLERANCE_PX = 1;
+export function slideInView(swiper: Pick<SwiperType, 'slidesGrid' | 'slidesSizesGrid' | 'translate' | 'width'>, index: number) {
+  const start = swiper.slidesGrid[index] + swiper.translate;
+  const end = start + swiper.slidesSizesGrid[index];
+  return start >= -EDGE_TOLERANCE_PX && end <= swiper.width + EDGE_TOLERANCE_PX;
+}
+
+/**
  * Keyboard rule for the Insights rows (NEWS & TALKS, PODCAST, 长生周报), on both decks: only the cards of the page in
  * view are keyboard stops; the cards of the other pages are inert, and the arrows (which are stops) change the page.
  *
@@ -16,8 +29,8 @@ import type { Swiper as SwiperType } from 'swiper';
 function syncInert(swiper: SwiperType) {
   const focused = document.activeElement;
   let focusLeaves = false;
-  for (const slide of swiper.slides) {
-    const inView = slide.classList.contains('swiper-slide-fully-visible');
+  for (const [index, slide] of swiper.slides.entries()) {
+    const inView = slideInView(swiper, index);
     if (!inView && focused && slide.contains(focused)) focusLeaves = true;
     slide.inert = !inView;
   }

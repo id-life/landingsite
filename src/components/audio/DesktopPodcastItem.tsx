@@ -3,13 +3,11 @@ import clsx from 'clsx';
 import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { AudioDataItem } from '@/apis/types';
-import dayjsDuration from 'dayjs/plugin/duration';
 import { currentTimeAtom, durationAtom, progressAtom } from '@/atoms/audio-player';
 import { jotaiStore } from '@/atoms';
 import OutboundLink from '@/lib/analytics/outbound';
 import { safeHref } from '@/utils/safe-href';
-
-dayjs.extend(dayjsDuration);
+import { formatPlaybackTime } from '@/utils/podcast';
 
 type DesktopPodcastItemProps = {
   data: AudioDataItem;
@@ -52,7 +50,7 @@ function EpisodeProgress({
         aria-valuemin={0}
         aria-valuemax={Math.round(duration)}
         aria-valuenow={Math.round(currentTime)}
-        aria-valuetext={`${dayjs.duration(currentTime, 'seconds').format('mm:ss')} of ${dayjs.duration(duration, 'seconds').format('mm:ss')}`}
+        aria-valuetext={`${formatPlaybackTime(currentTime)} of ${formatPlaybackTime(duration)}`}
         onClick={onSeek}
         onKeyDown={onKeyDown}
         className="mt-[6px] flex h-[16px] cursor-pointer items-center justify-start mobile:mt-[0.375rem] mobile:h-[1rem]"
@@ -73,8 +71,8 @@ function EpisodeProgress({
         </div>
       </div>
       <div className="mt-[4px] flex items-center justify-between text-xs/[16px] font-medium text-tone-350 mobile:mt-[0.25rem] mobile:text-xs/[1rem]">
-        <p>{dayjs.duration(currentTime, 'seconds').format('mm:ss')}</p>
-        <p>{dayjs.duration(duration, 'seconds').format('mm:ss')}</p>
+        <p>{formatPlaybackTime(currentTime)}</p>
+        <p>{formatPlaybackTime(duration)}</p>
       </div>
     </>
   );
@@ -118,7 +116,8 @@ function DesktopPodcastItem({ data, onClick, currentMusicId, onSeekTo, className
           {isCurrent ? <EpisodeProgress onSeek={handleProgressChange} onSeekTo={onSeekTo} /> : null}
           <div className="mt-[8px] flex items-center justify-between mobile:mt-[0.5rem]">
             <div className="flex-center gap-[4px] text-xs/[16px] font-medium text-tone-500 mobile:gap-[0.25rem] mobile:text-xs/[1rem]">
-              <span>{dayjs.duration(data.duration, 'seconds').format('m')}min</span>
+              {/* Whole minutes, hours included: dayjs's 'm' was the minutes past the hour (an 89-minute episode read 29min). */}
+              <span>{Math.floor((data.duration || 0) / 60)}min</span>
               <span>·</span>
               <span>{dayjs(data.createdAt).format('YYYY/MM/DD')}</span>
             </div>

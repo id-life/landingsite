@@ -1,5 +1,5 @@
 {
-  "total": 61,
+  "total": 58,
   "byRule": {
     "@typescript-eslint/no-unused-expressions": 3,
     "jsx-a11y/anchor-has-content": 2,
@@ -8,7 +8,7 @@
     "react-hooks/immutability": 13,
     "react-hooks/incompatible-library": 1,
     "react-hooks/preserve-manual-memoization": 1,
-    "react-hooks/refs": 30,
+    "react-hooks/refs": 27,
     "react-hooks/set-state-in-effect": 9
   }
 }

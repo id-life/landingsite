@@ -53,7 +53,12 @@ export function useResizeRefresh(enabled = true) {
       });
     }, 200);
 
-    const onResize = () => {
+    const onResize = (event: Event) => {
+      // Only the window's own resize. A <video> fires a 'resize' whenever its picture size is known or changes, and
+      // the capture phase brings it here too: every Presence card with a video then refreshed every ScrollTrigger and
+      // resnapped the deck (a 150 ms task as the card opened, and the map labels flickered). The motion runtime's
+      // wake-up ignores them the same way (showEventWakes).
+      if (event.target !== window) return;
       if (section === null) section = currentSection();
       handleResize();
     };

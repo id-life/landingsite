@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { RefObject, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CameraControls, PerspectiveCamera, useGLTF, View } from '@react-three/drei';
 import EnvironmentGroup, { preloadEnvironmentGroup } from '@/components/twin/EnvironmentGroup';
 import ExtendedCameraControls from '@/components/twin/ExtendedCameraControls';
@@ -97,6 +97,28 @@ export default function TwinThreeWrapper() {
   const controlRef2 = useRef<CameraControls>(null);
   const isSyncingRef = useRef(false);
   const controlRefs = useMemo(() => [controlRef1, controlRef2], [controlRef1, controlRef2]);
+  // The clone's View (2) must show its avatar from the same camera as the original's (View 1). Every View mounts new
+  // camera controls at their opening pose, and the camera move a press asks for (SWITCH_CAMERA) reaches only the
+  // controls there at that moment. Once the models are loaded, a press keeps View 1 and its controls (they take the
+  // move: straight on) but mounts a new clone View (opening pose: from above, the avatar shifted and cut off). So a
+  // clone View's new controls take View 1's pose, on the frame after they are attached: by then drei has swapped the
+  // controls it first builds on a stand-in camera for the ones on the View's own, and both Views are attached.
+  const [placedControls] = useState(() => new WeakSet<CameraControls>());
+  const unplacedCloneRef = useRef<CameraControls | null>(null);
+  const attachControls1 = useCallback((controls: CameraControls | null) => {
+    controlRef1.current = controls;
+    if (controls) placeClone(controlRef1, controlRef2, unplacedCloneRef);
+  }, []);
+  const attachControls2 = useCallback(
+    (controls: CameraControls | null) => {
+      controlRef2.current = controls;
+      if (!controls || placedControls.has(controls)) return;
+      placedControls.add(controls);
+      unplacedCloneRef.current = controls;
+      placeClone(controlRef1, controlRef2, unplacedCloneRef);
+    },
+    [placedControls],
+  );
   const [modelType, setModelType] = useState<ModelType>(ModelType.Skin);
 
   // 切换模型
@@ -345,7 +367,7 @@ export default function TwinThreeWrapper() {
                     <EnvironmentGroup />
                   </ModelBoundary>
                   <LightGroup ambientIntensity={1.6} />
-                  <ExtendedCameraControls ref={controlRefs[0]} />
+                  <ExtendedCameraControls ref={attachControls1} />
                   <DeferredSettled group="twin" />
                   <AvatarDrawn />
                 </View>
@@ -367,7 +389,7 @@ export default function TwinThreeWrapper() {
                     <EnvironmentGroup />
                   </ModelBoundary>
                   <LightGroup ambientIntensity={1.6} />
-                  <ExtendedCameraControls ref={controlRefs[1]} />
+                  <ExtendedCameraControls ref={attachControls2} />
                 </View>
               )}
               {currentModel === PredictionModel.M2 && (
@@ -387,7 +409,7 @@ export default function TwinThreeWrapper() {
                     <EnvironmentGroup />
                   </ModelBoundary>
                   <LightGroup ambientIntensity={1.6} />
-                  <ExtendedCameraControls ref={controlRefs[1]} />
+                  <ExtendedCameraControls ref={attachControls2} />
                 </View>
               )}
               {currentModel === PredictionModel.M3 && (
@@ -407,7 +429,7 @@ export default function TwinThreeWrapper() {
                     <EnvironmentGroup />
                   </ModelBoundary>
                   <LightGroup ambientIntensity={1.6} />
-                  <ExtendedCameraControls ref={controlRefs[1]} />
+                  <ExtendedCameraControls ref={attachControls2} />
                 </View>
               )}
             </>
@@ -416,6 +438,41 @@ export default function TwinThreeWrapper() {
       </div>
     </div>
   );
+}
+
+/**
+ * On the next frame, the clone View's new controls (`unplaced`) take the pose of View 1's, unless either is still on
+ * drei's stand-in camera (the canvas's default, not the View's: another field of view) or they have been replaced.
+ */
+function placeClone(
+  leaderRef: RefObject<CameraControls | null>,
+  cloneRef: RefObject<CameraControls | null>,
+  unplaced: RefObject<CameraControls | null>,
+) {
+  requestAnimationFrame(() => {
+    const leader = leaderRef.current;
+    const clone = cloneRef.current;
+    if (!leader || !clone || clone !== unplaced.current) return;
+    if (
+      (leader.camera as THREE.PerspectiveCamera).fov !== TWIN_FOV ||
+      (clone.camera as THREE.PerspectiveCamera).fov !== TWIN_FOV
+    )
+      return;
+    unplaced.current = null;
+    followCamera(leader, clone);
+  });
+}
+
+/** Puts `to`'s camera where `from`'s is now, then moves it with `from` to where that one is going (if it is moving). */
+function followCamera(from: CameraControls, to: CameraControls) {
+  const position = new THREE.Vector3();
+  const target = new THREE.Vector3();
+  from.getPosition(position, false);
+  from.getTarget(target, false);
+  void to.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, false);
+  from.getPosition(position, true);
+  from.getTarget(target, true);
+  void to.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, true);
 }
 
 /**
