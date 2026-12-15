@@ -106,6 +106,30 @@ html[data-webgl='0'] header[data-experience-header] {
   }
 }
 
+/*
+ * The laptop SUBSCRIBE strip (SubscribeStrip.tsx) rises and grows without moving anything in layout (a move in layout
+ * is what the browser counts as a layout shift). It rises by a transform of --strip-rise: registered as a length so
+ * that it transitions, and on the main thread, in the same frames as the box's width and height. While it grows or
+ * shrinks the box sits at its open place (40 by 13 units, centred in the strip) and grows from that place's top-left
+ * corner; the translate is half the width and height it still lacks, so it is drawn centred at every size, as the flex
+ * box drew it. Open, the strip drops both and is laid out by the flex box again. The phone query keeps the flex box's
+ * own centring.
+ */
+@property --strip-rise {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media screen(notMobile) {
+  .subscribe-strip-box {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 20rem);
+    transform: translate(calc((40rem - 100%) / 2), calc((13rem - 100%) / 2));
+  }
+}
+
 @layer base {
   :root {
     /* The section theme (--background, --foreground, --gradient-*, --subscribe-*) and the reading size
