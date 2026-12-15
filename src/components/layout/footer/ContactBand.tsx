@@ -12,6 +12,7 @@ import WechatSVG from '@/../public/svgs/wechat.svg?component';
 import XiaoyuzhouSVG from '@/../public/svgs/xiaoyuzhou.svg?component';
 import YoutubeSVG from '@/../public/svgs/youtube.svg?component';
 import CornerBorder from '@/components/common/CornerBorder';
+import SectionImage from '@/components/common/SectionImage';
 import InfoSVG from '@/../public/svgs/info.svg?component';
 import { Links, MediaLinkType, MediaLinkTypeKey } from '@/constants/links';
 import { ORG_ADDRESS_TEXT, ORG_EMAIL, ORG_MAILTO } from '@/constants/contact';
@@ -134,7 +135,7 @@ export default function ContactBand() {
               {/* In capitals, as the original panel. */}
               <address className="uppercase not-italic">
                 <div className="mt-7 flex items-center justify-start gap-1.5">
-                  <img src="/svgs/home.svg" alt="" />
+                  <SectionImage section="connect_page" src="/svgs/home.svg" width={20} height={20} alt="" />
                   {ORG_ADDRESS_TEXT}
                 </div>
                 <a
@@ -142,7 +143,7 @@ export default function ContactBand() {
                   data-track-placement="connect"
                   className="relative mt-3 flex w-fit items-center justify-start gap-1.5 transition duration-300 tap-area hover:text-accent"
                 >
-                  <img src="/svgs/contact-email.svg" alt="" />
+                  <SectionImage section="connect_page" src="/svgs/contact-email.svg" width={20} height={20} alt="" />
                   {ORG_EMAIL}
                 </a>
               </address>

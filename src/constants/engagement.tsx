@@ -7,6 +7,7 @@ import ThailandSVG from '@/../public/svgs/engagement/thailand.svg?component';
 import DenmarkSVG from '@/../public/svgs/engagement/denmark.svg?component';
 import FranceSVG from '@/../public/svgs/engagement/france.svg?component';
 import { SECTIONS } from '@/motion/original';
+import SectionImage from '@/components/common/SectionImage';
 
 import { color } from '@/styles/tokens';
 
@@ -98,6 +99,7 @@ export type MapRegionDotData = {
 };
 
 // Region icon size: mobile uses MOBILE_MAP_SCALE.regionIconSize (default: size-6)
+// The three raster flags are requested with Presence's other files (SectionImage), not with the deck.
 // To change: update MOBILE_MAP_SCALE.regionIconSize AND the mobile:size-X classes below
 export const WORLD_MAP_REGION_DOTS: MapRegionDotData[] = [
   {
@@ -108,7 +110,14 @@ export const WORLD_MAP_REGION_DOTS: MapRegionDotData[] = [
   {
     lat: 33,
     lng: 21,
-    icon: <img src="/imgs/engagement/montenegro.webp" alt="" className="size-7 mobile:size-3.5" />,
+    icon: (
+      <SectionImage
+        section="engagement_page"
+        src="/imgs/engagement/montenegro.webp"
+        alt=""
+        className="size-7 mobile:size-3.5"
+      />
+    ),
   },
   {
     lat: -14,
@@ -133,7 +142,7 @@ export const WORLD_MAP_REGION_DOTS: MapRegionDotData[] = [
   {
     lat: 55,
     lng: -10,
-    icon: <img src="/imgs/engagement/uk.webp" alt="" className="size-7 mobile:size-3.5" />,
+    icon: <SectionImage section="engagement_page" src="/imgs/engagement/uk.webp" alt="" className="size-7 mobile:size-3.5" />,
   },
   {
     lat: 64,
@@ -148,7 +157,7 @@ export const WORLD_MAP_REGION_DOTS: MapRegionDotData[] = [
   {
     lat: 13,
     lng: 51,
-    icon: <img src="/imgs/engagement/uae.webp" alt="" className="size-7 mobile:size-3.5" />,
+    icon: <SectionImage section="engagement_page" src="/imgs/engagement/uae.webp" alt="" className="size-7 mobile:size-3.5" />,
   },
 ];
 

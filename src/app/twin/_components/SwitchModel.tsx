@@ -31,6 +31,7 @@ import { reportError } from '@/lib/report';
 import { u } from '@/utils/layout-unit';
 import { showTwinDemo, stopTwinTitleMoves, twinOffstage, type TwinDeck } from '@/app/twin/twin-deck';
 import { TWIN } from '@/motion/original';
+import SectionImage from '@/components/common/SectionImage';
 
 // The avatars' attention cycle: each scales up and down in turn (useStaggerAnimation; never with reduced motion).
 const ANIMATION_CONFIG = { interval: 4000, staggerDelay: 400, scaleDuration: 0.5, scaleValue: 1.1 };
@@ -260,16 +261,30 @@ export default function SwitchModel({ deck }: { deck: TwinDeck }) {
         </motion.div>
         {original && <SelectSVG viewBox="0 0 16 16" className={select} />}
         {phone ? (
-          <img src="/imgs/twin/avatar-model0.png" alt="" />
+          <SectionImage section="twin_page" src="/imgs/twin/avatar-model0.png" width={112} height={112} alt="" />
         ) : (
           <div className="relative size-[56px]">
-            <img src="/imgs/twin/avatar-model0.png" className="size-full object-contain" alt="" />
+            <SectionImage
+              section="twin_page"
+              src="/imgs/twin/avatar-model0.png"
+              width={112}
+              height={112}
+              className="size-full object-contain"
+              alt=""
+            />
             <div className={cn(codeOverlay, 'size-[56px]', original && touchShown)}>ORG</div>
           </div>
         )}
       </motion.div>
       {/* Phone: its own 40 px in the deck's unit, so it grows with the deck on an upright tablet. */}
-      <img className={phone ? 'w-10' : 'mx-auto'} src="/svgs/twin/avatar-divider.svg" alt="" />
+      <SectionImage
+        section="twin_page"
+        className={phone ? 'w-10' : 'mx-auto'}
+        src="/svgs/twin/avatar-divider.svg"
+        width={40}
+        height={39}
+        alt=""
+      />
       <motion.div
         className={phone ? 'relative grid w-10 gap-2.5 p-1' : 'group relative flex flex-col gap-2 p-2.5'}
         initial={{ scale: 1 }}
@@ -297,7 +312,14 @@ export default function SwitchModel({ deck }: { deck: TwinDeck }) {
             initial={{ scale: 1 }}
             animate={avatarControls[i]}
           >
-            <img src={img} alt="" className={phone ? undefined : 'size-[56px] object-contain'} />
+            <SectionImage
+              section="twin_page"
+              src={img}
+              width={112}
+              height={112}
+              alt=""
+              className={phone ? undefined : 'size-[56px] object-contain'}
+            />
             {currentModel === model && (
               <div className={cn('absolute bottom-0 w-full bg-accent', phone ? 'h-[0.1875rem]' : 'h-[3px]')} />
             )}
