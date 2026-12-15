@@ -8,12 +8,12 @@ import { LoaderMark } from '@/components/gl/LoaderMark';
 import { heroLoadingManager } from '@/components/gl/heroAssets';
 import { reportAssetFailed, reportExperienceError, reportExperienceReady } from '@/lib/analytics/experience';
 import { advanceStage, markExperiencePage } from '@/lib/analytics/stage';
-import { FloatingOverlay, FloatingPortal } from '@floating-ui/react';
 import { useProgress } from '@react-three/drei';
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { experienceModeAtom, markHeroSceneFailed } from '@/hooks/useExperienceMode';
 import { EASE } from '@/motion/tokens';
 import { INTRO } from '@/components/gl/model/vision/intro';
@@ -232,13 +232,18 @@ const ProgressLoader = forwardRef<ProgressLoaderHandle>((_, ref) => {
     handOver(true);
   }, [handOver]);
 
-  return (
-    <FloatingPortal>
-      <FloatingOverlay className="z-[500] grid place-items-center">
-        <Background />
-        <LoaderMark ref={logoRef} gradientId="paint_linear" redStopRef={redStopRef} greyStopRef={greyStopRef} />
-      </FloatingOverlay>
-    </FloatingPortal>
+  // A full-screen overlay at the end of <body>, the overlay ServerLoader draws: React's own portal, not floating-ui's
+  // (the loader is the first screen, and floating-ui was here only for the portal). The loader holds no control, so
+  // floating-ui's portal added nothing to it: no focus guards (they need a focus manager) and no tab order to keep.
+  return createPortal(
+    <div
+      className="z-[500] grid place-items-center"
+      style={{ position: 'fixed', overflow: 'auto', top: 0, right: 0, bottom: 0, left: 0 }}
+    >
+      <Background />
+      <LoaderMark ref={logoRef} gradientId="paint_linear" redStopRef={redStopRef} greyStopRef={greyStopRef} />
+    </div>,
+    document.body,
   );
 });
 
