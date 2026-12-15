@@ -3,20 +3,22 @@
 Every file under `public/models` comes out of `scripts/optimize-models.mjs` with a content-hashed name, so it can be
 served immutable for a year (`vercel.json`); the code finds it through `src/components/gl/models-manifest.json`.
 Re-run the script (its header has the command) whenever a source model changes; the sources are the pre-pipeline
-originals in git history (`git show 3be6cc3:public/models/<name>`). Full `gltf-transform inspect` reports:
-`docs/models/inspect-*.md`. Sizes: kB = 1,000 bytes, KiB = 1,024 bytes; GPU memory is `gltf-transform inspect`'s
-gpuSize (RGBA8 with mipmaps).
+originals in git history (`git show 3be6cc3:public/models/<name>`). `ONLY=hero` (or any comma-separated manifest keys)
+rebuilds just those entries and keeps the others' files and manifest lines, so only their sources are needed. Full
+`gltf-transform inspect` reports: `docs/models/inspect-*.md`. Sizes: kB = 1,000 bytes, KiB = 1,024 bytes; GPU memory
+is `gltf-transform inspect`'s gpuSize (RGBA8 with mipmaps).
 
 | Model                                     | Original                                  | First pass            | Now (second pass)                                         |
 | ----------------------------------------- | ----------------------------------------- | --------------------- | --------------------------------------------------------- |
 | twin (Digital Twin avatar, `test-v3.glb`) | 5,214 kB, 1,403 morph targets, 161 MB GPU | 2,170 kB, 30.1 MB GPU | **1,529,580 B (1,494 KiB), 0 morph targets, 36.7 MB GPU** |
 | jellyfish (Connect, `animal2_v2.glb`)     | 2,823 kB, Draco, 57 MB GPU                | 1,676 kB, 14.0 MB GPU | **775,528 B (757 KiB), 14.0 MB GPU**                      |
-| hero (dragon, `logo_v2.glb`)              | 90 kB, Meshopt                            | same bytes            | same bytes, hashed name                                   |
+| hero (dragon, `logo_v2.glb`)              | 90 kB, Meshopt                            | same bytes            | **47,928 B (47 KiB; 32.0 KiB Brotli, was 70.1)**          |
 | twin environment (`neutral.hdr`)          | 772 kB from resources.id.life, 1024x512   |                       | **131,121 B, 256x128, served with the models**            |
 
 ## What the pipeline does
 
-Both GLBs: Meshopt with the FILTER method (no Draco), KHR_mesh_quantization, textures as AVIF (EXT_texture_avif).
+Twin and jellyfish: Meshopt with the FILTER method (no Draco), KHR_mesh_quantization, textures as AVIF
+(EXT_texture_avif). The hero is described in its own section below.
 
 1. **Animation.** Drops channels that hold a node at its rest value (twin 406, jellyfish 854) and the samplers no
    channel uses (twin 406, jellyfish 854; most of the JSON chunk). Rotation tracks keep every second key where the
@@ -36,6 +38,29 @@ Both GLBs: Meshopt with the FILTER method (no Draco), KHR_mesh_quantization, tex
 
 The twin cornea keeps KHR_materials_transmission: the first pass replaced it with alpha 0.3, which clouded the irises
 grey (a defect found in pass two by close-up renders) and, at lower alpha, darkens the sclera.
+
+## The hero dragon
+
+The hero is on the first screen's critical path, so its bytes count most. Its source (`logo_v2.glb`) was already
+Meshopt; most of its 90 kB were float positions and UVs at full precision. `hero()` in the script:
+
+- rounds the positions to a 1/512 grid of the model's units and keeps them float. KHR_mesh_quantization's integer
+  positions would need a dequantization transform on the node, and DragonModel draws the logo mesh's geometry without
+  its node. The largest move is 0.001 of a unit: half of what 14-bit quantization (the jellyfish's) allows on this
+  62-unit model, and far below a pixel at either deck;
+- drops the UVs. drei's MeshTransmissionMaterial samples no texture, and drei hands the presets' `anisotropy` to its
+  blur, never to the material, so the glass shader reads no UV: WebGL reports only `position` and `normal` active in
+  the dragon's program for all six looks, with the old model as with the new;
+- keeps the compressed bytes of the indices and the 8-bit octahedral normals. It works on the GLB itself because glTF
+  Transform's writer re-encodes normals through the octahedral filter, which moved 78 of the 5,009 normals by one step
+  (up to 0.45 degrees).
+
+Checked on a dev server by rendering the same frame (same clock time, ink and resolution) with the old and the new
+geometry, for all six looks on both decks, idle and with pointer ink: 0.4 to 1.8 % of the canvas pixels differ, 65 to
+87 % of those by one level of 255 and 94 to 98 % by at most 8. The larger ones (0.003 to 0.011 % of the canvas) are
+anti-aliased edge pixels where one MSAA sample changed sides. One frame of the idle motion changes 1 to 12 % of the
+pixels. The same frame rendered twice is identical, as is the in-page parse of the new file and the model the page
+loads.
 
 ## Budgets
 
