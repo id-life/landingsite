@@ -16,9 +16,11 @@ describe('the /news logo', () => {
 
   test('phones take a copy at twice and three times the size they draw (268 x 80 px), at the stored ratio', async () => {
     const stored = await sharp(file('public/imgs/news/news-logo.webp')).metadata();
+    // Denser screens take the stored picture (five times), so no screen draws an enlarged copy.
     for (const [name, density] of [
       ['news-logo-536.webp', 2],
       ['news-logo-804.webp', 3],
+      ['news-logo.webp', 5],
     ]) {
       const copy = await sharp(file(`public/imgs/news/${name}`)).metadata();
       expect([copy.width, copy.height], name).toEqual([268 * density, 80 * density]);
