@@ -48,7 +48,7 @@ export default function ExperienceCanvas() {
   const heroExiting = useHeroExiting();
   const shownOnPhone = currentPage.id === NAV.vision_page.id || currentPage.id === NAV.connect_page.id || heroExiting;
   // Every device starts at the original's quality (src/motion/gpuTier.ts); the pixel ratio steps down once the canvas
-  // has failed to hold 30 fps for 2 s and back up when it holds 50 fps (AdaptiveDpr). Context attributes as originally.
+  // has failed to hold 30 fps for 2 s and back up when it holds 50 fps (AdaptiveDpr).
   const { tier, budget } = useGpuTier();
   const { dpr, max, decline, incline } = useAdaptiveDpr(budget);
   // Unknown before hydration: the deck is not mounted either.
@@ -68,7 +68,13 @@ export default function ExperienceCanvas() {
         style={{ position: 'fixed', zIndex: 1, pointerEvents: phone ? 'none' : undefined }}
         data-tier={tier}
         data-dpr={dpr}
-        gl={{ alpha: true, antialias: true, powerPreference: budget.powerPreference }}
+        // No multisampling and no depth buffer on the canvas itself (PERF; no stencil either, three's default): the
+        // composer below draws every frame of this canvas. The scene is drawn into the composer's own multisampled
+        // buffer (budget.multisampling) with its own depth buffer, and the only thing drawn to the canvas is the
+        // composer's last pass, one triangle over the whole screen, which covers every sample of every pixel, so the
+        // multisampled canvas resolved to the same pixels, byte for byte. Its 4x colour and depth buffers cost about
+        // 180 MB of GPU memory at 2880 x 1800 (45 MB on a phone) and a multisample resolve every frame, for nothing.
+        gl={{ alpha: true, antialias: false, depth: false, stencil: false, powerPreference: budget.powerPreference }}
         dpr={dpr}
       >
         {/* Leaving for /news or /podcast unmounts this canvas: that release is not a lost context (no poster). */}
