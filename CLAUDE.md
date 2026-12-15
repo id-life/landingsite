@@ -173,8 +173,11 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   Inside a scrubbed timeline lengths are `beats(n)`. Lint rejects a numeric `duration:`, a string `ease:` and timing
   among a `gsap.timeline()`'s own vars outside `src/motion`. `docs/motion-inventory.md` has the mapping.
 - **GSAP stays in the experience.** Plugins are registered in `src/utils/gsap-plugins.ts`, imported by the experience's
-  entry points (HomeEntry, ClientNav, HashRouter), not by the root providers. Shared dialogs pause the smoother through
-  `src/utils/smoother.ts`; never import `gsap/*` plugins from code that content pages load.
+  entry points (HomeEntry, ClientNav, HashRouter), not by the root providers. Two plugins with one user each are
+  registered by that user instead, so they load with the 3D canvas rather than in the experience pages' first-load
+  JavaScript: SplitText (`ConnectGL.tsx`) and MotionPathPlugin (Connect's camera path,
+  `useConnectCrossAnimations.ts`). Shared dialogs pause the smoother through `src/utils/smoother.ts`; never import
+  `gsap/*` plugins from code that content pages load.
 
 ## Design tokens and type (VIS-02, VIS-07)
 

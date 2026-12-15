@@ -1,6 +1,5 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -50,6 +49,8 @@ function registerScrollTrigger() {
 }
 
 registerScrollTrigger();
-// DrawSVG and SplitText were registered too but nothing uses them (MOT-14).
-gsap.registerPlugin(useGSAP, ScrollSmoother, ScrollToPlugin, MotionPathPlugin);
+// DrawSVG and SplitText were registered too but nothing uses them (MOT-14). MotionPathPlugin is registered by its one
+// user, Connect's camera path (useConnectCrossAnimations.ts), so it loads with the 3D canvas instead of in every
+// experience page's first-load JavaScript (about 8 kB compressed, with the path and matrix helpers it brings).
+gsap.registerPlugin(useGSAP, ScrollSmoother, ScrollToPlugin);
 registerSmootherLookup(() => ScrollSmoother.get());
