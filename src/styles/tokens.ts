@@ -148,8 +148,9 @@ export const accentTint = `rgb(${rgbChannels(house.accent)} / 0.08)`;
 
 /* ----------------------------------------------------------------------------------------------------------------
  * Section themes: the CSS variables the experience tweens between sections (src/utils/gsap-config.ts on the
- * laptop tree, src/constants/config.tsx on the phone tree). `--background` and `--foreground` are read through
- * the `background` and `foreground` colour utilities; the gradient and subscribe variables by globals.css.
+ * laptop tree, src/constants/config.tsx on the phone tree), on the background layer and mirrored onto the elements
+ * that read them (src/motion/theme.ts). `--background` and `--foreground` are read through the `background` and
+ * `foreground` colour utilities; the gradient and subscribe variables by globals.css and the subscribe box.
  * ------------------------------------------------------------------------------------------------------------- */
 
 const lightTheme = {

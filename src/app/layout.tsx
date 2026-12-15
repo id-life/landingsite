@@ -101,7 +101,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <ExperienceRouter />
           {RootErrorGate && <RootErrorGate where="global" />}
           <main id="main-content">{children}</main>
-          <Background />
+          <Background themeSource />
         </Providers>
         {VERCEL_INSIGHTS_ENABLED && <VercelInsightsLazy />}
       </body>

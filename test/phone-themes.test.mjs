@@ -1,6 +1,7 @@
-// The phone deck changes its background by tweening <html>'s theme variables from whatever the last theme left there,
-// so every theme must set every variable any theme sets; one it omits keeps the previous section's value (Spectrum's
-// --gradient-rotate stayed on every section after it, unlike a fresh load of that section).
+// The phone deck changes its background by tweening the theme variables (on the background layer, src/motion/theme.ts)
+// from whatever the last theme left there, so every theme must set every variable any theme sets; one it omits keeps
+// the previous section's value (Spectrum's --gradient-rotate stayed on every section after it, unlike a fresh load of
+// that section).
 import { describe, expect, test } from 'vitest';
 import { BACKGROUND_COLORS } from '@/constants/config';
 

@@ -105,6 +105,12 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`src/utils/section-step.ts`); add one to any new section timeline. A window resize is refreshed once, by
   `useResizeRefresh`, which re-snaps to the section read at the burst's first event in the same task; ScrollTrigger's
   own resize refresh is off while the desktop deck is mounted (`autoRefreshEvents` without `resize`).
+- **Section themes (A6).** Both decks tween the theme variables (`--foreground`, `--background`, `--gradient-*`,
+  `--subscribe-*`) on the background layer (`themeSource()`, the root layout's `Background` marked
+  `data-theme-source`), never on `<html>`: inherited from there, every frame of a fade restyled the whole document.
+  `src/motion/theme.ts` mirrors each change onto the elements that read them (`THEME_READERS`) in the same frame,
+  gives later readers the current values, and paints body's background colour directly. A new reader must be matched
+  by `THEME_READERS` (`test/theme-readers.test.mjs`).
 - **Section controller** (MOT-01, `src/motion/sectionController.ts`): the one way to change section, on both trees:
   `goToSection(indexOrId, source)` and `stepSection(dir, source)`. State is `sectionStateAtom` (`index`, `target`,
   `phase`, `direction`; mirrored as `<html data-section-phase data-section-target>`); `isSectionMoving()`,

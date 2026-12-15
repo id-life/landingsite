@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { useSetAtom } from 'jotai';
 import { useCallback } from 'react';
 import { reportError } from '@/lib/report';
+import { themeSource } from '@/motion/theme';
 import { beats } from '@/motion/tokens';
 
 // 背景点阵过渡配置
@@ -17,19 +18,19 @@ const BG_TRANSITION = {
 
 // 主题处理映射表 - 将特殊逻辑抽象为配置
 const THEME_HANDLERS = {
-  [PAGE_IDS.VISION]: (timeline: gsap.core.Timeline, root: HTMLElement) => {
+  [PAGE_IDS.VISION]: (timeline: gsap.core.Timeline, theme: HTMLElement) => {
     // Vision 页面：浅色主题，显示背景点阵
-    timeline.to(root, {
+    timeline.to(theme, {
       ...THEME_TRANSITIONS[PAGE_IDS.VISION],
       ...THEME_TRANSITION_DEFAULTS,
     });
     timeline.to('.base-background2', { opacity: 1, ...BG_TRANSITION }, '<');
   },
-  [PAGE_IDS.PORTFOLIO]: (timeline: gsap.core.Timeline, root: HTMLElement) => {
+  [PAGE_IDS.PORTFOLIO]: (timeline: gsap.core.Timeline, theme: HTMLElement) => {
     // Portfolio 页面：先隐藏背景再切换到黑红主题
     timeline.to('.base-background2', { opacity: 0, ...BG_TRANSITION });
     timeline.to(
-      root,
+      theme,
       {
         ...THEME_TRANSITIONS[PAGE_IDS.PORTFOLIO],
         ...THEME_TRANSITION_DEFAULTS,
@@ -37,19 +38,19 @@ const THEME_HANDLERS = {
       '<',
     );
   },
-  [PAGE_IDS.INSIGHTS]: (timeline: gsap.core.Timeline, root: HTMLElement) => {
+  [PAGE_IDS.INSIGHTS]: (timeline: gsap.core.Timeline, theme: HTMLElement) => {
     // Insights 页面：浅色主题，显示背景
-    timeline.to(root, {
+    timeline.to(theme, {
       ...THEME_TRANSITIONS[PAGE_IDS.INSIGHTS],
       ...THEME_TRANSITION_DEFAULTS,
     });
     timeline.to('.base-background2', { opacity: 1, ...BG_TRANSITION }, '<');
   },
-  [PAGE_IDS.SPECTRUM]: (timeline: gsap.core.Timeline, root: HTMLElement) => {
+  [PAGE_IDS.SPECTRUM]: (timeline: gsap.core.Timeline, theme: HTMLElement) => {
     // Spectrum 页面：隐藏背景，使用较长的切换时间
     timeline.to('.base-background2', { opacity: 0, ...BG_TRANSITION });
     timeline.to(
-      root,
+      theme,
       {
         ...THEME_TRANSITIONS[PAGE_IDS.SPECTRUM],
         duration: beats(1),
@@ -58,11 +59,11 @@ const THEME_HANDLERS = {
       '<',
     );
   },
-  [PAGE_IDS.ENGAGEMENT]: (timeline: gsap.core.Timeline, root: HTMLElement) => {
+  [PAGE_IDS.ENGAGEMENT]: (timeline: gsap.core.Timeline, theme: HTMLElement) => {
     // Engagement 页面：隐藏背景，平滑切换
     timeline.to('.base-background2', { opacity: 0, ...BG_TRANSITION });
     timeline.to(
-      root,
+      theme,
       {
         ...THEME_TRANSITIONS[PAGE_IDS.ENGAGEMENT],
         ...THEME_TRANSITION_DEFAULTS,
@@ -70,9 +71,9 @@ const THEME_HANDLERS = {
       '<',
     );
   },
-  [PAGE_IDS.TWIN]: (timeline: gsap.core.Timeline, root: HTMLElement) => {
+  [PAGE_IDS.TWIN]: (timeline: gsap.core.Timeline, theme: HTMLElement) => {
     // Twin 页面：切换主题后显示背景
-    timeline.to(root, {
+    timeline.to(theme, {
       ...THEME_TRANSITIONS[PAGE_IDS.TWIN],
       ...THEME_TRANSITION_DEFAULTS,
     });
@@ -99,10 +100,11 @@ export function useHomeAnimations() {
   );
 
   // 处理主题动画
+  // The theme is tweened on the background layer, not on <html>, and mirrored onto the elements that read it
+  // (src/motion/theme.ts): tweened on <html> it restyled the whole document every frame of a step.
   const applyThemeAnimation = useCallback((timeline: gsap.core.Timeline, config: PageConfig) => {
-    const root = document.documentElement;
     const themeHandler = THEME_HANDLERS[config.id as keyof typeof THEME_HANDLERS];
-    themeHandler?.(timeline, root);
+    themeHandler?.(timeline, themeSource());
   }, []);
 
   // 创建基于配置的动画函数

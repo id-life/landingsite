@@ -18,6 +18,7 @@ import {
 } from '@/motion/sectionController';
 import { relayStepPath, type StepPath } from '@/motion/stepPath';
 import { sweepStops } from '@/motion/sweepStops';
+import { themeSource } from '@/motion/theme';
 import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
@@ -113,7 +114,7 @@ function getCover() {
 
 function themeColour(index: number) {
   const theme = THEME_TRANSITIONS[NAV_LIST[index].id as keyof typeof THEME_TRANSITIONS] as Record<string, string> | undefined;
-  return theme?.['--background'] ?? getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+  return theme?.['--background'] ?? getComputedStyle(themeSource()).getPropertyValue('--background').trim();
 }
 
 /**

@@ -3,7 +3,7 @@
  * where it goes, in the order of travel, then the destination.
  *
  * Why the jump is not one step: several sections' scrubbed timelines write the same properties (the theme
- * variables on <html>, `.base-background2`, `#vision-canvas`), and each one, taken back to its start, writes the
+ * variables on the background layer (src/motion/theme.ts), `.base-background2`, `#vision-canvas`), and each one, taken back to its start, writes the
  * look of the section before it. Going up, they must be taken back in reverse page order, so that the one nearest
  * the destination writes last; ScrollTrigger does that when it sees the scroll going up. But ScrollSmoother's
  * scrollTop() runs that update before it moves the native scroll, which is where ScrollTrigger reads the direction
