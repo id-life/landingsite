@@ -7,7 +7,6 @@ import EnvironmentGroup, { preloadEnvironmentGroup } from '@/components/twin/Env
 import ExtendedCameraControls from '@/components/twin/ExtendedCameraControls';
 import LightGroup from '@/components/twin/LightGroup';
 import SwitchModel from '@/app/twin/_components/SwitchModel';
-import { NAV } from '@/components/nav/nav';
 import { useAtom, useSetAtom } from 'jotai';
 import {
   AnatomyCamera,
@@ -53,8 +52,9 @@ const TWIN_FOV = 45;
 
 /**
  * The Digital Twin's 3D stage: the twin canvas (avatar and anatomy models in drei Views), its controls (deck
- * "desktop") and the reports. Mounted once by the deck shell, outside the scrolled content (Home today); the section
- * (src/app/twin/Twin.tsx) reveals it through #twin-three-wrapper.
+ * "desktop") and the reports. Mounted once by the deck shell, outside the scrolled content (Home today), inside
+ * TwinStageFrame (#twin-three-wrapper), through which the section (src/app/twin/Twin.tsx) reveals it. It is part of the
+ * desktop deck's own chunk ((home) DesktopParts.tsx), which the phone deck does not wait for.
  */
 export default function TwinThreeWrapper() {
   // The avatar and its HDR (about 6 MB) mount when the visitor comes within one section of the
@@ -301,13 +301,7 @@ export default function TwinThreeWrapper() {
   });
 
   return (
-    // Drawn outside the Twin section, the stage says which section it belongs to: focus after a keyboard move or the
-    // skip link lands on its first control, and a control in it reached by Tab brings the deck to the Twin.
-    <div
-      id="twin-three-wrapper"
-      data-section-of={NAV.twin_page.id}
-      className="invisible fixed left-0 top-0 z-0 grid h-screen w-screen grid-cols-1 opacity-0"
-    >
+    <>
       <SwitchModel deck="desktop" />
       <SwitchSkin deck="desktop" />
       <SwitchAnatomyCamera deck="desktop" />
@@ -436,7 +430,7 @@ export default function TwinThreeWrapper() {
           )}
         </GLBoundary>
       </div>
-    </div>
+    </>
   );
 }
 

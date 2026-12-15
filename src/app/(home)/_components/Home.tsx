@@ -11,12 +11,10 @@ import Engagement from '@/components/engagement/Engagement';
 import { OuterLoader, StaticReveal } from '@/components/gl/ProgressLoader';
 import { useExperienceMode } from '@/hooks/useExperienceMode';
 import MotionRuntime from '@/components/gl/MotionRuntime';
-import SubscribeStrip from '@/components/layout/footer/SubscribeStrip';
 import SubscribeSheet from '@/components/layout/footer/SubscribeSheet';
-import ContactBand from '@/components/layout/footer/ContactBand';
 import ContactPanel from '@/components/layout/footer/ContactPanel';
 import Spectrum from '@/components/spectrum/Spectrum';
-import TwinThreeWrapper from '@/components/twin/TwinThreeWrapper';
+import TwinStageFrame from '@/components/twin/TwinStageFrame';
 import { useHomeAnimations } from '@/hooks/anim/useHomeAnimations';
 import { useMobileHomeAnimateInit } from '@/hooks/anim/useMobileHomeAnimations';
 import { useResizeRefresh } from '@/hooks/useResizeRefresh';
@@ -38,6 +36,8 @@ import { fadeInAnimCompletedAtom } from '@/atoms/geo';
 import { loadBrandFace, whenIdleAfterLoad } from '@/lib/brand-fonts';
 import LinkTracker from '@/components/site/LinkTracker';
 import MotionPreferenceConfig from '@/components/common/MotionPreferenceConfig';
+import { screenCanShowDesktopTree } from '@/styles/device-classes';
+import { ContactBandPart, loadDesktopParts, SubscribeStripPart, TwinStagePart } from './desktop-parts';
 
 export type Deck = 'desktop' | 'phone';
 
@@ -67,7 +67,8 @@ function ScrollSmootherRoot() {
  * - the parts that are drawn differently: the subscribe and contact parts at the end (SubscribeStrip and ContactBand
  *   against SubscribeSheet and ContactPanel), the Digital Twin's stage (mounted here on the desktop deck), where the
  *   music player is rendered (here on the desktop deck, for the Tab order; in FixedUI on the phone), and the phone's
- *   delegated channel-link tracking.
+ *   delegated channel-link tracking. The desktop deck's own parts (the twin stage, the strip and the band) are one
+ *   chunk that the phone deck does not wait for (DesktopParts.tsx, rendered through desktop-parts.tsx).
  * A deck-only hook takes `enabled` and does nothing on the other deck. The hooks keep the order each deck had, since
  * start-up depends on which effects run first. HomeEntry keys this component by deck, so a change of deck mounts it
  * afresh: nothing of one deck's timelines, listeners or state survives into the other.
@@ -97,6 +98,13 @@ export default function Home({ deck }: { deck: Deck }) {
     if (!arrived) return;
     return whenIdleAfterLoad(() => loadBrandFace('--font-xirod'));
   }, [arrived]);
+  // A phone-deck window whose screen can also show the desktop deck (a tablet held upright, a narrowed laptop window)
+  // fetches that deck's parts once the intro has ended and the page is idle, so turning it mounts the desktop deck with
+  // its parts in the same commit, as before. A phone never can, and never fetches them.
+  useEffect(() => {
+    if (desktop || !arrived || !screenCanShowDesktopTree(window.screen.width, window.screen.height)) return;
+    return whenIdleAfterLoad(() => void loadDesktopParts().catch(() => {}));
+  }, [arrived, desktop]);
   // Each deck's driver for the section controller and its inputs (MOT-01): on the desktop deck wheel, keys and touch
   // step one section; on the phone the arrows and vertical swipes do.
   useDesktopSections(desktop);
@@ -150,8 +158,8 @@ export default function Home({ deck }: { deck: Deck }) {
       <Engagement deck={deck} />
       <Twin deck={deck} />
       <Connect />
-      {desktop ? <SubscribeStrip ease="token" /> : <SubscribeSheet />}
-      {desktop ? <ContactBand /> : <ContactPanel />}
+      {desktop ? <SubscribeStripPart /> : <SubscribeSheet />}
+      {desktop ? <ContactBandPart /> : <ContactPanel />}
     </>
   );
 
@@ -162,7 +170,11 @@ export default function Home({ deck }: { deck: Deck }) {
       <MotionRuntime />
       {webgl ? <OuterLoader /> : <StaticReveal />}
       {/* The Digital Twin's 3D stage (canvas + controls), mounted once outside the scrolled content (RWD-02). */}
-      {desktop && webgl && <TwinThreeWrapper />}
+      {desktop && webgl && (
+        <TwinStageFrame>
+          <TwinStagePart />
+        </TwinStageFrame>
+      )}
       {desktop && <AudioPlayer />}
       {/* The skip link's target: after the header (and the desktop deck's player), so the next Tab is the section's
           first control. */}

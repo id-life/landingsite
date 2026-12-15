@@ -12,6 +12,7 @@ import { type ComponentType, createElement, lazy, Suspense, useEffect } from 're
 import { loadBrandFace } from '@/lib/brand-fonts';
 import '@/utils/gsap-plugins';
 import type { Deck } from './Home';
+import { DesktopPartsGate, loadDesktopParts } from './desktop-parts';
 
 import type ForcedErrorGate from '@/components/common/ForcedErrorGate';
 
@@ -61,12 +62,14 @@ export default function HomeEntry() {
   // ENG-02: without WebGL no canvas, loader or model mounts; the server-rendered poster is the hero.
   const webgl = useExperienceMode() !== 'static';
   const deck: Deck = isMobile ? 'phone' : 'desktop';
-  // 7A: request both chunks together. Rendered as siblings in one Suspense boundary, React 19 suspends on the canvas
-  // and calls Home's import only in a later pass, once the canvas chunks have arrived: on a slow phone link the two
-  // downloads ran one after the other (2.4 s apart). Starting them here changes nothing that renders or its order.
+  // 7A: request the deck's chunks together. Rendered as siblings in one Suspense boundary, React 19 suspends on the
+  // canvas and calls Home's import only in a later pass, once the canvas chunks have arrived: on a slow phone link the
+  // two downloads ran one after the other (2.4 s apart). Starting them here changes nothing that renders or its order.
+  // The desktop deck's own parts are requested with them, not after Home has arrived and asked for them.
   if (!isNull(isMobile)) {
     if (webgl) void load('canvas').catch(() => {});
     void load('home').catch(() => {});
+    if (!isMobile) void loadDesktopParts().catch(() => {});
   }
   // START (phone) and SCROLL / BACK (desktop) are set in Migrena and appear as the intro ends; the browser would request
   // the face only once they are laid out, so they were drawn in the fallback first. Request it with the experience.
@@ -96,6 +99,8 @@ export default function HomeEntry() {
                 canvas and the deck commit together (one Suspense boundary), so the deck's timelines find the canvas
                 (Portfolio fades #vision-canvas) and the canvas's intro finds the deck's fixed UI. */}
             <Suspense fallback={null}>
+              {/* The desktop deck's own parts, which its first commit waits for (desktop-parts.ts). */}
+              <DesktopPartsGate deck={deck} />
               {/* Module-level components (pick() returns the same one for a chunk on every render). */}
               {webgl && createElement(pick('canvas'))}
               {/* Keyed by deck: a change of deck mounts Home afresh, so nothing of one deck survives into the other. */}
