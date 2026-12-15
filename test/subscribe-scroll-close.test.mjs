@@ -39,3 +39,12 @@ describe('a field being typed in keeps the strip open through a scroll (a tablet
     expect(isTypingIn({ tagName: 'A' })).toBe(false);
   });
 });
+
+describe('a press outside: a tap on the phone sheet, any pointer on the laptop strip', () => {
+  test('the phone sheet counts only a mousedown, which a touch screen sends for a tap, not for a drag', () => {
+    expect(source('SubscribeSheet.tsx')).toMatch(/useSubscribeDialog\(\{\s*outsidePressEvent:\s*'mousedown'\s*\}\)/);
+  });
+  test('the laptop strip keeps the pointerdown default', () => {
+    expect(source('SubscribeStrip.tsx')).not.toMatch(/outsidePressEvent/);
+  });
+});

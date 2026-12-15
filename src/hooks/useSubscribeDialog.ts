@@ -20,9 +20,14 @@ export function isTypingIn(element: { tagName: string; type?: string } | null) {
  * Dialog behaviour shared by the desktop and phone SUBSCRIBE popups (APG modal dialog): role="dialog"
  * labelled by its heading, Escape and a press outside close it, and the caller wraps it in a
  * FloatingFocusManager so focus moves in, stays inside and returns to the control that opened it.
- * With `closeOnPageScroll` (the laptop strip) a scroll of the page closes it too.
+ * With `closeOnPageScroll` (the laptop strip) a scroll of the page closes it too. `outsidePressEvent` is the event that
+ * counts as a press outside: 'pointerdown' (the laptop strip), or 'mousedown' (the phone sheet), which a touch screen
+ * sends only for a tap, so a finger that lands outside the sheet to scroll the page leaves it open.
  */
-export function useSubscribeDialog({ closeOnPageScroll = false }: { closeOnPageScroll?: boolean } = {}) {
+export function useSubscribeDialog({
+  closeOnPageScroll = false,
+  outsidePressEvent = 'pointerdown',
+}: { closeOnPageScroll?: boolean; outsidePressEvent?: 'pointerdown' | 'mousedown' } = {}) {
   const open = useAtomValue(isSubscribeShowAtom);
   const dispatch = useSetAtom(subscribePopupAtom);
   const titleId = useId();
@@ -39,7 +44,7 @@ export function useSubscribeDialog({ closeOnPageScroll = false }: { closeOnPageS
     },
   });
   const dismiss = useDismiss(context, {
-    outsidePressEvent: 'pointerdown',
+    outsidePressEvent,
     outsidePress: (event) => !(event.target instanceof Element && event.target.closest('[data-subscribe-trigger]')),
   });
   const role = useRole(context, { role: 'dialog' });

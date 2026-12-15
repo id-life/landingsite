@@ -36,6 +36,10 @@ type Inputs = {
  * field above the keyboard and pans back when the keyboard is put away ('Done', or a tap that leaves the field). A
  * close on that second scroll took the sheet, and the address typed in it, away before Submit, and was remembered as
  * a dismissal (the owner's answer 5c), so the sheet never opened by itself again.
+ *
+ * A press outside closes it on 'mousedown', as the original's phone popup did (its outside handler listened to
+ * mousedown): a touch screen sends that only for a tap, so a finger that lands beside the sheet to scroll the page
+ * leaves it open. On 'pointerdown' that drag closed it and was remembered as a dismissal (seen in iOS Safari).
  */
 export default function SubscribeSheet() {
   const { onFormSubmit, isSubmitting, isSubmitted, submitError } = useMobileSubscribeAction();
@@ -48,7 +52,7 @@ export default function SubscribeSheet() {
     titleId,
     closeWithX,
     closedProps,
-  } = useSubscribeDialog();
+  } = useSubscribeDialog({ outsidePressEvent: 'mousedown' });
   useReturnFocusWithoutScroll(isSubscribeShow);
   useOneBottomSheet(isSubscribeShow, auto);
 
