@@ -1,0 +1,2758 @@
+{
+ "_note": "Generated: the expected state of each test, for scripts/compare.mjs.",
+ "generatedAt": "2026-11-15T15:04:30.485Z",
+ "tests": {
+  "http :: specs/http/assets.spec.mjs :: media and hidden markup > [ENG] every resources.id.life URL in the source answers 200": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/assets.spec.mjs :: media and hidden markup > [SEO] no aria-hidden block on /spectrum pages holds outbound links": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [ENG] /.well-known/security.txt exists": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [RWD] a web app manifest is linked and served": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [RWD] an apple-touch-icon is linked and served": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] a podcast feed (RSS) exists and is advertised": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] every sitemap URL returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] favicon is served": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] llms.txt returns 200 with the fund facts": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] no sitemap URL carries a query string": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] robots.txt allows the AI crawlers and names the sitemap": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/crawl.spec.mjs :: crawl files > [SEO] theme-color and a scalable icon are declared, and favicon.ico is 10 KB or smaller": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [ENG] Cross-Origin-Opener-Policy is set": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [ENG] HSTS has includeSubDomains and preload": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [ENG] a Content-Security-Policy header is present": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [ENG] no Document-Policy: js-profiling header": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [ENG] security headers present (HSTS, nosniff, frame, referrer, permissions)": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] /imgs, /svgs and /textures are cacheable for at least a day": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] /models/* are immutable and compressed": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] HTML documents are served compressed": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] cdn.id.life sends cache-control": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] hashed /_next/static assets are immutable": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] resources.id.life sends cache-control": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/headers.spec.mjs :: response headers > [PERF] the music-player list is served compressed": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [CON] /privacy page exists (200)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [CON] /terms page exists (200)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [NAV] the 404 page links back into the site": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] / returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /connect returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /digitaltwin returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /insights returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /news returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /news/immortal-dragons-milestones-and-portfolio returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /news/immortal-dragons-news-and-updates returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /podcast returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /podcast/56 returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /podcast?c=lt returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /portfolio returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /presence returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /spectrum returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /spectrum/disease-management returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] /spectrum/influence-network returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] http and apex redirect to https://www (308)": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] trailing slash redirects to the canonical path (308)": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] unknown news slug returns 404, not 500": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] unknown podcast id returns 404, not 500": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/routes.spec.mjs :: routes > [SEO] unknown top-level path returns 404": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [DATA] no visit_id is baked into the server HTML": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [PERF] no route preloads the Google tag scripts": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [PERF] the home HTML preconnects to the API host and preloads the Draco decoder": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] JSON-LD uses https://www.id.life URLs only": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] articles carry datePublished in JSON-LD and a visible date": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] every episode linked from /podcast is in sitemap.xml": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] no press item in JSON-LD names AP or Yahoo as its publisher": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] og:image is a JPEG or PNG of 300 KB or less": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] podcast episodes use duration, not timeRequired": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] retired URLs redirect permanently (/vision, /mission, /value), and /about redirects permanently or is a page": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] the meta description is 50 to 160 characters on every route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/seo-correctness.spec.mjs :: SEO correctness > [SEO] the portfolio list agrees across /portfolio JSON-LD, llms.txt and the milestones article": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] /news raw HTML links to its articles with real anchors": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] JSON-LD on each route parses": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] a canonical link is present on each route": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] every route title carries the brand": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] hreflang alternates exist on every route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] html lang matches the language of the page text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] main, nav and footer landmarks exist in the raw HTML": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] og:title, og:description and og:image present; the image returns 200": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] og:url, og:type and og:image dimensions present on each route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] podcast episode pages have an og:image": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] raw HTML has exactly one h1 on every route": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] server-rendered titles are unique per route": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/ssr.spec.mjs :: server-rendered HTML > [SEO] the Googlebot and browser HTML are the same document": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/wave0.spec.mjs :: wave 0 over HTTP > [SEO] malformed podcast ids return 404": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] / shows the definitional h1 and a visible <a href=\"/about\">": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] /about is a server-rendered page with one visible h1 and a key-facts list (legal name, Singapore, Fund I size with an as-of date)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] /about: one h1, a dl containing Singapore and the fund size, a <time datetime>, and linked from / in raw HTML": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] /llms.txt lists /about in its Pages list": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] every key fact and investment theme of /llms.txt is visible text on /about": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] founder, Fund I size and portfolio count agree across /about, the Organization JSON-LD and /llms.txt": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] hidden text in the raw HTML stays within the CON-01 budgets (/ 750, /portfolio 1,100, /presence 1,050 characters)": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] the home page links to /about in its raw HTML and /about is in the sitemap": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [CON] the raw HTML of / shows a visible h1 with the brand and a sentence calling it a longevity fund": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [DATA] /.well-known/gpc.json declares Global Privacy Control support": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [ENG] /.well-known/security.txt is RFC 9116 valid: text/plain, one Contact or more, exactly one Expires within a year": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [ENG] HSTS with includeSubDomains, COOP, CORP and no X-Powered-By on every page family": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [ENG] an enforced Content-Security-Policy on every page family, including the 404": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [PERF] /podcast and /news are cacheable at the edge (no private or no-store)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [PERF] API JSON, the twin environment HDR and the world map SVG are served compressed": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [SEO] /podcast?c=lt moves permanently to /podcast/long-talk, which answers 200 with a self-referencing canonical": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [SEO] an IndexNow key file is served at the site root": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [SEO] every page in the /llms.txt Pages list carries that line as its meta description": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [SEO] no keywords meta, and every description is 70-170 characters (Chinese 35-90)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [SEO] route titles name the topic in one language: no bilingual labels, no mixed-language brand suffix": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "http :: specs/http/wave1.spec.mjs :: wave 1 over HTTP > [SEO] this build serves the IndexNow key file with exactly its key": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /connect: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /connect: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /digitaltwin: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /digitaltwin: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /insights: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /insights: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-milestones-and-portfolio: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-milestones-and-portfolio: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-news-and-updates: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-news-and-updates: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast/56: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast/56: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast?c=lt: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast?c=lt: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /portfolio: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /portfolio: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /presence: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /presence: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum/disease-management: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum/influence-network: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] every route has exactly one main landmark": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] no image without alt on any route": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/analytics-consent.lp.spec.mjs :: page views and privacy > [DATA] the subscriber email never appears in a request URL": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics-semantics.lp.spec.mjs :: privacy and embeds (every build) > [DATA] Clarity cannot record the subscribe email: Clarity is gone, or the input carries data-clarity-mask": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics-semantics.lp.spec.mjs :: privacy and embeds (every build) > [PERF] hovering a talk thumbnail loads no YouTube player": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics-utm.desk.spec.mjs :: [DATA] a UTM landing reaches analytics with its campaign and adds no history entry": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics.lp.spec.mjs :: analytics on a first visit > [DATA] no analytics beacon before a consent choice": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics.lp.spec.mjs :: analytics on a first visit > [DATA] no session-recording tool loads without consent": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics.lp.spec.mjs :: analytics semantics (laptop) > [DATA] every tracked event name is snake_case": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics.lp.spec.mjs :: analytics semantics (laptop) > [DATA] exactly one page_view per navigation and per section change, with the right page_location": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/analytics.lp.spec.mjs :: analytics semantics (laptop) > [DATA] the subscribe event fires only on a successful (mocked) response": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/audio.laptop.spec.mjs :: audio (laptop) > [NAV] a click on empty page area does not start music": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/audio.laptop.spec.mjs :: audio (laptop) > [NAV] nothing plays audio at load without a gesture": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/audio.laptop.spec.mjs :: audio (laptop) > [NAV] the page does not attempt to autoplay music at load": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.desk.spec.mjs :: desktop-tree content > [CON] every portfolio tile shows its description without hover": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] Connect shows the contact email as a mailto link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] Connect shows the four value statements and the investment criteria": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] the fund key facts are visible somewhere in the home experience": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] the hero shows exactly one visible HTML h1 naming the fund": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [NAV] every portfolio tile is a real link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [SEO] the Digital Twin headline exists as text or as an accessible name": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] Insights section cards are real anchors": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] content pages carry the six section links of the primary navigation": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] internal navigation never opens a new tab (Insights VIEW ALL)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] the header logo links to / in the same tab on every page family": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-targets.laptop.spec.mjs :: content page targets > [NAV] an unknown podcast id shows a designed not-found page": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-targets.laptop.spec.mjs :: content page targets > [NAV] internal links on /podcast do not open a new tab": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content-targets.laptop.spec.mjs :: content page targets > [NAV] news cards are real anchors": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content page snapshots > [VIS] news-article first screen matches its snapshot": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content page snapshots > [VIS] podcast-ep first screen matches its snapshot": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] /news shows at least 6 cards": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] /podcast lists at least 10 episodes, each with a title and a link": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] /spectrum/disease-management renders its tables": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] /spectrum/influence-network renders its graph": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] an episode page has a title, a description and an audio control": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] article /news/immortal-dragons-milestones-and-portfolio renders headings and body text": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/content.all.spec.mjs :: content pages > [CON] article /news/immortal-dragons-news-and-updates renders headings and body text": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] at most one live WebGL context on the desktop tree": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] off-screen canvases issue no draw calls": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] texture bytes uploaded on the first visit stay under 64 MB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] the loader hides before any below-the-fold 3D asset is requested": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [MOT] a laptop wheel step follows the original two-second timing (median of 3)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] clicking each nav item sets its URL and brings its section into view": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] deep link /connect lands on #connect_page": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] deep link /digitaltwin lands on #twin_page": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] deep link /insights lands on #insights_page": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] deep link /portfolio lands on #portfolio_page": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] deep link /presence lands on #engagement_page": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] deep link /spectrum lands on #spectrum_page": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] document.title follows the section after a wheel step": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] hero and nav appear after the loader": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] nav has the seven items with the hrefs of nav.ts": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] one wheel flick advances exactly one section": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/experience.laptop.spec.mjs :: experience (laptop) > [NAV] the URL follows the section after a wheel step": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [DATA] one Google tag pathway, not GTM and gtag side by side": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [NAV] a horizontal trackpad swipe (deltaX only) does not jump a section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [NAV] ctrl+wheel (pinch zoom) does not jump a section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [NAV] the /spectrum tool header is not covered by an invisible desktop nav": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [NAV] the primary nav links to News and Podcast": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [PERF] /podcast ships under 250 KB of JavaScript": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [PERF] p5 ships once": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [PERF] the Presence map has at most 200 SVG circles and does not grow on hover": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [PERF] the experience is interactive (nav shown) within 3 s of navigation": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [PERF] the first visit does not fetch below-the-fold 3D models (Digital Twin, jellyfish)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [SEO] /news links to the GEO articles listed in the sitemap": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/findings.laptop.spec.mjs :: findings (laptop) > [SEO] the home page holds no zero-height block of hidden text after hydration": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/images.lp.spec.mjs :: images > [PERF] /news covers are served resized (150 KB or less each)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/images.lp.spec.mjs :: images > [PERF] the first visit to / requests no image the visitor cannot see yet beyond 300 KB in total": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/input.laptop.spec.mjs :: desktop input model (laptop) > [NAV] /presence#the-network-state lands on Presence, not another section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/input.laptop.spec.mjs :: desktop input model (laptop) > [NAV] a reverse wheel flick during a section transition is honoured": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/input.laptop.spec.mjs :: desktop input model (laptop) > [NAV] reaching Connect with the End key does not start a forced auto-scroll": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/input.laptop.spec.mjs :: desktop input model (laptop) > [VIS] the Portfolio contact block rests fully revealed whatever the arrival path": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] after nav Portfolio then Insights, Back returns to the Portfolio landing position": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] every nav link shows a visible focus indicator": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] from a fresh load ArrowDown steps to the next section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] from a fresh load PageDown steps to the next section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] from a fresh load Space steps to the next section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] no icon-only control lacks an accessible name": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: history and keyboard (laptop) > [NAV] the first Tab stop is a visible skip link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: popup and audio (laptop, true first visit) > [NAV] the SUBSCRIBE popup does not open by itself within 20 s of a first visit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: reduced motion (laptop) > [MOT] with prefers-reduced-motion a section change is instant or under 300 ms": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: resize (laptop) > [RWD] resizing 1440 -> 700 -> 1440 keeps the visitor in the same section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: subscribe form (laptop, Mailchimp mocked) > [NAV] with Mailchimp answering an error, the form shows an error, not Success": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/interaction.laptop.spec.mjs :: subscribe popup (laptop) > [NAV] the SUBSCRIBE popup can be closed": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [ENG] /news loads with no uncaught error and no failed subresource": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [ENG] /podcast loads with no uncaught error and no failed subresource": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [ENG] /podcast/56 loads with no uncaught error and no failed subresource": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [PERF] /podcast first-visit weight stays under 5 MB": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [PERF] first-visit requested weight of /news is under 2 MB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [DATA] no tracker request before a consent choice": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [DATA] zero cookies set before consent": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] no GSAP warning in the console during the first visit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] no failed and no 4xx/5xx subresource requests": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] no uncaught page errors during the first visit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] third-party hosts stay within the allowlist recorded at baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] JS transfer under 620 KB on the experience route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] at most 2 font preloads, and every font is WOFF2": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] first-visit requested weight of / is under 2 MB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] no audio and no music-player list request before the visitor opens the player": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] no single image over 300 KB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] request count of the first visit is under 80": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] the experience loads: loader clears and nav appears": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] the first visit fetches no cover images, YouTube thumbnails, particle stencils or twin stills": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] the largest paint is a server-rendered element": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] a 404 on one 3D asset still reveals nav and content, never the raw error text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] a lost WebGL context leaves the page usable": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] without WebGL the visitor gets navigation and content, not an endless loader": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/safety.laptop.spec.mjs :: safety fixture > [ENG] a POST from the page is aborted before it reaches the network": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/safety.laptop.spec.mjs :: safety fixture > [ENG] a mocked write is answered locally and recorded as a mock": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/safety.laptop.spec.mjs :: safety fixture > [ENG] a test route cannot continue a write to the network": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/safety.laptop.spec.mjs :: safety fixture > [ENG] analytics beacons are recorded and not sent": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/safety.laptop.spec.mjs :: safety fixture > [ENG] cdn.id.life images are replaced by a placeholder and audio by a silent stub": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/safety.laptop.spec.mjs :: safety fixture > [ENG] the newsletter host is aborted even for GET (JSONP writes)": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/ssr-nojs.laptop.spec.mjs :: server-rendered page without JavaScript > [PERF] experience routes show real text before JavaScript runs": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/ssr-nojs.laptop.spec.mjs :: server-rendered page without JavaScript > [SEO] each route shows exactly one visible h1 without JavaScript": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/ssr-nojs.laptop.spec.mjs :: server-rendered page without JavaScript > [SEO] no server-rendered text block over 200 characters is hidden": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/ssr-nojs.laptop.spec.mjs :: server-rendered page without JavaScript > [SEO] podcast and article pages show their text without JavaScript": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/ssr-nojs.laptop.spec.mjs :: server-rendered page without JavaScript > [SEO] the news hub and spectrum tools show their text without JavaScript": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] the SUBSCRIBE popup does not open by itself within 20 s on /news": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] the SUBSCRIBE popup does not open by itself within 20 s on /podcast": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [DATA] the subscribe request uses the field names id and f_id, not amp;id": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /news: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /news: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /podcast: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /podcast: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] FooterContact on Connect: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] FooterContact on Connect: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] NewsFooter inline form on /news: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] NewsFooter inline form on /news: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1024x1366: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1180x820: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1280x720: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1366x768: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1440x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1540x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 1920x1080: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 2560x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 320x568: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 3440x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 360x800: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 390x844: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 430x932: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 600x960: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 768x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 769x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 820x1180: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] / at 844x390: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1024x1366: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1180x820: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1280x720: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1366x768: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1440x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1540x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 1920x1080: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 2560x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 320x568: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 3440x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 360x800: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 390x844: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 430x932: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 600x960: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 768x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 769x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 820x1180: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /news at 844x390: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1024x1366: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1180x820: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1280x720: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1366x768: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1440x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1540x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 1920x1080: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 2560x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 320 px has no horizontal overflow": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 320x568: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 3440x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 360x800: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 390x844: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 430x932: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 600x960: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 768x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 769x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 820x1180: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast at 844x390: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1024x1366: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1180x820: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1280x720: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1366x768: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1440x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1540x900: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 1920x1080: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 2560x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 320x568: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 3440x1440: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 360x800: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 390x844: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 430x932: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 600x960: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 768x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 769x1024: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 820x1180: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] /podcast/56 at 844x390: no horizontal overflow, no error, content visible": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] root font-size is at least 16 px at 1280, 1366 and 1440 wide": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [RWD] root font-size is at most 20 px at 2560 and 3440 wide": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [VIS] no viewport has visible text under 11 px on /": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/sweep.laptop.spec.mjs :: responsive sweep > [VIS] on /podcast at 1920 and wider the reading column and its text scale up": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/typography.all.spec.mjs :: language and typography > [CON] no text changes language by itself within 20 s": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/typography.all.spec.mjs :: language and typography > [RWD] 150 % browser zoom enlarges nav text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/typography.all.spec.mjs :: language and typography > [VIS] the Chinese part of the nav labels is drawn by one typeface": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/typography.all.spec.mjs :: language and typography > [VIS] the experience uses at most 9 text sizes": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: Spectrum tool pages > [NAV] on each Spectrum tool page ID.LIFE goes to / in the same tab, and no Tab stop is invisible": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: hidden and stale content > [SEO] the hydrated home page contains no \"Boyang and RK\"": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: navigation uses real links > [NAV] Cmd-click and middle-click on each nav item open a new tab and keep this URL": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: navigation uses real links > [NAV] every Insights VIEW ALL is a real link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: the 404 page > [VIS] the 404 page passes axe color-contrast in light and dark mode": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: the brand logo > [NAV] the brand logo links to / on every route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: the player by keyboard > [NAV] the play control is a named button within the first 15 Tab stops and Enter and Space toggle it": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: the subscribe dialog (laptop) > [NAV] the opened subscribe prompt is an accessible modal dialog: named, focus inside and trapped, Escape, X and outside click close it, focus returns": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0.laptop.spec.mjs :: wave 0 content safety (laptop) > [ENG] a javascript: URL in the Insights data renders as a non-link and clicking it navigates nowhere": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0.laptop.spec.mjs :: wave 0 navigation (laptop) > [NAV] a 3 s trackpad-style wheel stream moves exactly one section (3 of 3)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0.laptop.spec.mjs :: wave 0 navigation (laptop) > [NAV] a 6 x 120 px wheel burst moves exactly one section (3 of 3)": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave0.laptop.spec.mjs :: wave 0 navigation (laptop) > [NAV] after News & Talks VIEW ALL and Back, /insights shows its section and the nav within 2 s": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave0.lp.spec.mjs :: wave 0: Spectrum hash deep links > [NAV] /presence#the-network-state shows Presence with the book active, keeps the URL and adds no history entry": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0.lp.spec.mjs :: wave 0: one language per element > [CON] laptop: for 40 s on / and 40 s on /connect the header logo and every visible text keep one language": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0.lp.spec.mjs :: wave 0: podcast Back keeps the list position > [NAV] /podcast uses history.scrollRestoration auto": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave0.lp.spec.mjs :: wave 0: podcast Back keeps the list position > [NAV] returning from a podcast episode leaves /podcast at the same scroll position": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] a walk through every section logs no GSAP or 'not found' console warning": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] after every canvas loses its WebGL context a poster shows within 1 s, and the scene draws again within 2 s of the restore": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] the hero 3D scene is drawing within 20 s of a first visit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] with the jellyfish model blocked, navigation and the hero render by 10 s with no 'Sorry' text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] without WebGL, within 3 s a hero poster and the navigation show, no 'Sorry' text, and no 3D model is downloaded": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [MOT] after 60 s without input, drawing and animation frames stop, and they resume on the next input": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [MOT] at rest on Mission and on Connect: fewer than 120 animation-frame callbacks per second and no draw call on a hidden canvas": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [MOT] the Influence Network graph comes to rest: at most one layout per 3 s from 30 s on": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [PERF] a cold visit to / downloads no particle stencil and no p5 code while the visitor stays on the hero": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [PERF] laptop: the hero stays at 40 draw calls per frame or fewer at rest": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [VIS] without WebGL, a DOM wordmark naming the fund is visible within 1 s of first contentful paint": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] /about is a plain content page: 200 and no three.js, React Three Fiber or p5 code": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] /about is one click from the header, two taps from the phone menu, and in every footer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] emails and addresses never render in capitals": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] the hero statement hides off the hero": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] with reduced motion the hero statement hides off the hero without a fade": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] within 3 s of the loader clearing, the first screen shows a visible h1 and a sentence calling it a longevity fund": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] an invalid address marks the field aria-invalid and announces the error in role=alert": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] every subscribe email field is found by its visible label": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] subscribing goes through the site's own endpoint: the browser sends nothing to list-manage.com": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] the subscribe prompt has only named buttons and its close control is at least 44 px": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] with the content API down, Insights shows an error state with a retry control, not an empty state": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] with the content API down, an episode's comments tab shows an error with a retry control, not 'No comment'": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [PERF] /news and /podcast load no GSAP, three.js, React Three Fiber or world-map code": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [PERF] first-party JavaScript on /news, a news article, /podcast and an episode is 180 kB gzip or less each": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [RWD] at the end of an episode page the fixed player covers no link, address or control": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 guards > [CON] the Portfolio section shows at least 15 companies": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 guards > [ENG] no Content-Security-Policy violation on a first visit to /, /insights, /news and /podcast/56": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 platform checks > [ENG] the closed subscribe popup is inert": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 platform checks > [PERF] fast 4G cold load shows the UI within 4.2 s on the laptop and 3.5 s on the phone (median of 3, advisory)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] a Motion switch is a pressed/unpressed button: within the first 5 Tab stops on the laptop, visible on the phone, kept after a reload": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] a laptop wheel step into and out of Digital Twin follows the original three-second timing": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] a nav click 300 ms into a transition reaches its section within 0.9 s and the URL names the section in view": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] one momentum gesture (16 ms wheel stream for 2.6 s) from Mission advances exactly one section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] the navigation stays fully opaque and clickable on every frame of a section transition": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] with reduced motion an idle section issues no WebGL draw calls after its still frame": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] with reduced motion one momentum gesture from Mission advances exactly one section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [NAV] every page family has exactly one header holding one labelled navigation": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [NAV] exactly one navigation item carries aria-current=\"page\", on every 50 ms sample through a transition": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] nav labels are 14 px or larger at every desktop width from 769 to 3440": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] the Spectrum tool pages show no visible text under 12 px (1440x900 laptop, 820x1180 tablet)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] tier-1 sizes: no visible text under 12 px and no text cut by the viewport (744x1133, 1180x820, 1366x641, 1920x1080)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [VIS] axe finds no color-contrast violation on /, /insights, /podcast and /news": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "laptop :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [VIS] the header logo has the same box on every route at 1440 px": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /connect: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /connect: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /digitaltwin: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /digitaltwin: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /insights: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /insights: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-milestones-and-portfolio: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-milestones-and-portfolio: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-news-and-updates: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news/immortal-dragons-news-and-updates: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /news: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast/56: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast/56: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast?c=lt: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /podcast?c=lt: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /portfolio: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /portfolio: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /presence: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /presence: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum/disease-management: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum/influence-network: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum: axe violations per rule do not exceed the baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] /spectrum: zero serious or critical axe violations": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] every route has exactly one main landmark": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/a11y.lp.spec.mjs :: accessibility (axe) > [NAV] no image without alt on any route": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/analytics.lp.spec.mjs :: analytics on a first visit > [DATA] no analytics beacon before a consent choice": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/analytics.lp.spec.mjs :: analytics on a first visit > [DATA] no session-recording tool loads without consent": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/audio.touch.spec.mjs :: audio (touch) > [NAV] touch: a tap on an empty page area does not start music": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/audio.touch.spec.mjs :: audio (touch) > [NAV] touch: nothing plays audio at load without a gesture": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] Connect shows the contact email as a mailto link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] Connect shows the four value statements and the investment criteria": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] the fund key facts are visible somewhere in the home experience": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [CON] the hero shows exactly one visible HTML h1 naming the fund": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [NAV] every portfolio tile is a real link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: content visible with JavaScript on > [SEO] the Digital Twin headline exists as text or as an accessible name": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] Insights section cards are real anchors": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] content pages carry the six section links of the primary navigation": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content-ia.lp.spec.mjs :: navigation between page families > [NAV] the header logo links to / in the same tab on every page family": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content page snapshots > [VIS] news-article first screen matches its snapshot": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content page snapshots > [VIS] podcast-ep first screen matches its snapshot": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] /news shows at least 6 cards": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] /podcast lists at least 10 episodes, each with a title and a link": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] /spectrum/disease-management renders its tables": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] /spectrum/influence-network renders its graph": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] an episode page has a title, a description and an audio control": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] article /news/immortal-dragons-milestones-and-portfolio renders headings and body text": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/content.all.spec.mjs :: content pages > [CON] article /news/immortal-dragons-news-and-updates renders headings and body text": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] phones allocate no multisampled render buffer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] the first visit does not fetch below-the-fold 3D assets (phone and tablet)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] the loader hides before any below-the-fold 3D asset is requested": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] START leads to /portfolio": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] a swipe up on the hero advances to the next section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] deep link /connect shows that section on the phone": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] deep link /digitaltwin shows that section on the phone": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] deep link /insights shows that section on the phone": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] deep link /portfolio shows that section on the phone": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] deep link /presence shows that section on the phone": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] deep link /spectrum shows that section on the phone": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] interactive targets are at least 44 px and are real buttons or links": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] section content is reachable by touch scrolling": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] the menu opens and lists the seven sections": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [NAV] the next arrow walks the six sections in order with the URL following": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [RWD] landscape phone (844x390) gets a usable layout (root font >= 14 px)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [RWD] the viewport meta does not disable zoom": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [VIS] no visible text below 12 px on the hero and in Portfolio": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/experience.phone.spec.mjs :: experience (phone) > [VIS] the hero wordmark lies inside the viewport at 360, 390 and 430 px": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/images.lp.spec.mjs :: images > [PERF] /news covers are served resized (150 KB or less each)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/images.lp.spec.mjs :: images > [PERF] the first visit to / requests no image the visitor cannot see yet beyond 300 KB in total": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [ENG] /news loads with no uncaught error and no failed subresource": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [ENG] /podcast loads with no uncaught error and no failed subresource": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [ENG] /podcast/56 loads with no uncaught error and no failed subresource": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [PERF] /podcast first-visit weight stays under 5 MB": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading-content.lp.spec.mjs :: content hubs (loading) > [PERF] first-visit requested weight of /news is under 2 MB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [DATA] no tracker request before a consent choice": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [DATA] zero cookies set before consent": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] no GSAP warning in the console during the first visit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] no failed and no 4xx/5xx subresource requests": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] no uncaught page errors during the first visit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [ENG] third-party hosts stay within the allowlist recorded at baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] JS transfer under 620 KB on the experience route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] at most 2 font preloads, and every font is WOFF2": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] first-visit requested weight of / is under 2 MB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] no audio and no music-player list request before the visitor opens the player": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] no single image over 300 KB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] request count of the first visit is under 80": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] the experience loads: loader clears and nav appears": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] the first visit fetches no cover images, YouTube thumbnails, particle stencils or twin stills": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: first visit to / (loading and weight) > [PERF] the largest paint is a server-rendered element": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/loading.lp.spec.mjs :: phone canvas memory > [PERF] canvas backing store on the phone is under 6 megapixels in total": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/parity.phone.spec.mjs :: phone parity > [NAV] phone: Back after an arrow step returns to the previous section": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/parity.phone.spec.mjs :: phone parity > [NAV] phone: a next-arrow tap during a transition is queued, not dropped": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/parity.phone.spec.mjs :: phone parity > [NAV] phone: every visible control on the hero, Portfolio, the menu and the player is >= 44x44 and a button or link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/parity.phone.spec.mjs :: phone parity > [NAV] phone: the menu waits for its 600 ms exit and every tap navigates (6 trials)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/parity.phone.spec.mjs :: phone, reduced motion > [MOT] phone: with prefers-reduced-motion an arrow step settles in 300 ms or less": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] a 404 on one 3D asset still reveals nav and content, never the raw error text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] a lost WebGL context leaves the page usable": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] without WebGL the visitor gets navigation and content, not an endless loader": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] phone: the auto-opened popup does not cover the START control": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] the SUBSCRIBE popup does not open by itself within 20 s on /": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] FooterContactContent on Connect: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] FooterContactContent on Connect: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] MobileFooter popup on /: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] MobileFooter popup on /: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] NewsFooter inline form on /news: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] NewsFooter inline form on /news: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/typography.all.spec.mjs :: language and typography > [CON] no text changes language by itself within 20 s": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: hidden and stale content > [SEO] the hydrated home page contains no \"Boyang and RK\"": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: navigation uses real links > [NAV] every Insights VIEW ALL is a real link": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-content.lp.spec.mjs :: wave 0: the 404 page > [VIS] the 404 page passes axe color-contrast in light and dark mode": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: no unrequested subscribe overlay > [NAV] a full walk of the seven sections shows no subscribe overlay at any step (phone, tablet)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: no unrequested subscribe overlay > [NAV] phone: five taps on empty areas leave the subscribe dismissal key unset": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: phone section controls > [NAV] phone: the menu closes before the URL changes, after the original 600 ms wait": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: phone section controls > [NAV] phone: the next arrow is a button whose name states its destination at every step": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: phone section controls > [NAV] phone: two next taps 300 ms apart advance two steps": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: the brand logo > [NAV] the brand logo links to / on every route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0.lp.spec.mjs :: wave 0: Spectrum hash deep links > [NAV] /presence#the-network-state shows Presence with the book active, keeps the URL and adds no history entry": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0.lp.spec.mjs :: wave 0: one language per element > [CON] phone: the three Connect headlines read in English and do not change for 10 s": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0.lp.spec.mjs :: wave 0: phone News & Talks > [NAV] phone: News & Talks and every VIEW ALL are reachable on /insights at 390x844, 360x800 and 375x667, and the menu lists /news and /podcast": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0.lp.spec.mjs :: wave 0: podcast Back keeps the list position > [NAV] /podcast uses history.scrollRestoration auto": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave0.lp.spec.mjs :: wave 0: podcast Back keeps the list position > [NAV] returning from a podcast episode leaves /podcast at the same scroll position": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] a walk through every section logs no GSAP or 'not found' console warning": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] after every canvas loses its WebGL context a poster shows within 1 s, and the scene draws again within 2 s of the restore": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] the hero 3D scene is drawing within 20 s of a first visit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] with the jellyfish model blocked, navigation and the hero render by 10 s with no 'Sorry' text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] without WebGL, within 3 s a hero poster and the navigation show, no 'Sorry' text, and no 3D model is downloaded": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [MOT] at rest on Mission and on Connect: fewer than 120 animation-frame callbacks per second and no draw call on a hidden canvas": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [MOT] the Influence Network graph comes to rest: at most one layout per 3 s from 30 s on": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [PERF] a cold visit to / downloads no particle stencil and no p5 code while the visitor stays on the hero": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [PERF] phone: the hero issues at most 150 draw calls per frame at rest": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [PERF] the 3D canvas exposes its quality tier and DPR, and a 4x CPU-throttled phone lowers the DPR within 5 s": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [VIS] without WebGL, a DOM wordmark naming the fund is visible within 1 s of first contentful paint": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] /about is one click from the header, two taps from the phone menu, and in every footer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] emails and addresses never render in capitals": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] the hero statement hides off the hero": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] with reduced motion the hero statement hides off the hero without a fade": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] within 3 s of the loader clearing, the first screen shows a visible h1 and a sentence calling it a longevity fund": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] an invalid address marks the field aria-invalid and announces the error in role=alert": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] every subscribe email field is found by its visible label": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] phone: every subscribe email field renders at 16 px or larger": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] subscribing goes through the site's own endpoint: the browser sends nothing to list-manage.com": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] the subscribe prompt has only named buttons and its close control is at least 44 px": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] with the content API down, Insights shows an error state with a retry control, not an empty state": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] with the content API down, an episode's comments tab shows an error with a retry control, not 'No comment'": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [RWD] at the end of an episode page the fixed player covers no link, address or control": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [RWD] phone: the episode summary and transcript render at 16 px or more": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 guards > [ENG] no Content-Security-Policy violation on a first visit to /, /insights, /news and /podcast/56": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 platform checks > [ENG] the closed subscribe popup is inert": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 platform checks > [PERF] fast 4G cold load shows the UI within 4.2 s on the laptop and 3.5 s on the phone (median of 3, advisory)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] a Motion switch is a pressed/unpressed button: within the first 5 Tab stops on the laptop, visible on the phone, kept after a reload": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [MOT] with reduced motion an idle section issues no WebGL draw calls after its still frame": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] phone: rotating /portfolio to landscape and back keeps the URL, the section, a hit-testable menu, no loader and the same canvases": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] phone: the arrows, the menu and Subscribe are hit within 21 px of their centre, and the Spectrum tool pages have no undersized links": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "phone :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [VIS] axe finds no color-contrast violation on /, /insights, /podcast and /news": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/assets.spec.mjs :: shipped assets > [PERF] GLB textures are GPU-compressed (KTX2) and at most 1024 px": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/assets.spec.mjs :: shipped assets > [PERF] every GLB JSON chunk is 300 KB or smaller": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/assets.spec.mjs :: shipped assets > [PERF] no particle stencil or twin still in public/ is over 300 KB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [DATA] Sentry session replay is not initialised eagerly for every visitor": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] a test script and a CI workflow exist": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] every public/ file is referenced, and none is zero bytes": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] next is version 15 or newer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] next.config has no custom cacheHandler": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] no .env file is committed": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] no commercial font or members-only GSAP tarball committed": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] no console.log in src": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] no file: tarball dependencies in package.json": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [ENG] reactStrictMode is on": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [MOT] prefers-reduced-motion is handled in the animation layer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [NAV] no target=\"_blank\" on internal hrefs": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [NAV] no window.open to an internal URL": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [PERF] no SVG wraps a base64 raster image": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [PERF] no font files other than WOFF2 are committed": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [PERF] the home experience is not gated behind ssr:false": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [RWD] layout.tsx does not disable zoom (userScalable / maximumScale)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [VIS] single-weight display faces do not declare a weight range": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source hygiene > [VIS] the Chinese typeface declares a system CJK fallback stack": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/source.spec.mjs :: source ratchets > [ENG] eslint-disable comments do not grow beyond baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "static :: specs/static/source.spec.mjs :: source ratchets > [ENG] onClick on non-interactive elements do not grow beyond baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "static :: specs/static/source.spec.mjs :: source ratchets > [ENG] raw <img> tags do not grow beyond baseline": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "static :: specs/static/wave0.spec.mjs :: wave 0 source checks > [CON] no setInterval in src switches the logo language": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave0.spec.mjs :: wave 0 source checks > [ENG] CLAUDE.md commands exist in package.json, it has no stale guidance, and its page list matches src/app": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave0.spec.mjs :: wave 0 source checks > [ENG] every rehypeRaw is followed by rehypeSanitize, and no JSON-LD uses bare JSON.stringify": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave0.spec.mjs :: wave 0 source checks > [ENG] the lockfile pins patched axios, lodash-es, react-use, swiper, Sentry for Next.js and echarts, and Dependabot is configured": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave0.spec.mjs :: wave 0 source checks > [SEO] no element is both sr-only and aria-hidden, and no inline zero-height overflow-hidden wrapper holds text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] a content inventory lists every copy deliverable with its item key": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] banned name variants do not appear (Health Longevity and Medicine, LongBio, Immortal Dragon's)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] every published content record carries its approval": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] fund facts live only in the content layer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] no banned copy variant from the site style guide appears in shipped source": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] one subscribe promise per locale": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] only the review page and src/content/drafts import drafts": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [CON] the shipped copy errors are gone": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [DATA] analytics calls go through one module": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [DATA] no visit_id user property in the source": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [DATA] one Google tag ships: the source does not carry a GTM container next to the GA4 id": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [DATA] outbound links are real links: no window.open in the source": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [DATA] the GA4 and Clarity ids are not hard-coded in the repository": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] CI runs knip with no unused files or dependencies": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] CI runs the e2e suite on every pull request": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] CI runs typecheck and lint on every pull request": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] Next.js 16.4.6 or newer with React 19 and React Three Fiber 9": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] eslint-plugin-jsx-a11y is enabled with its recommended rules": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] every source module is reachable from a route": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] no \"Sorry\" WebGL fallback text is left in the source": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] no catch block only logs to the console": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [ENG] the browser never talks to Mailchimp: no list-manage.com in the source": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [MOT] entrance rotations are at most 8 degrees": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [MOT] motion durations come from one token module": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [PERF] CI runs Lighthouse CI against the preview": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [PERF] a performance budget is committed and CI checks bundles against it": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [PERF] every 3D model is within budget: 1.5 MB or less, at most one over 700 KB, no morph targets, no Draco": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [PERF] every file under public/models has a content hash in its name": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [RWD] a written device support matrix names the tier-1 and tier-2 classes": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [RWD] one responsive tree: no isMobile fork between Mobile* and desktop components, no react-device-detect": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [SEO] no brand typos in the source (\"Immortal Dragon's\", \"--bridging\")": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [SEO] the sitemap regenerates without a deploy": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [VIS] at most 5 arbitrary text sizes outside the type tokens": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [VIS] colour literals live only in the token files": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [VIS] no Tailwind default-palette colour utility is used": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "static :: specs/static/wave1.spec.mjs :: wave 1 source checks > [VIS] the hero glass preset is fixed: no Math.random in the GL configuration": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/analytics-utm.desk.spec.mjs :: [DATA] a UTM landing reaches analytics with its campaign and adds no history entry": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/audio.touch.spec.mjs :: audio (touch) > [NAV] touch: a tap on an empty page area does not start music": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/audio.touch.spec.mjs :: audio (touch) > [NAV] touch: nothing plays audio at load without a gesture": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content-ia.desk.spec.mjs :: desktop-tree content > [CON] every portfolio tile shows its description without hover": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content page snapshots > [VIS] news-article first screen matches its snapshot": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content page snapshots > [VIS] podcast-ep first screen matches its snapshot": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] /news shows at least 6 cards": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] /podcast lists at least 10 episodes, each with a title and a link": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] /spectrum/disease-management renders its tables": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] /spectrum/influence-network renders its graph": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] an episode page has a title, a description and an audio control": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] article /news/immortal-dragons-milestones-and-portfolio renders headings and body text": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/content.all.spec.mjs :: content pages > [CON] article /news/immortal-dragons-news-and-updates renders headings and body text": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] at most one live WebGL context on the desktop tree": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] off-screen canvases issue no draw calls": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] texture bytes uploaded on the first visit stay under 64 MB": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] the first visit does not fetch below-the-fold 3D assets (phone and tablet)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/deferred-assets.all.spec.mjs :: deferred 3D assets and GPU work > [PERF] the loader hides before any below-the-fold 3D asset is requested": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/experience.tablet.spec.mjs :: experience (tablet) > [NAV] nav taps reach each section and set the URL": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/experience.tablet.spec.mjs :: experience (tablet) > [NAV] tablet: after nav taps Portfolio then Insights, Back returns to the Portfolio landing position": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/experience.tablet.spec.mjs :: experience (tablet) > [NAV] with touch only, at most 12 swipes reach Connect and no swipe lands on a blank screen": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/experience.tablet.spec.mjs :: experience (tablet) > [RWD] root font-size is at least 14 px at 820 and 1024 wide": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/experience.tablet.spec.mjs :: experience (tablet) > [VIS] the Digital Twin headline is not clipped by the viewport": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/experience.tablet.spec.mjs :: experience (tablet) > [VIS] the hero wordmark is not clipped by the viewport": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] a 404 on one 3D asset still reveals nav and content, never the raw error text": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] a lost WebGL context leaves the page usable": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/resilience.all.spec.mjs :: resilience > [NAV] without WebGL the visitor gets navigation and content, not an endless loader": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] the SUBSCRIBE popup does not open by itself within 20 s on /": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] the SUBSCRIBE popup does not open by itself within 20 s on /news": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: popup on a first visit > [NAV] the SUBSCRIBE popup does not open by itself within 20 s on /podcast": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] Footer popup on /: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] FooterContact on Connect: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] FooterContact on Connect: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] NewsFooter inline form on /news: a Mailchimp error answer shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/subscribe.all.spec.mjs :: subscribe forms (Mailchimp mocked) > [NAV] NewsFooter inline form on /news: a Mailchimp timeout shows an error, not Success, and the spinner clears": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/typography.all.spec.mjs :: language and typography > [CON] no text changes language by itself within 20 s": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/typography.all.spec.mjs :: language and typography > [VIS] the Chinese part of the nav labels is drawn by one typeface": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave0-ux.all.spec.mjs :: wave 0: no unrequested subscribe overlay > [NAV] a full walk of the seven sections shows no subscribe overlay at any step (phone, tablet)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-3d.all.spec.mjs :: wave 1 3D experience > [ENG] the hero 3D scene is drawing within 20 s of a first visit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] /about is one click from the header, two taps from the phone menu, and in every footer": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] emails and addresses never render in capitals": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] the hero statement hides off the hero": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] with reduced motion the hero statement hides off the hero without a fade": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [CON] within 3 s of the loader clearing, the first screen shows a visible h1 and a sentence calling it a longevity fund": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] every subscribe email field is found by its visible label": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [ENG] the subscribe prompt has only named buttons and its close control is at least 44 px": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [RWD] at the end of an episode page the fixed player covers no link, address or control": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "tablet :: specs/browser/wave1-pages.all.spec.mjs :: wave 1 content pages, forms and error states > [RWD] tablet: no visible text under 12 px on /news and both news articles": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] the Spectrum tool pages show no visible text under 12 px (1440x900 laptop, 820x1180 tablet)": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "tablet :: specs/browser/wave1-structure.all.spec.mjs :: wave 1 structure and motion > [RWD] touch: every control on the first screen is hit within 21 px of its centre at 820x1180, 1180x820, 1024x1366 and 844x390": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "webkit-ipad :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPad: after nav taps Portfolio then Insights, Back returns to Portfolio @webkit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "webkit-ipad :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPad: nav taps reach each section and set the URL @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-ipad :: specs/browser/depth.webkit.spec.mjs :: webkit popup > [NAV] WebKit: the SUBSCRIBE popup does not open by itself within 20 s @webkit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "webkit-ipad :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [CON] /podcast lists episodes in WebKit @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-ipad :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [RWD] root font-size is at least 14 px in WebKit @webkit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "webkit-ipad :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [RWD] the experience loads in WebKit @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-ipad :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [VIS] the hero wordmark is inside the viewport in WebKit @webkit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [CON] WebKit iPhone: /news, an article and an episode render their text @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: deep link /connect shows that section @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: deep link /digitaltwin shows that section @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: deep link /insights shows that section @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: deep link /portfolio shows that section @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: deep link /presence shows that section @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: deep link /spectrum shows that section @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit depth > [NAV] WebKit iPhone: the next arrow walks the six sections in order @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/depth.webkit.spec.mjs :: webkit popup > [NAV] WebKit: the SUBSCRIBE popup does not open by itself within 20 s @webkit": {
+   "state": "fail",
+   "kind": "target"
+  },
+  "webkit-iphone :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [CON] /podcast lists episodes in WebKit @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [RWD] the experience loads in WebKit @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  },
+  "webkit-iphone :: specs/browser/smoke.webkit.spec.mjs :: webkit smoke > [VIS] the hero wordmark stays inside the viewport on WebKit iPhone @webkit": {
+   "state": "pass",
+   "kind": "guard"
+  }
+ }
+}

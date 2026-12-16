@@ -1,7 +1,30 @@
-import { DEFAULT } from '@react-three/fiber/dist/declarations/src/core/utils';
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
+import { color, accentTint, typeRoles, grid } from './src/styles/tokens';
+import { DURATION, EASE_POINTS, motionCssVariables } from './src/motion/tokens';
+import {
+  COARSE_POINTER_QUERY,
+  COMPACT_HEIGHT_QUERY,
+  DESKTOP_TREE_QUERY,
+  PHONE_TREE_QUERY,
+  PHONE_SCALED_QUERY,
+  SHORT_NARROW_QUERY,
+  SHORT_WIDE_QUERY,
+  WIDTH_CLASS_QUERY,
+} from './src/styles/device-classes';
 
+// Motion tokens (MOT-08, src/motion/tokens.ts): --dur-* / --ease-* on :root, and duration-<token> / ease-<token>
+// utilities that read them, so CSS transitions play the same durations and curves as GSAP and motion.
+const motionDurations = Object.fromEntries([...Object.keys(DURATION), 'page'].map((n) => [n, `var(--dur-${n})`]));
+const motionEases = Object.fromEntries([...Object.keys(EASE_POINTS), 'linear'].map((n) => [`token-${n}`, `var(--ease-${n})`]));
+
+// Colours, font roles, type roles and the grid come from src/styles/tokens.ts (VIS-02). theme.colors REPLACES
+// Tailwind's palette (theme.extend would keep it: red-600 would silently fall back to #dc2626), so a colour that is
+// not a token has no utility. The markdown palette (md-*) is CSS-only.
 const config: Config = {
+  // CON-15 A7: hover variants only where the primary pointer can hover ((hover: hover) and (pointer: fine)), so a tap
+  // on a touch screen never leaves a hover state behind; hand-written :hover rules: scripts/postcss-hover-media.js.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -10,23 +33,64 @@ const config: Config = {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
+    colors: {
+      transparent: 'transparent',
+      current: 'currentColor',
+      inherit: 'inherit',
+      ...color,
+      'accent-tint': accentTint,
+      // The section theme, tweened per section (tokens.ts themes).
+      background: 'var(--background)',
+      foreground: 'var(--foreground)',
+    },
     extend: {
       screens: {
-        mobile: { max: '768px' },
-        notMobile: { min: '769px' },
+        // The two experiences (RWD-02, src/styles/device-classes.ts): `mobile` is the phone tree (a narrow window or a
+        // short one, so a phone in landscape too), `notMobile` the desktop tree. Same queries as useDeviceProfile.
+        mobile: { raw: PHONE_TREE_QUERY },
+        notMobile: { raw: DESKTOP_TREE_QUERY },
+        // The phone deck where its unit grows (from 600 px wide, an upright tablet): parts whose size follows the
+        // window's width rather than the unit get a box in units here, to keep their phone proportions.
+        phoneScaled: { raw: PHONE_SCALED_QUERY },
+        // Window size classes, without overlaps, and input (RWD-02, RWD-06).
+        compact: { raw: WIDTH_CLASS_QUERY.compact },
+        medium: { raw: WIDTH_CLASS_QUERY.medium },
+        expanded: { raw: WIDTH_CLASS_QUERY.expanded },
+        large: { raw: WIDTH_CLASS_QUERY.large },
+        shortScreen: { raw: COMPACT_HEIGHT_QUERY },
+        // The compact-height windows on either side of the original's phone width (device-classes.ts): where its
+        // phone version is the reference, and where it drew its laptop version.
+        shortNarrow: { raw: SHORT_NARROW_QUERY },
+        shortWide: { raw: SHORT_WIDE_QUERY },
+        coarse: { raw: COARSE_POINTER_QUERY },
+        // The site header: one row (logo, the seven sections, the action) from 1200 px on the desktop deck, at the original's sizes, where
+        // the seven fit at 14 px beside the logo and Subscribe; below 700 px its navigation row breaks after the
+        // fourth item (SiteHeader).
+        navRow: { raw: '(min-width: 1200px) and (min-height: 480px)' },
+        navGrid: { raw: '(min-width: 600px) and (max-width: 699.98px) and (min-height: 480px)' },
         tablet: { min: '768px', max: '1540px' },
         middle: { min: '1200px' },
         desktop: { min: '1540px' },
         desktop2k: { min: '1920px' },
         ipad: { min: '500px', max: '768px' },
+        // A wide and short desktop window (1536x730, 1920x960: a laptop screen less the browser's bars) or simply a low
+        // one (1280x720). The desktop deck's lengths follow the width, so a section that fills a 16:10 window is too
+        // tall here; Spectrum closes its gaps. Defined after `large` so that its utilities win over `large:` ones.
+        wideShort: { raw: '(min-width: 1200px) and (min-aspect-ratio: 9/5), (min-width: 1200px) and (max-height: 740px)' },
       },
+      // Font roles (tokens.ts fontRoles): components name a role, never a typeface. FONT_PALETTE picks the faces.
       fontFamily: {
-        xirod: ['var(--font-xirod)'],
-        poppins: ['var(--font-poppins)'],
-        migrena: ['var(--font-migrena)'],
-        tt: ['var(--font-tt)'],
-        oxanium: ['var(--font-oxanium)'],
-        'source-han-sans-cn': ['var(--font-source-han-sans-cn)'],
+        display: ['var(--font-role-display)'],
+        text: ['var(--font-role-text)'],
+        brand: ['var(--font-role-brand)'],
+        'brand-text': ['var(--font-role-brand-text)'],
+        title: ['var(--font-role-title)'],
+        button: ['var(--font-role-button)'],
+        menu: ['var(--font-role-menu)'],
+      },
+      maxWidth: {
+        measure: grid.measure,
+        grid: grid.maxWidth,
       },
       spacing: {
         0.75: '0.1875rem',
@@ -78,57 +142,6 @@ const config: Config = {
         136: '34rem',
         205: '51.25rem',
       },
-      colors: {
-        gray: {
-          200: '#D4D4D4',
-          250: '#B8B8B8',
-          350: '#999999',
-          400: '#9C979D',
-          450: '#797A7D',
-          500: '#7b7b7d',
-          550: '#666666',
-          700: '#444444',
-          750: '#2E2F31',
-          760: '#2F2F2F',
-          770: '#2b2b2b',
-          800: '#222222',
-          900: '#1c1c1c',
-          950: '#121212',
-        },
-        orange: {
-          DEFAULT: '#FFE500',
-          600: '#FF613A',
-        },
-        red: {
-          500: '#BB1212',
-          600: '#C11111',
-          800: '#FF1717',
-        },
-        green: {
-          DEFAULT: '#1EDB8C',
-          600: '#318135',
-        },
-        yellow: {
-          800: '#FFD12C',
-        },
-        cyan: {
-          DEFAULT: '#00DDFF',
-        },
-        blue: {
-          DEFAULT: '#43BBFF',
-          600: '#3A51FF',
-        },
-        purple: {
-          DEFAULT: '#CE3AFF',
-        },
-        background: 'var(--background)',
-        foreground: 'var(--foreground)',
-        'audio-player': 'var(--audio-player)',
-        'audio-content': 'var(--audio-content)',
-        'audio-border': 'var(--audio-border)',
-        'audio-order': 'var(--audio-order)',
-        'audio-desc': 'var(--audio-desc)',
-      },
       lineHeight: {
         3.5: '0.875rem',
         4.5: '1.125rem',
@@ -159,11 +172,68 @@ const config: Config = {
         'move-right': 'move-right 3s linear infinite',
         'fade-in': 'fade-in 1s ease-in-out forwards',
       },
+      transitionDuration: motionDurations,
+      transitionTimingFunction: motionEases,
       fontSize: {
         ss: '0.625rem',
+        // The nine type roles (tokens.ts typeRoles; guide: docs/design-tokens.md).
+        ...Object.fromEntries(
+          Object.keys(typeRoles).map((k) => [k, [`var(--type-${k})`, { lineHeight: `var(--type-${k}-lh)` }]]),
+        ),
+        // Reading sizes of the content pages (news, podcast), all derived from --read-body (globals.css): 16 px body
+        // on phones, growing about 1.3x from 1440 to 2560 px. Captions stay at 12 px or more.
+        read: ['var(--read-body)', { lineHeight: '1.7' }],
+        'read-sm': ['calc(var(--read-body) * 0.875)', { lineHeight: '1.6' }],
+        'read-xs': ['calc(var(--read-body) * 0.75)', { lineHeight: '1.5' }],
+        'read-lg': ['calc(var(--read-body) * 1.25)', { lineHeight: '1.4' }],
       },
     },
   },
-  plugins: [],
+  // Tailwind's own .container (breakpoint max-widths) is replaced by the grid container below.
+  corePlugins: { container: false },
+  plugins: [
+    // Motion tokens (MOT-08) on :root.
+    plugin(({ addBase }) => addBase({ ':root': motionCssVariables() })),
+    // The page grid (tokens.ts grid): .container = 1280 px max content width with fluid margins; .grid-12 = 12
+    // columns with 24 px gutters. Both in px and vw, so they hold under the experience's viewport-scaled rem.
+    plugin(({ addComponents }) => {
+      addComponents({
+        '.container': {
+          width: '100%',
+          maxWidth: `calc(var(--grid-max) + 2 * var(--grid-margin))`,
+          marginInline: 'auto',
+          paddingInline: 'var(--grid-margin)',
+        },
+        '.grid-12': {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(var(--grid-columns), minmax(0, 1fr))',
+          columnGap: 'var(--grid-gutter)',
+        },
+      });
+    }),
+    // Touch targets (RWD-06), in px so they never shrink with a scaled unit, and only on coarse pointers (the mouse
+    // layout is unchanged). `tap`: the box is at least 44x44 (pair it with flex or inline-flex and centring).
+    // `tap-area`: the box keeps its size and a centred ::before grows the hit area to at least 44x44, for icons and
+    // links whose box must not move; it takes ::before, so the element must not use it already, and the element must
+    // be positioned (relative, absolute or fixed): the utility does not set position, so it never overrides one.
+    plugin(({ addUtilities }) => {
+      addUtilities({
+        '.tap': { [`@media ${COARSE_POINTER_QUERY}`]: { minHeight: '44px', minWidth: '44px' } },
+        '.tap-area': {
+          [`@media ${COARSE_POINTER_QUERY}`]: {
+            '&::before': {
+              content: "''",
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              width: 'max(100%, 44px)',
+              height: 'max(100%, 44px)',
+              transform: 'translate(-50%, -50%)',
+            },
+          },
+        },
+      });
+    }),
+  ],
 };
 export default config;

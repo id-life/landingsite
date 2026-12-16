@@ -1,22 +1,26 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Html, useProgress } from '@react-three/drei';
-import { useAtomValue } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { isLoadingUIAtom } from '@/atoms/geo';
 import { modelLoadingItemAtom } from '@/atoms/twin';
-import { useGA } from '@/hooks/useGA';
+import { track } from '@/lib/analytics/track';
+import { DURATION, EASE } from '@/motion/tokens';
 
 export default function Loader() {
   const { progress, item, active } = useProgress();
   const isLoadingUI = useAtomValue(isLoadingUIAtom);
-  const loadingItem = useAtomValue(modelLoadingItemAtom);
-  const timestampRef = useRef(Date.now());
-  const [maxProgress, setMaxProgress] = useState(0);
+  const [loadingItem, setLoadingItem] = useAtom(modelLoadingItemAtom);
+  // The bar never moves back: the furthest progress seen, kept in a ref. This loader is the twin canvas's Suspense
+  // fallback, so it mounts again every time the Views suspend; it used to copy progress into state from an effect,
+  // and every remount then set state during the canvas's commit. When the Views suspended and resumed in quick
+  // succession after an avatar switch, those updates passed React's limit of 50 nested updates and the page crashed
+  // (React error #185, found by the press-every-control sweep after pressing the C01 to C03 avatars).
+  const maxProgressRef = useRef(0);
   const isLoaded = useMemo(() => progress === 100 && !active, [active, progress]);
-  const { trackEvent } = useGA();
 
   const fillRef = useRef(null);
   const inverseTextRef = useRef(null);
@@ -24,33 +28,33 @@ export default function Loader() {
   useEffect(() => {
     if (!isLoadingUI) return;
     if (!isLoaded) return;
-    if (!loadingItem[0] || !loadingItem[1]) return;
-    const diff = Date.now() - timestampRef.current;
-    trackEvent({ name: loadingItem[0], label: diff.toString(), twin_type: loadingItem[1] });
-  }, [isLoaded, isLoadingUI, loadingItem, trackEvent]);
-
-  useEffect(() => {
-    setMaxProgress((state) => (state > progress ? state : progress));
-  }, [progress]);
+    if (!loadingItem) return;
+    const { view, model, at } = loadingItem;
+    track('twin_model_ready', { model, view, load_ms: Math.round(performance.now() - at) });
+    setLoadingItem(null);
+  }, [isLoaded, isLoadingUI, loadingItem, setLoadingItem]);
 
   useGSAP(() => {
     if (!fillRef.current || !inverseTextRef.current) return;
+    // drei's progress is 0/0 (NaN) or out of range at the start of a batch; only a real advance moves the bar.
+    if (Number.isFinite(progress)) maxProgressRef.current = Math.min(100, Math.max(maxProgressRef.current, progress));
+    const maxProgress = maxProgressRef.current;
     gsap.to(fillRef.current, {
       width: `${maxProgress}%`,
-      duration: 1,
-      ease: 'none',
+      duration: DURATION.camera,
+      ease: EASE.linear,
     });
     gsap.to(inverseTextRef.current, {
       clipPath: `inset(0 ${100 - maxProgress}% 0 0)`,
-      duration: 1,
-      ease: 'none',
+      duration: DURATION.camera,
+      ease: EASE.linear,
     });
   }, [progress]);
 
   return (
     <Html center>
-      <div className="relative h-12 w-44">
-        <div className="loading-text absolute flex h-full w-full items-center justify-center text-[2rem]/[2.5rem] font-semibold text-red-600">
+      <div className="relative h-[calc(var(--t)*3)] w-[calc(var(--t)*11)]">
+        <div className="loading-text absolute flex h-full w-full items-center justify-center text-[2rem]/[2.5rem] font-semibold text-accent">
           Loading...
         </div>
         <div
@@ -60,7 +64,7 @@ export default function Loader() {
         >
           Loading...
         </div>
-        <div ref={fillRef} className="absolute z-20 h-full w-0 bg-red-600"></div>
+        <div ref={fillRef} className="absolute z-20 h-full w-0 bg-accent"></div>
       </div>
     </Html>
   );

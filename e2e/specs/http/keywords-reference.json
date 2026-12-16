@@ -1,0 +1,229 @@
+{
+ "about": "His site's keywords meta per address of his sitemap (specs/http/owner-keywords.spec.mjs holds a build to them), taken in reference mode (IDLIFE_KEYWORDS_REFERENCE=<file>) on the original.",
+ "measured": {
+  "date": "2026-11-19",
+  "site": "http://127.0.0.1:4540"
+ },
+ "pages": {
+  "/": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/portfolio": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/spectrum": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/spectrum/disease-management": {
+   "status": 200,
+   "keywords": "curable diseases,manageable diseases,disease management status,disease cure status,disease wikipedia,疾病百科,可治愈疾病列表,可控制疾病列表"
+  },
+  "/spectrum/influence-network": {
+   "status": 200,
+   "keywords": "长寿,长寿影响力,长寿领域领军人物,长寿领域人物关系,长寿领域核心人物,longevity,longevity influencer,longevity mentor,longevity leaders,longevity key opinion leaders,longevity key people"
+  },
+  "/digitaltwin": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/presence": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/insights": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/connect": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/podcast": {
+   "status": 200,
+   "keywords": "Longevity,Health,Science,Tech,Investment,Biotech,长寿,健康,科技,投资,生物科技"
+  },
+  "/podcast?c=lt": {
+   "status": 200,
+   "keywords": "Behind the Scenes,Rabbit Hole,Random Thoughts,General Knowledge,Team Chat,幕后故事,兔子洞,奇思妙想,知识分享,团队闲聊"
+  },
+  "/news": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/news/immortal-dragons-news-and-updates": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/news/immortal-dragons-milestones-and-portfolio": {
+   "status": 200,
+   "keywords": "Longevity,anti-aging,life extension,investment fund,innovation,biotech,pharmaceutical,healthcare,Immortal Dragons"
+  },
+  "/podcast/54": {
+   "status": 200,
+   "keywords": "女性,避孕药,主角,上帝,女权,故事,身体,历史,科研,医生,女权运动,自然规律,哈佛大学,心理暗示,生物科技,创业公司,创业团队,创业项目"
+  },
+  "/podcast/55": {
+   "status": 200,
+   "keywords": "孕激素,风险,黄体酮,月经,子宫,卵子,女性,避孕药,排卵,卵巢,血栓,副作用,试管婴儿,避孕效果,雄激素作用,激素成分,科学机制,科学原理"
+  },
+  "/podcast/56": {
+   "status": 200,
+   "keywords": "寿命,时钟,标志物,生物学,测量,小鼠,个体,实验室,论文,干预措施,生物标志物,可重复性,诊断方法,科学研究,临床参数,干预研究,临床干预,预测模型"
+  },
+  "/podcast/47": {
+   "status": 200,
+   "keywords": "伟哥, ED, 希蒂娜菲, PDE5抑制剂, 性健康, 副作用, 性生活, 药物效果, 市场营销, 生活方式药物, 药物评测, 硬度评分, 体感度, 延迟度, 生物学原理, 心理影响, 健康和长寿, 二合一药物, 社交媒体反馈, 市场需求, 市场监管, 副作用评估, 男性健康, 心理状态, 运动和健康"
+  },
+  "/podcast/46": {
+   "status": 200,
+   "keywords": "长寿, 衰老研究, SENS基金会, 健康寿命, 损伤修复, 新陈代谢, 预防医学, 干细胞疗法, 热量限制, 雷帕霉素, 老年医学, 血液生物标志物, 长寿逃逸速度, 科学创新, 生物医学, 衰老疾病, 临床试验, 基因组, 抗衰老药物, 医学突破, 细胞丧失, 细胞修复, 科学投资, 长寿革命, 公众认知, 未来医疗"
+  },
+  "/podcast/45": {
+   "status": 200,
+   "keywords": "低温保存,防冻保护剂,玻璃化,杜瓦瓶,复苏条件"
+  },
+  "/podcast/44": {
+   "status": 200,
+   "keywords": "人体低温保存,生命延长,神经连接,长寿逃逸速度"
+  },
+  "/podcast/43": {
+   "status": 200,
+   "keywords": "雷帕霉素, 减缓衰老, 健康稳态网络, 个性化抗衰"
+  },
+  "/podcast/42": {
+   "status": 200,
+   "keywords": "衰老理论理论辩论, 程序化衰老, 基因程序"
+  },
+  "/podcast/41": {
+   "status": 200,
+   "keywords": "7-酮胆固醇,巨噬细胞泡沫化,动脉粥样硬化,分子清道夫疗法"
+  },
+  "/podcast/40": {
+   "status": 200,
+   "keywords": "组织工程,器官替换,身体所有权与伦理,公众对话"
+  },
+  "/podcast/32": {
+   "status": 200,
+   "keywords": "生物医疗创业, Y Combinator投资逻辑, 从研究者到投资人, 技术转化"
+  },
+  "/podcast/31": {
+   "status": 200,
+   "keywords": "人体冷冻保存,生物停滞（biostasis）,现场移动手术室,法律与伦理边界"
+  },
+  "/podcast/11": {
+   "status": 200,
+   "keywords": "基因选择,遗传力（heritability）,多基因评分（polygenic score）,预测市场"
+  },
+  "/podcast/10": {
+   "status": 200,
+   "keywords": "生物年龄时钟,戈姆佩茨定律,个体衰老速率差异,模式生物验证"
+  },
+  "/podcast/9": {
+   "status": 200,
+   "keywords": "病原体控制假说"
+  },
+  "/podcast/8": {
+   "status": 200,
+   "keywords": "长寿逃逸速度（longevity escape velocity）,激进长寿主义,抗衰策略分阶段,社会伦理挑战"
+  },
+  "/podcast/7": {
+   "status": 200,
+   "keywords": "表观遗传时钟,抗衰干预措施,生物标志物,个性化组合疗法"
+  },
+  "/podcast/6": {
+   "status": 200,
+   "keywords": "全身替换（whole body replacement）,克隆与基因编辑,脑皮层抑制,“替换而非修复”投资理念"
+  },
+  "/podcast/53": {
+   "status": 200,
+   "keywords": "抗衰老, 健康, 生理年龄, 负利, 自我管理, 游戏化, 复利, 生物黑客, 内在奖励, 长寿逃逸速度, 去中心化, 社会竞争, 内心探索, 积极心理学, 即时反馈, 长期收益, 自我提升, 游戏设计, 科技进步, 生命科学, 生活方式, 健康知识, DNA甲基化测试, 科学家, 生物医学, 生理学"
+  },
+  "/podcast/52": {
+   "status": 200,
+   "keywords": "生物编程, 基因组, 生命延续, 高度可编程, 人工智能, 细胞生物学, 数字反馈, 算法, 身体控制, 量化, 生物工程, 衰老, 科技进步, 健康监测, DNA, 未来科技, 微观编程, 生物学, 健康管理, 环境控制, 自我意识, 生态系统, 地球工程, 量化健康, 人工智能应用, 科学革命, 生物多样性"
+  },
+  "/podcast/51": {
+   "status": 200,
+   "keywords": "零主义,第一性原理,人类适应性,抑郁现实主义,进化与特质"
+  },
+  "/podcast/50": {
+   "status": 200,
+   "keywords": "自我意识降级,算法决策,自律,认知能力周期性"
+  },
+  "/podcast/49": {
+   "status": 200,
+   "keywords": "冒险与探索,语言与进化,Zeroism 第零性原理,自我意识辩论,意识缺陷与适应"
+  },
+  "/podcast/48": {
+   "status": 200,
+   "keywords": "Blueprint 算法,自我意识降级,虚拟角色对话,自由与选择权,哲学反驳与体验机器"
+  },
+  "/podcast/30": {
+   "status": 200,
+   "keywords": "三毛滴虫感染,罗硝唑抗虫治疗,肠道菌群失调,显微镜实时监测,反复呕吐与拉稀"
+  },
+  "/podcast/29": {
+   "status": 200,
+   "keywords": "喜马拉雅收购案,腾讯音乐股权置换,估值与融资对比,优先股与Cap Table复杂性,投资人与创始人收益分配"
+  },
+  "/podcast/28": {
+   "status": 200,
+   "keywords": "动态内存修改,虚拟机权限与映射,存档文件结构解析,EasySave3（ES3）格式,Cheat Engine调试流程"
+  },
+  "/podcast/27": {
+   "status": 200,
+   "keywords": "Bryan Johnson,Blueprint Protocol,对话录形式,激进抗衰实践,个人哲学探讨"
+  },
+  "/podcast/23": {
+   "status": 200,
+   "keywords": "地产泡沫对比,土地市场化 vs. 垄断,核心区与次级市场,日本失落三十年借鉴,政府财政动机"
+  },
+  "/podcast/22": {
+   "status": 200,
+   "keywords": "老道消息公众号,中文互联网早期史,自媒体融资浪潮,文章下架现象,创投与科技人文"
+  },
+  "/podcast/21": {
+   "status": 200,
+   "keywords": "中,美,日三国健身文化,私教课体验,力量训练心得,健身房选择指南,科学化训练方法"
+  },
+  "/podcast/20": {
+   "status": 200,
+   "keywords": "康复训练流程,骨科手术后恢复,三甲医院康复科评估,物理治疗 vs. 运动疗法,医保报销与实操"
+  },
+  "/podcast/19": {
+   "status": 200,
+   "keywords": "运动白痴转变,身体强化实践,多样化运动尝试,现代生活久坐问题,身心平衡发展"
+  },
+  "/podcast/18": {
+   "status": 200,
+   "keywords": "猫咪抑郁症状,躯体化行为,抗抑郁药物验证,行为学护理,应激与环境适应"
+  },
+  "/podcast/17": {
+   "status": 200,
+   "keywords": "生活方式干预,助眠器械,化学补剂,心身疗法,个人体感统计"
+  },
+  "/podcast/16": {
+   "status": 200,
+   "keywords": "硅谷未监管人体实验,社区评论回应,技术伦理争议,生物工程前沿,舆论与专业分歧"
+  },
+  "/podcast/15": {
+   "status": 200,
+   "keywords": "美国日常文化,枪支社会现状,校园与社区安全,毒品泛滥,移民与卷文化"
+  },
+  "/podcast/14": {
+   "status": 200,
+   "keywords": "城市漫步（City Walk），北京边缘体验，小众路线探索，人文景观观察，社区氛围感知"
+  },
+  "/podcast/13": {
+   "status": 200,
+   "keywords": "自我威胁机制,情绪失控场景,社会连带压力,心理阈值崩溃,反应型愤怒"
+  },
+  "/podcast/12": {
+   "status": 200,
+   "keywords": "白熊效应,力的方向与大小,运动心理学,情绪自控,技术–心态联动"
+  }
+ }
+}

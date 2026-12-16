@@ -1,0 +1,24 @@
+{
+  "generatedBy": "scripts/build-cjk-subset.mjs",
+  "sources": {
+    "500": {
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/6c709ca72d3d7c46ab42ebecc1a26e7d69595a37/SubsetOTF/CN/SourceHanSansCN-Medium.otf",
+      "sha256": "a94e558a2fe972bee4f46bce0843abff37063fd68c33f1e7d9058f6f09432b01"
+    },
+    "700": {
+      "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/6c709ca72d3d7c46ab42ebecc1a26e7d69595a37/SubsetOTF/CN/SourceHanSansCN-Bold.otf",
+      "sha256": "62383707c086a32f3afd5e293f34c7eff64c7fea31f579fdc6cbe34d920519a6"
+    }
+  },
+  "characters": "不与于人使全关出创加助印命塑字学孪客密寿布恒技投持接播支数文新本术机朽极构桥梁永洞版球生界真码破科突类系结络综网翻老者联衰见解论译谱资赞边连述迹速道重长门闻阵限革龙",
+  "files": {
+    "500": {
+      "bytes": 17516,
+      "sha256": "dd3ec411b4a88a0a833f5d97cb31ff38d6e7f211ef126df5787e11aee230a748"
+    },
+    "700": {
+      "bytes": 17872,
+      "sha256": "e6261839d5fb4da5faaff7e0d10f85f922cb64e0d85524aeb237ea622577dba8"
+    }
+  }
+}

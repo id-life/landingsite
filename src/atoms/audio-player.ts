@@ -1,8 +1,8 @@
 import { atom } from 'jotai';
 import { ValueOf } from '@/constants/config';
 import { AudioDataItem } from '@/apis/types';
-import { trackEvent } from '@/hooks/useGA';
-import { GA_EVENT_NAMES } from '@/constants/ga';
+import { slugId, track } from '@/lib/analytics/track';
+import { reportMediaError } from '@/lib/report';
 
 export const PlayList = {
   MUSIC: 'music',
@@ -19,6 +19,13 @@ export const PlayMode = {
 } as const;
 export type PlayModeKey = ValueOf<typeof PlayMode>;
 
+/** Who started playback: the player's own control (toggle), a first interaction, or the next track (auto). */
+export const PLAY_TRIGGER = { AUTO: 'auto', INTERACT: 'interact', TOGGLE: 'toggle' } as const;
+
+function trackMusicPlay(music: AudioDataItem | null | undefined) {
+  track('music_play', { track_id: music?.id != null ? String(music.id) : slugId(music?.title), trigger: 'user' });
+}
+
 export type PlayPodcastKey = Exclude<PlayListKey, 'music'>;
 
 export const currentPlayListAtom = atom<PlayListKey>(PlayList.MUSIC);
@@ -33,6 +40,11 @@ export const musicListAtom = atom<AudioDataItem[]>([]);
 export const podcastIDAtom = atom<AudioDataItem[]>([]);
 export const podcastLTAtom = atom<AudioDataItem[]>([]);
 export const hasInteractedAtom = atom<boolean>(false);
+/**
+ * Whether the player list may be fetched: set when the visitor shows intent (points at, focuses or presses the
+ * player, or opens its playlist). The list is 1.3 MB uncompressed and nothing on screen needs it before then.
+ */
+export const audioListRequestedAtom = atom<boolean>(false);
 
 export const playlistAtom = atom<AudioDataItem[]>([]);
 
@@ -87,22 +99,24 @@ export const audioControlsAtom = atom(
         set(playModeAtom, value);
         break;
       case AUDIO_DISPATCH.TOGGLE_PLAY:
-        if (!isPlaying) {
-          trackEvent({ name: GA_EVENT_NAMES.MUSIC_AUTO_PLAY, label: currentMusic?.title, music_play_type: value });
-        }
+        // The visitor pressed play (DATA-11: music_play only for visitor-started playback, not every PLAY). Same test
+        // as togglePlayAtom: a press while the track is still loading pauses it and is not a play.
+        if (audioRef && currentMusic && audioRef.paused && !isPlaying) trackMusicPlay(currentMusic);
         set(togglePlayAtom);
         break;
       case AUDIO_DISPATCH.PLAY:
         if (audioRef) {
+          // The control shows the visitor's intent at once; a refused or interrupted play() puts it back.
+          set(currentPlayStatusAtom, true);
+          retryIfFailed(audioRef);
           audioRef
             .play()
             .then(() => {
-              trackEvent({ name: GA_EVENT_NAMES.MUSIC_AUTO_PLAY, label: currentMusic?.title, music_play_type: value });
-              set(currentPlayStatusAtom, true);
+              if (value === PLAY_TRIGGER.TOGGLE) trackMusicPlay(currentMusic);
             })
             .catch((error) => {
-              console.log('error: ', error);
-              set(currentPlayStatusAtom, false);
+              reportMediaError(error, { area: 'media', component: 'site_player' });
+              onPlayRejected(audioRef, set);
             });
         }
         break;
@@ -223,6 +237,20 @@ export const determineNextTrackAtom = atom(null, (get, set) => {
   return null;
 });
 
+/**
+ * play() was refused (no gesture), interrupted by a pause before it started (the visitor pausing), or the file
+ * could not be loaded. Either way the control follows the element: a file that failed leaves the element unpaused
+ * but unable to play, so its error counts as stopped.
+ */
+function onPlayRejected(audio: HTMLAudioElement, set: (atom: typeof currentPlayStatusAtom, value: boolean) => void) {
+  if (audio.paused || audio.error) set(currentPlayStatusAtom, false);
+}
+
+/** A file that failed to load is fetched again by the next play: an element keeps its error until load() is called. */
+function retryIfFailed(audio: HTMLAudioElement) {
+  if (audio.error) audio.load();
+}
+
 export const togglePlayAtom = atom(null, (get, set) => {
   const isPlaying = get(currentPlayStatusAtom);
   const audioRef = get(audioRefAtom);
@@ -230,18 +258,18 @@ export const togglePlayAtom = atom(null, (get, set) => {
 
   if (!audioRef || !currentAudio) return;
 
-  if (isPlaying) {
+  // Decide by the element, not by currentPlayStatusAtom: a second press while the track is still loading must
+  // pause it (play() flips audio.paused at once; the status used to follow only when playback had started, so
+  // that press called play() again and the toggle was lost).
+  if (!audioRef.paused || isPlaying) {
     audioRef.pause();
     set(currentPlayStatusAtom, false);
   } else {
-    audioRef
-      .play()
-      .then(() => {
-        set(currentPlayStatusAtom, true);
-      })
-      .catch((error) => {
-        console.log('error: ', error);
-        set(currentPlayStatusAtom, false);
-      });
+    set(currentPlayStatusAtom, true);
+    retryIfFailed(audioRef);
+    audioRef.play().catch((error) => {
+      reportMediaError(error, { area: 'media', component: 'site_player' });
+      onPlayRejected(audioRef, set);
+    });
   }
 });

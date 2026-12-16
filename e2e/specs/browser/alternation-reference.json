@@ -1,0 +1,49 @@
+{
+ "routes": {
+  "laptop": {
+   "/": [
+    "Bringing global awareness of longevity",
+    "Catalysing longevity revolution",
+    "Harnessing collective recognition of the significance of Longevity",
+    "Igniting longevity revolution",
+    "Immortal Dragons is a purpose-driven longevity fund",
+    "Setting forth unlimited human healthy lifespan",
+    "加速长寿技术革命",
+    "破解永生密码",
+    "突破衰老科学边界",
+    "解码生命永恒密码",
+    "连接全球创新网络",
+    "重塑人类寿命极限"
+   ],
+   "/connect": []
+  },
+  "phone": {
+   "/": [
+    "Bringing global awareness of longevity",
+    "Catalysing longevity revolution",
+    "Harnessing collective recognition of the significance of Longevity",
+    "Igniting longevity revolution",
+    "Immortal Dragons is a purpose-driven longevity fund",
+    "Setting forth unlimited human healthy lifespan",
+    "加速长寿技术革命",
+    "破解永生密码",
+    "突破衰老科学边界",
+    "解码生命永恒密码",
+    "连接全球创新网络",
+    "重塑人类寿命极限"
+   ],
+   "/connect": [
+    "布",
+    "桥",
+    "梁",
+    "者",
+    "道"
+   ]
+  }
+ },
+ "about": "His site's texts that come and go over 60 s per route and device (specs/browser/owner-1a-alternation.lp.spec.mjs holds a build to them), made in reference mode (IDLIFE_ALT_REFERENCE=<file>) on the original.",
+ "measured": {
+  "date": "2026-11-18",
+  "site": "http://127.0.0.1:4540"
+ }
+}

@@ -1,0 +1,2235 @@
+{
+ "about": "The original's named boxes per section at the windows of a tablet on its side (specs/browser/w1-two-decks.tablet.spec.mjs holds a build to them), made in reference mode (IDLIFE_BOX_REFERENCE=<file>) on the original. Insights is not kept here: its lists come from his API at visit time, so the guard reads his site in the same run (2026-11-21).",
+ "measured": {
+  "date": "2026-11-19",
+  "site": "http://127.0.0.1:4540"
+ },
+ "windows": {
+  "1024x768": {
+   "vision_page": {
+    "vw": 1024,
+    "vh": 768,
+    "boxes": {},
+    "clip": {}
+   },
+   "portfolio_page": {
+    "vw": 1024,
+    "vh": 768,
+    "boxes": {
+     "div|Portfolio": [
+      423.5,
+      195.8,
+      177,
+      38.4
+     ],
+     "img|healthspan.webp": [
+      65.6,
+      266.7,
+      41.6,
+      41.6
+     ],
+     "span|Healthspan Capital": [
+      39.1,
+      330.1,
+      94.5,
+      12.8
+     ],
+     "img|frontier-bio.webp": [
+      153.6,
+      279.5,
+      108.8,
+      16
+     ],
+     "span|Frontier Bio": [
+      178.4,
+      330.1,
+      59.1,
+      12.8
+     ],
+     "img|unlimited.webp": [
+      308.8,
+      266.7,
+      41.6,
+      41.6
+     ],
+     "span|Unlimited Bio": [
+      295.8,
+      330.1,
+      67.5,
+      12.8
+     ],
+     "img|r3.webp": [
+      413.9,
+      275.2,
+      74.7,
+      24.5
+     ],
+     "span|R3 Bio": [
+      435.4,
+      330.1,
+      31.6,
+      12.8
+     ],
+     "img|immune-bridge.webp": [
+      519.5,
+      269.6,
+      106.7,
+      35.7
+     ],
+     "span|Immune Bridge": [
+      534.7,
+      330.1,
+      76.3,
+      12.8
+     ],
+     "img|cyclarity.webp": [
+      641.1,
+      268.3,
+      106.7,
+      38.3
+     ],
+     "span|Cyclarity Therapeutics": [
+      645.3,
+      323.7,
+      98.2,
+      25.6
+     ],
+     "img|kindbio.webp": [
+      768,
+      276.4,
+      96,
+      22.1
+     ],
+     "span|KindBio": [
+      796.8,
+      330.1,
+      38.5,
+      12.8
+     ],
+     "img|mito.webp": [
+      899.2,
+      274.6,
+      76.8,
+      25.8
+     ],
+     "span|Mito Health": [
+      908.2,
+      330.1,
+      58.8,
+      12.8
+     ],
+     "img|kangaroo-biomedical.webp": [
+      34.3,
+      424,
+      104.1,
+      25.6
+     ],
+     "span|Kangaroo Biomedical": [
+      37.3,
+      473,
+      98.2,
+      25.6
+     ],
+     "img|renewal-bio.webp": [
+      162.7,
+      430.3,
+      90.7,
+      13
+     ],
+     "span|Renewal Bio": [
+      177.2,
+      479.4,
+      61.6,
+      12.8
+     ],
+     "img|domayn.webp": [
+      281.6,
+      429.5,
+      96,
+      14.6
+     ],
+     "span|DOMAYN": [
+      307.1,
+      479.4,
+      44.9,
+      12.8
+     ],
+     "img|oisin.webp": [
+      403.2,
+      423.4,
+      96,
+      26.8
+     ],
+     "span|Oisin Biotechnologies": [
+      402.1,
+      473,
+      98.2,
+      25.6
+     ],
+     "img|etheros.webp": [
+      537.1,
+      423.9,
+      71.5,
+      25.8
+     ],
+     "span|Etheros Pharmaceuticals": [
+      523.7,
+      473,
+      98.2,
+      25.6
+     ],
+     "img|longevity.webp": [
+      673.6,
+      416,
+      41.6,
+      41.6
+     ],
+     "span|Longevity. Technology": [
+      645.3,
+      473,
+      98.2,
+      25.6
+     ],
+     "img|vitalia.webp": [
+      795.2,
+      416,
+      41.6,
+      41.6
+     ],
+     "span|Vitalia": [
+      800.1,
+      479.4,
+      31.7,
+      12.8
+     ],
+     "img|eonark.svg": [
+      889.6,
+      426.4,
+      96,
+      20.8
+     ],
+     "span|EONARK": [
+      916.3,
+      479.4,
+      42.5,
+      12.8
+     ],
+     "span|contact@id.life": [
+      465.6,
+      555.1,
+      76.8,
+      10.7
+     ]
+    },
+    "clip": {}
+   },
+   "spectrum_page": {
+    "vw": 1024,
+    "vh": 768,
+    "boxes": {
+     "h1|Spectrum": [
+      21.3,
+      59.7,
+      981.3,
+      23.5
+     ],
+     "h2|Translation & Publishing": [
+      37.3,
+      130.6,
+      215.8,
+      23.8
+     ],
+     "p|翻译与出版": [
+      37.3,
+      158.6,
+      215.8,
+      10.7
+     ],
+     "p|Bio/Acc Manifesto": [
+      21.3,
+      177.8,
+      110,
+      19.2
+     ],
+     "p|The case against death": [
+      21.3,
+      201.2,
+      142.6,
+      19.2
+     ],
+     "p|The Network State": [
+      21.3,
+      224.7,
+      109.3,
+      19.2
+     ],
+     "p|Better With Age": [
+      21.3,
+      248.1,
+      93.5,
+      19.2
+     ],
+     "p|Springer Nature, Frontiers of Longevity ": [
+      21.3,
+      271.6,
+      279.6,
+      19.2
+     ],
+     "h2|Evangelism": [
+      371.5,
+      130.6,
+      102.5,
+      23.8
+     ],
+     "p|布道者": [
+      371.5,
+      158.6,
+      102.5,
+      10.7
+     ],
+     "p|Influence Network": [
+      355.5,
+      177.8,
+      108.2,
+      19.2
+     ],
+     "p|Disease Management": [
+      355.5,
+      201.2,
+      132.9,
+      19.2
+     ],
+     "p|Longevity Trend Radar": [
+      355.5,
+      224.7,
+      135.4,
+      19.2
+     ],
+     "h2|Digital Twin": [
+      705.8,
+      130.6,
+      105.6,
+      23.8
+     ],
+     "p|数字孪生": [
+      705.8,
+      158.6,
+      105.6,
+      10.7
+     ],
+     "p|Access Digital Twin": [
+      689.8,
+      177.8,
+      115.6,
+      19.2
+     ],
+     "h2|Peer Reviews": [
+      37.3,
+      341.3,
+      120.7,
+      23.8
+     ],
+     "p|论文与综述": [
+      166.6,
+      351.3,
+      38,
+      10.7
+     ],
+     "p|Mitochondrial quality control as a centr": [
+      21.3,
+      373.6,
+      312.9,
+      38.4
+     ],
+     "p|Magnesium as a Bioenergetic Checkpoint L": [
+      355.5,
+      373.6,
+      312.9,
+      57.6
+     ],
+     "p|The GLP-1–Mitochondria Axis in Metabolic": [
+      689.8,
+      373.6,
+      289.8,
+      19.2
+     ],
+     "p|Ferroptosis and ovarian senescence: inte": [
+      21.3,
+      439.7,
+      312.9,
+      57.6
+     ],
+     "p|Clonal Mosaicism of Mitochondrial DNA He": [
+      355.5,
+      439.7,
+      312.9,
+      38.4
+     ],
+     "p|Reproducibility-driven clinical translat": [
+      689.8,
+      439.7,
+      312.9,
+      38.4
+     ],
+     "p|Proudly Supporting": [
+      433.7,
+      540.4,
+      96.4,
+      16
+     ],
+     "p|本机构赞助支持": [
+      536.5,
+      540.4,
+      76.3,
+      16
+     ],
+     "img|ardd.png": [
+      64.5,
+      569.2,
+      44.8,
+      29.9
+     ],
+     "img|nakauchi-lab.png": [
+      171.9,
+      569.2,
+      113.4,
+      29.9
+     ],
+     "img|xprize.png": [
+      332.5,
+      574.5,
+      75.6,
+      19.2
+     ],
+     "img|lifespan.png": [
+      465.9,
+      571.3,
+      92.3,
+      25.6
+     ],
+     "img|public-longevity.png": [
+      593.5,
+      569.2,
+      120.4,
+      29.9
+     ],
+     "img|2060-longevity.png": [
+      729.9,
+      571.3,
+      131.1,
+      25.6
+     ],
+     "img|revive-me.png": [
+      909.9,
+      571.3,
+      54.4,
+      25.6
+     ],
+     "img|healthy-longevity.png": [
+      71.4,
+      611.8,
+      30.8,
+      29.9
+     ],
+     "img|vitalist-bay.png": [
+      183.5,
+      614,
+      90.1,
+      25.6
+     ],
+     "img|aging-brain.png": [
+      336.3,
+      611.8,
+      67.9,
+      29.9
+     ],
+     "img|heart-aging.png": [
+      478,
+      611.8,
+      67.9,
+      29.9
+     ],
+     "img|brain-resilience.png": [
+      621.1,
+      611.8,
+      65.2,
+      29.9
+     ],
+     "img|cornerstone.png": [
+      729.9,
+      619.8,
+      131.1,
+      13.9
+     ],
+     "img|beyond-tomorrow.png": [
+      892.6,
+      621.4,
+      89,
+      10.7
+     ],
+     "img|hackaging.png": [
+      48.5,
+      664.1,
+      76.7,
+      10.7
+     ],
+     "img|biohackerdao.png": [
+      175.8,
+      654.5,
+      105.5,
+      29.9
+     ],
+     "img|vitalism.png": [
+      332.7,
+      658.7,
+      75.2,
+      21.3
+     ],
+     "img|longevity-science.png": [
+      473.1,
+      656.6,
+      77.8,
+      25.6
+     ],
+     "img|sundial-initiative.webp": [
+      604.8,
+      656.6,
+      97.7,
+      25.6
+     ],
+     "img|time-pie.png": [
+      737.4,
+      654.5,
+      116,
+      29.9
+     ]
+    },
+    "clip": {}
+   },
+   "engagement_page": {
+    "vw": 1024,
+    "vh": 768,
+    "boxes": {
+     "dot|0": [
+      959.1,
+      324.4,
+      5.1,
+      5.1
+     ],
+     "dot|1": [
+      896,
+      403.3,
+      5.1,
+      5.1
+     ],
+     "dot|2": [
+      884.2,
+      478.4,
+      5.1,
+      5.1
+     ],
+     "dot|3": [
+      115.4,
+      425.8,
+      5.1,
+      5.1
+     ],
+     "dot|4": [
+      20.8,
+      294.4,
+      5.1,
+      5.1
+     ],
+     "dot|5": [
+      470.2,
+      223.1,
+      5.1,
+      5.1
+     ],
+     "dot|6": [
+      533.3,
+      181.7,
+      5.1,
+      5.1
+     ],
+     "dot|7": [
+      505.7,
+      264.4,
+      5.1,
+      5.1
+     ],
+     "dot|book-0": [
+      588.5,
+      283.1,
+      5.1,
+      5.1
+     ],
+     "dot|book-1": [
+      44.4,
+      350.7,
+      5.1,
+      5.1
+     ],
+     "dot|sponsor-0": [
+      466.3,
+      204.3,
+      5.1,
+      5.1
+     ],
+     "dot|sponsor-1": [
+      -0.9,
+      316.9,
+      5.1,
+      5.1
+     ],
+     "dot|sponsor-2": [
+      698.9,
+      369.5,
+      5.1,
+      5.1
+     ],
+     "img|montenegro.webp": [
+      564.9,
+      279.3,
+      14.9,
+      14.9
+     ],
+     "img|uk.webp": [
+      442.7,
+      196.7,
+      14.9,
+      14.9
+     ],
+     "img|uae.webp": [
+      683.2,
+      354.4,
+      14.9,
+      14.9
+     ],
+     "p|Shanghai, China": [
+      967,
+      320.6,
+      63.4,
+      12.8
+     ],
+     "p|Chiang Mai, Thailand": [
+      903.9,
+      399.4,
+      82.5,
+      12.8
+     ],
+     "p|Singapore": [
+      892,
+      474.5,
+      40.3,
+      12.8
+     ],
+     "p|Roatan, Honduras": [
+      123.3,
+      422,
+      71.2,
+      12.8
+     ],
+     "p|Berkeley, USA": [
+      28.7,
+      290.5,
+      56.3,
+      12.8
+     ],
+     "p|London, UK": [
+      478.1,
+      219.2,
+      45.7,
+      12.8
+     ],
+     "p|Copenhagen, Denmark": [
+      541.2,
+      177.9,
+      90.6,
+      12.8
+     ],
+     "p|Aix-En-Provence, France": [
+      513.6,
+      260.5,
+      98.3,
+      12.8
+     ],
+     "p|Lustica Bay, Montenegro": [
+      596.4,
+      279.3,
+      99.3,
+      12.8
+     ],
+     "p|Los Angeles, USA": [
+      52.3,
+      346.9,
+      69.1,
+      12.8
+     ],
+     "p|Oxford, UK": [
+      474.2,
+      200.4,
+      43.3,
+      12.8
+     ],
+     "p|San Francisco, USA": [
+      7,
+      313.1,
+      75.9,
+      12.8
+     ],
+     "p|Abu Dhabi, UAE": [
+      706.8,
+      365.6,
+      61.5,
+      12.8
+     ]
+    },
+    "clip": {
+     "p|Shanghai, China": 1
+    }
+   },
+   "twin_page": {
+    "vw": 1024,
+    "vh": 768,
+    "boxes": {
+     "img|twin-bg.svg": [
+      0,
+      0,
+      1024,
+      768
+     ],
+     "img|title-page.svg": [
+      21.3,
+      85.3,
+      964,
+      385.6
+     ],
+     "p|- High-Precision Digital Twin Model Crea": [
+      685.8,
+      661.4,
+      274.2,
+      12.8
+     ],
+     "p|- Predictive Models": [
+      685.8,
+      674.2,
+      274.2,
+      12.8
+     ],
+     "p|- Long-Term Health Tracking & Personaliz": [
+      685.8,
+      687,
+      274.2,
+      12.8
+     ],
+     "p|- Progressive Digital Twin Refinement & ": [
+      685.8,
+      699.7,
+      274.2,
+      12.8
+     ],
+     "p|高精度数字孪生/AI预测克隆体/健康跟踪与个性化指导/持续升级和优化": [
+      685.8,
+      712.5,
+      274.2,
+      12.8
+     ],
+     "img|title-clone-03.svg": [
+      -682.6,
+      136.5,
+      720,
+      192.8
+     ]
+    },
+    "clip": {
+     "img|title-clone-03.svg": 1
+    }
+   },
+   "connect_page": {
+    "vw": 1024,
+    "vh": 768,
+    "boxes": {},
+    "clip": {}
+   }
+  },
+  "1180x820": {
+   "vision_page": {
+    "vw": 1180,
+    "vh": 820,
+    "boxes": {},
+    "clip": {}
+   },
+   "portfolio_page": {
+    "vw": 1180,
+    "vh": 820,
+    "boxes": {
+     "div|Portfolio": [
+      488,
+      193.1,
+      204,
+      44.3
+     ],
+     "img|healthspan.webp": [
+      75.6,
+      274.8,
+      47.9,
+      47.9
+     ],
+     "span|Healthspan Capital": [
+      45,
+      347.9,
+      109,
+      14.8
+     ],
+     "img|frontier-bio.webp": [
+      177,
+      289.5,
+      125.4,
+      18.4
+     ],
+     "span|Frontier Bio": [
+      205.6,
+      347.9,
+      68.2,
+      14.8
+     ],
+     "img|unlimited.webp": [
+      355.8,
+      274.8,
+      47.9,
+      47.9
+     ],
+     "span|Unlimited Bio": [
+      340.9,
+      347.9,
+      77.9,
+      14.8
+     ],
+     "img|r3.webp": [
+      476.9,
+      284.6,
+      86,
+      28.3
+     ],
+     "span|R3 Bio": [
+      501.7,
+      347.9,
+      36.5,
+      14.8
+     ],
+     "img|immune-bridge.webp": [
+      598.6,
+      278.2,
+      122.9,
+      41.2
+     ],
+     "span|Immune Bridge": [
+      616.1,
+      347.9,
+      87.9,
+      14.8
+     ],
+     "img|cyclarity.webp": [
+      738.7,
+      276.7,
+      122.9,
+      44.2
+     ],
+     "span|Cyclarity Therapeutics": [
+      743.6,
+      340.5,
+      113.1,
+      29.5
+     ],
+     "img|kindbio.webp": [
+      885,
+      286,
+      110.6,
+      25.5
+     ],
+     "span|KindBio": [
+      918.1,
+      347.9,
+      44.3,
+      14.8
+     ],
+     "img|mito.webp": [
+      1036.2,
+      283.9,
+      88.5,
+      29.7
+     ],
+     "span|Mito Health": [
+      1046.5,
+      347.9,
+      67.8,
+      14.8
+     ],
+     "img|kangaroo-biomedical.webp": [
+      39.6,
+      456.1,
+      119.9,
+      29.5
+     ],
+     "span|Kangaroo Biomedical": [
+      43,
+      512.6,
+      113.1,
+      29.5
+     ],
+     "img|renewal-bio.webp": [
+      187.4,
+      463.3,
+      104.5,
+      15
+     ],
+     "span|Renewal Bio": [
+      204.2,
+      520,
+      71,
+      14.8
+     ],
+     "img|domayn.webp": [
+      324.5,
+      462.4,
+      110.6,
+      16.8
+     ],
+     "span|DOMAYN": [
+      353.9,
+      520,
+      51.8,
+      14.8
+     ],
+     "img|oisin.webp": [
+      464.6,
+      455.4,
+      110.6,
+      30.9
+     ],
+     "span|Oisin Biotechnologies": [
+      463.4,
+      512.6,
+      113.1,
+      29.5
+     ],
+     "img|etheros.webp": [
+      618.9,
+      455.9,
+      82.3,
+      29.8
+     ],
+     "span|Etheros Pharmaceuticals": [
+      603.5,
+      512.6,
+      113.1,
+      29.5
+     ],
+     "img|longevity.webp": [
+      776.2,
+      446.8,
+      47.9,
+      47.9
+     ],
+     "span|Longevity. Technology": [
+      743.6,
+      512.6,
+      113.1,
+      29.5
+     ],
+     "img|vitalia.webp": [
+      916.3,
+      446.8,
+      47.9,
+      47.9
+     ],
+     "span|Vitalia": [
+      922,
+      520,
+      36.6,
+      14.8
+     ],
+     "img|eonark.svg": [
+      1025.1,
+      458.8,
+      110.6,
+      24
+     ],
+     "span|EONARK": [
+      1055.9,
+      520,
+      49,
+      14.8
+     ],
+     "span|contact@id.life": [
+      536.5,
+      607.2,
+      88.5,
+      12.3
+     ]
+    },
+    "clip": {}
+   },
+   "spectrum_page": {
+    "vw": 1180,
+    "vh": 820,
+    "boxes": {
+     "h1|Spectrum": [
+      24.6,
+      68.8,
+      1130.8,
+      27
+     ],
+     "h2|Translation & Publishing": [
+      43,
+      148.9,
+      215.8,
+      23.8
+     ],
+     "p|翻译与出版": [
+      43,
+      177.6,
+      215.8,
+      12.3
+     ],
+     "p|Bio/Acc Manifesto": [
+      24.6,
+      199.7,
+      110,
+      19.2
+     ],
+     "p|The case against death": [
+      24.6,
+      223.8,
+      142.6,
+      19.2
+     ],
+     "p|The Network State": [
+      24.6,
+      247.9,
+      109.3,
+      19.2
+     ],
+     "p|Better With Age": [
+      24.6,
+      272,
+      93.5,
+      19.2
+     ],
+     "p|Springer Nature, Frontiers of Longevity ": [
+      24.6,
+      296.1,
+      279.6,
+      19.2
+     ],
+     "h2|Evangelism": [
+      428.1,
+      148.9,
+      102.5,
+      23.8
+     ],
+     "p|布道者": [
+      428.1,
+      177.6,
+      102.5,
+      12.3
+     ],
+     "p|Influence Network": [
+      409.7,
+      199.7,
+      108.2,
+      19.2
+     ],
+     "p|Disease Management": [
+      409.7,
+      223.8,
+      132.9,
+      19.2
+     ],
+     "p|Longevity Trend Radar": [
+      409.7,
+      247.9,
+      135.4,
+      19.2
+     ],
+     "h2|Digital Twin": [
+      813.3,
+      148.9,
+      105.6,
+      23.8
+     ],
+     "p|数字孪生": [
+      813.3,
+      177.6,
+      105.6,
+      12.3
+     ],
+     "p|Access Digital Twin": [
+      794.9,
+      199.7,
+      115.6,
+      19.2
+     ],
+     "h2|Peer Reviews": [
+      43,
+      371.8,
+      120.7,
+      23.8
+     ],
+     "p|论文与综述": [
+      173.6,
+      380.8,
+      43.8,
+      12.3
+     ],
+     "p|Mitochondrial quality control as a centr": [
+      24.6,
+      405.4,
+      360.6,
+      38.4
+     ],
+     "p|Magnesium as a Bioenergetic Checkpoint L": [
+      409.7,
+      405.4,
+      360.6,
+      38.4
+     ],
+     "p|The GLP-1–Mitochondria Axis in Metabolic": [
+      794.9,
+      405.4,
+      289.8,
+      19.2
+     ],
+     "p|Ferroptosis and ovarian senescence: inte": [
+      24.6,
+      453.6,
+      360.6,
+      57.6
+     ],
+     "p|Clonal Mosaicism of Mitochondrial DNA He": [
+      409.7,
+      453.6,
+      360.6,
+      38.4
+     ],
+     "p|Reproducibility-driven clinical translat": [
+      794.9,
+      453.6,
+      360.6,
+      38.4
+     ],
+     "p|Proudly Supporting": [
+      499.7,
+      559.3,
+      111.2,
+      18.4
+     ],
+     "p|本机构赞助支持": [
+      618.2,
+      559.3,
+      87.8,
+      18.4
+     ],
+     "img|ardd.png": [
+      74.3,
+      592.5,
+      51.6,
+      34.4
+     ],
+     "img|nakauchi-lab.png": [
+      198,
+      592.5,
+      130.7,
+      34.4
+     ],
+     "img|xprize.png": [
+      383.1,
+      598.6,
+      87.1,
+      22.1
+     ],
+     "img|lifespan.png": [
+      536.9,
+      594.9,
+      106.3,
+      29.5
+     ],
+     "img|public-longevity.png": [
+      683.9,
+      592.5,
+      138.8,
+      34.4
+     ],
+     "img|2060-longevity.png": [
+      841.1,
+      594.9,
+      151,
+      29.5
+     ],
+     "img|revive-me.png": [
+      1048.6,
+      594.9,
+      62.6,
+      29.5
+     ],
+     "img|healthy-longevity.png": [
+      82.3,
+      641.6,
+      35.5,
+      34.4
+     ],
+     "img|vitalist-bay.png": [
+      211.5,
+      644,
+      103.8,
+      29.5
+     ],
+     "img|aging-brain.png": [
+      387.6,
+      641.6,
+      78.2,
+      34.4
+     ],
+     "img|heart-aging.png": [
+      550.9,
+      641.6,
+      78.2,
+      34.4
+     ],
+     "img|brain-resilience.png": [
+      715.7,
+      641.6,
+      75.1,
+      34.4
+     ],
+     "img|cornerstone.png": [
+      841.1,
+      650.8,
+      151,
+      16
+     ],
+     "img|beyond-tomorrow.png": [
+      1028.6,
+      652.7,
+      102.5,
+      12.3
+     ],
+     "img|hackaging.png": [
+      55.9,
+      701.8,
+      88.4,
+      12.3
+     ],
+     "img|biohackerdao.png": [
+      202.6,
+      690.7,
+      121.6,
+      34.4
+     ],
+     "img|vitalism.png": [
+      383.4,
+      695.6,
+      86.6,
+      24.6
+     ],
+     "img|longevity-science.png": [
+      545.2,
+      693.2,
+      89.7,
+      29.5
+     ],
+     "img|sundial-initiative.webp": [
+      697,
+      693.2,
+      112.6,
+      29.5
+     ],
+     "img|time-pie.png": [
+      849.8,
+      690.7,
+      133.6,
+      34.4
+     ]
+    },
+    "clip": {}
+   },
+   "engagement_page": {
+    "vw": 1180,
+    "vh": 820,
+    "boxes": {
+     "dot|0": [
+      1065.1,
+      348.3,
+      5.9,
+      5.9
+     ],
+     "dot|1": [
+      997.8,
+      432.5,
+      5.9,
+      5.9
+     ],
+     "dot|2": [
+      985.2,
+      512.7,
+      5.9,
+      5.9
+     ],
+     "dot|3": [
+      164.3,
+      456.6,
+      5.9,
+      5.9
+     ],
+     "dot|4": [
+      63.3,
+      316.3,
+      5.9,
+      5.9
+     ],
+     "dot|5": [
+      543.2,
+      240.1,
+      5.9,
+      5.9
+     ],
+     "dot|6": [
+      610.5,
+      196,
+      5.9,
+      5.9
+     ],
+     "dot|7": [
+      581.1,
+      284.2,
+      5.9,
+      5.9
+     ],
+     "dot|book-0": [
+      669.5,
+      304.2,
+      5.9,
+      5.9
+     ],
+     "dot|book-1": [
+      88.6,
+      376.4,
+      5.9,
+      5.9
+     ],
+     "dot|sponsor-0": [
+      539,
+      220.1,
+      5.9,
+      5.9
+     ],
+     "dot|sponsor-1": [
+      40.2,
+      340.3,
+      5.9,
+      5.9
+     ],
+     "dot|sponsor-2": [
+      787.3,
+      396.4,
+      5.9,
+      5.9
+     ],
+     "img|montenegro.webp": [
+      644,
+      299.8,
+      17.2,
+      17.2
+     ],
+     "img|uk.webp": [
+      513.5,
+      211.6,
+      17.2,
+      17.2
+     ],
+     "img|uae.webp": [
+      770.3,
+      380,
+      17.2,
+      17.2
+     ],
+     "p|Shanghai, China": [
+      1074.2,
+      343.9,
+      73,
+      14.8
+     ],
+     "p|Chiang Mai, Thailand": [
+      1006.9,
+      428.1,
+      95.1,
+      14.8
+     ],
+     "p|Singapore": [
+      994.2,
+      508.3,
+      46.4,
+      14.8
+     ],
+     "p|Roatan, Honduras": [
+      173.4,
+      452.1,
+      82,
+      14.8
+     ],
+     "p|Berkeley, USA": [
+      72.4,
+      311.8,
+      64.9,
+      14.8
+     ],
+     "p|London, UK": [
+      552.3,
+      235.7,
+      52.6,
+      14.8
+     ],
+     "p|Copenhagen, Denmark": [
+      619.6,
+      191.6,
+      104.5,
+      14.8
+     ],
+     "p|Aix-En-Provence, France": [
+      590.1,
+      279.8,
+      113.3,
+      14.8
+     ],
+     "p|Lustica Bay, Montenegro": [
+      678.5,
+      299.8,
+      114.4,
+      14.8
+     ],
+     "p|Los Angeles, USA": [
+      97.7,
+      372,
+      79.6,
+      14.8
+     ],
+     "p|Oxford, UK": [
+      548.1,
+      215.6,
+      49.9,
+      14.8
+     ],
+     "p|San Francisco, USA": [
+      49.3,
+      335.9,
+      87.4,
+      14.8
+     ],
+     "p|Abu Dhabi, UAE": [
+      796.4,
+      392,
+      70.8,
+      14.8
+     ]
+    },
+    "clip": {}
+   },
+   "twin_page": {
+    "vw": 1180,
+    "vh": 820,
+    "boxes": {
+     "img|twin-bg.svg": [
+      0,
+      0,
+      1180,
+      820
+     ],
+     "img|title-page.svg": [
+      24.6,
+      98.3,
+      964,
+      385.6
+     ],
+     "p|- High-Precision Digital Twin Model Crea": [
+      800,
+      697.1,
+      316,
+      14.8
+     ],
+     "p|- Predictive Models": [
+      800,
+      711.8,
+      316,
+      14.8
+     ],
+     "p|- Long-Term Health Tracking & Personaliz": [
+      800,
+      726.6,
+      316,
+      14.8
+     ],
+     "p|- Progressive Digital Twin Refinement & ": [
+      800,
+      741.3,
+      316,
+      14.8
+     ],
+     "p|高精度数字孪生/AI预测克隆体/健康跟踪与个性化指导/持续升级和优化": [
+      800,
+      756.1,
+      316,
+      14.8
+     ]
+    },
+    "clip": {}
+   },
+   "connect_page": {
+    "vw": 1180,
+    "vh": 820,
+    "boxes": {},
+    "clip": {}
+   }
+  },
+  "1366x1024": {
+   "vision_page": {
+    "vw": 1366,
+    "vh": 1024,
+    "boxes": {},
+    "clip": {}
+   },
+   "portfolio_page": {
+    "vw": 1366,
+    "vh": 1024,
+    "boxes": {
+     "div|Portfolio": [
+      565,
+      260.9,
+      236.1,
+      51.2
+     ],
+     "img|healthspan.webp": [
+      87.5,
+      355.5,
+      55.5,
+      55.5
+     ],
+     "span|Healthspan Capital": [
+      52.2,
+      440.1,
+      126.1,
+      17.1
+     ],
+     "img|frontier-bio.webp": [
+      204.9,
+      372.6,
+      145.2,
+      21.3
+     ],
+     "span|Frontier Bio": [
+      238,
+      440.1,
+      78.9,
+      17.1
+     ],
+     "img|unlimited.webp": [
+      411.9,
+      355.5,
+      55.5,
+      55.5
+     ],
+     "span|Unlimited Bio": [
+      394.6,
+      440.1,
+      90.1,
+      17.1
+     ],
+     "img|r3.webp": [
+      552.1,
+      366.9,
+      99.6,
+      32.7
+     ],
+     "span|R3 Bio": [
+      580.8,
+      440.1,
+      42.2,
+      17.1
+     ],
+     "img|immune-bridge.webp": [
+      693,
+      359.4,
+      142.3,
+      47.7
+     ],
+     "span|Immune Bridge": [
+      713.3,
+      440.1,
+      101.7,
+      17.1
+     ],
+     "img|cyclarity.webp": [
+      855.2,
+      357.7,
+      142.3,
+      51.1
+     ],
+     "span|Cyclarity Therapeutics": [
+      860.8,
+      431.6,
+      130.9,
+      34.2
+     ],
+     "img|kindbio.webp": [
+      1024.5,
+      368.5,
+      128,
+      29.5
+     ],
+     "span|KindBio": [
+      1062.9,
+      440.1,
+      51.3,
+      17.1
+     ],
+     "img|mito.webp": [
+      1199.5,
+      366,
+      102.4,
+      34.4
+     ],
+     "span|Mito Health": [
+      1211.5,
+      440.1,
+      78.5,
+      17.1
+     ],
+     "img|kangaroo-biomedical.webp": [
+      45.8,
+      565.3,
+      138.9,
+      34.1
+     ],
+     "span|Kangaroo Biomedical": [
+      49.8,
+      630.8,
+      130.9,
+      34.2
+     ],
+     "img|renewal-bio.webp": [
+      217,
+      573.8,
+      120.9,
+      17.3
+     ],
+     "span|Renewal Bio": [
+      236.4,
+      639.3,
+      82.2,
+      17.1
+     ],
+     "img|domayn.webp": [
+      375.6,
+      572.7,
+      128,
+      19.4
+     ],
+     "span|DOMAYN": [
+      409.7,
+      639.3,
+      59.9,
+      17.1
+     ],
+     "img|oisin.webp": [
+      537.9,
+      564.5,
+      128,
+      35.8
+     ],
+     "span|Oisin Biotechnologies": [
+      536.4,
+      630.8,
+      130.9,
+      34.2
+     ],
+     "img|etheros.webp": [
+      716.4,
+      565.2,
+      95.3,
+      34.5
+     ],
+     "span|Etheros Pharmaceuticals": [
+      698.6,
+      630.8,
+      130.9,
+      34.2
+     ],
+     "img|longevity.webp": [
+      898.6,
+      554.7,
+      55.5,
+      55.5
+     ],
+     "span|Longevity. Technology": [
+      860.8,
+      630.8,
+      130.9,
+      34.2
+     ],
+     "img|vitalia.webp": [
+      1060.8,
+      554.7,
+      55.5,
+      55.5
+     ],
+     "span|Vitalia": [
+      1067.4,
+      639.3,
+      42.3,
+      17.1
+     ],
+     "img|eonark.svg": [
+      1186.7,
+      568.5,
+      128,
+      27.8
+     ],
+     "span|EONARK": [
+      1222.4,
+      639.3,
+      56.8,
+      17.1
+     ],
+     "span|contact@id.life": [
+      621.1,
+      740.3,
+      102.4,
+      14.2
+     ]
+    },
+    "clip": {}
+   },
+   "spectrum_page": {
+    "vw": 1366,
+    "vh": 1024,
+    "boxes": {
+     "h1|Spectrum": [
+      56.9,
+      79.7,
+      1252.2,
+      31.3
+     ],
+     "h2|Translation & Publishing": [
+      78.2,
+      203.6,
+      248.2,
+      27.3
+     ],
+     "p|翻译与出版": [
+      78.2,
+      236.6,
+      248.2,
+      14.2
+     ],
+     "p|Bio/Acc Manifesto": [
+      56.9,
+      262.2,
+      110,
+      19.2
+     ],
+     "p|The case against death": [
+      56.9,
+      287,
+      142.6,
+      19.2
+     ],
+     "p|The Network State": [
+      56.9,
+      311.9,
+      109.3,
+      19.2
+     ],
+     "p|Better With Age": [
+      56.9,
+      336.8,
+      93.5,
+      19.2
+     ],
+     "p|Springer Nature, Frontiers of Longevity ": [
+      56.9,
+      361.7,
+      279.6,
+      19.2
+     ],
+     "h2|Evangelism": [
+      505.1,
+      203.6,
+      117.9,
+      27.3
+     ],
+     "p|布道者": [
+      505.1,
+      236.6,
+      117.9,
+      14.2
+     ],
+     "p|Influence Network": [
+      483.8,
+      262.2,
+      108.2,
+      19.2
+     ],
+     "p|Disease Management": [
+      483.8,
+      287,
+      132.9,
+      19.2
+     ],
+     "p|Longevity Trend Radar": [
+      483.8,
+      311.9,
+      135.4,
+      19.2
+     ],
+     "h2|Digital Twin": [
+      932,
+      203.6,
+      121.4,
+      27.3
+     ],
+     "p|数字孪生": [
+      932,
+      236.6,
+      121.4,
+      14.2
+     ],
+     "p|Access Digital Twin": [
+      910.7,
+      262.2,
+      115.6,
+      19.2
+     ],
+     "h2|Peer Reviews": [
+      78.2,
+      477.3,
+      138.8,
+      27.3
+     ],
+     "p|论文与综述": [
+      228.5,
+      486.3,
+      50.7,
+      14.2
+     ],
+     "p|Mitochondrial quality control as a centr": [
+      56.9,
+      516,
+      398.4,
+      38.4
+     ],
+     "p|Magnesium as a Bioenergetic Checkpoint L": [
+      483.8,
+      516,
+      398.4,
+      38.4
+     ],
+     "p|The GLP-1–Mitochondria Axis in Metabolic": [
+      910.7,
+      516,
+      289.8,
+      19.2
+     ],
+     "p|Ferroptosis and ovarian senescence: inte": [
+      56.9,
+      565.7,
+      398.4,
+      38.4
+     ],
+     "p|Clonal Mosaicism of Mitochondrial DNA He": [
+      483.8,
+      565.7,
+      398.4,
+      38.4
+     ],
+     "p|Reproducibility-driven clinical translat": [
+      910.7,
+      565.7,
+      398.4,
+      38.4
+     ],
+     "p|Proudly Supporting": [
+      578.6,
+      691,
+      128.6,
+      21.3
+     ],
+     "p|本机构赞助支持": [
+      715.7,
+      691,
+      101.5,
+      21.3
+     ],
+     "img|ardd.png": [
+      110.4,
+      729.4,
+      59.7,
+      39.8
+     ],
+     "img|nakauchi-lab.png": [
+      245.5,
+      729.4,
+      151.2,
+      39.8
+     ],
+     "img|xprize.png": [
+      451.6,
+      736.5,
+      100.9,
+      25.6
+     ],
+     "img|lifespan.png": [
+      621.5,
+      732.3,
+      123.1,
+      34.1
+     ],
+     "img|public-longevity.png": [
+      783.6,
+      729.4,
+      160.6,
+      39.8
+     ],
+     "img|2060-longevity.png": [
+      961.5,
+      732.3,
+      166.7,
+      34.1
+     ],
+     "img|revive-me.png": [
+      1189.5,
+      732.3,
+      72.5,
+      34.1
+     ],
+     "img|healthy-longevity.png": [
+      119.7,
+      786.3,
+      41.1,
+      39.8
+     ],
+     "img|vitalist-bay.png": [
+      261.1,
+      789.2,
+      120.2,
+      34.1
+     ],
+     "img|aging-brain.png": [
+      456.8,
+      786.3,
+      90.6,
+      39.8
+     ],
+     "img|heart-aging.png": [
+      637.7,
+      786.3,
+      90.6,
+      39.8
+     ],
+     "img|brain-resilience.png": [
+      820.4,
+      786.3,
+      87,
+      39.8
+     ],
+     "img|cornerstone.png": [
+      961.5,
+      797,
+      166.7,
+      18.5
+     ],
+     "img|beyond-tomorrow.png": [
+      1166.4,
+      799.1,
+      118.7,
+      14.2
+     ],
+     "img|hackaging.png": [
+      89.1,
+      856,
+      102.4,
+      14.2
+     ],
+     "img|biohackerdao.png": [
+      250.8,
+      843.2,
+      140.7,
+      39.8
+     ],
+     "img|vitalism.png": [
+      452,
+      848.9,
+      100.3,
+      28.5
+     ],
+     "img|longevity-science.png": [
+      631.1,
+      846,
+      103.8,
+      34.1
+     ],
+     "img|sundial-initiative.webp": [
+      798.7,
+      846,
+      130.4,
+      34.1
+     ],
+     "img|time-pie.png": [
+      967.5,
+      843.2,
+      154.7,
+      39.8
+     ]
+    },
+    "clip": {}
+   },
+   "engagement_page": {
+    "vw": 1366,
+    "vh": 1024,
+    "boxes": {
+     "dot|0": [
+      1279.1,
+      432.6,
+      6.8,
+      6.8
+     ],
+     "dot|1": [
+      1195,
+      537.7,
+      6.8,
+      6.8
+     ],
+     "dot|2": [
+      1179.2,
+      637.8,
+      6.8,
+      6.8
+     ],
+     "dot|3": [
+      154.2,
+      567.8,
+      6.8,
+      6.8
+     ],
+     "dot|4": [
+      28,
+      392.5,
+      6.8,
+      6.8
+     ],
+     "dot|5": [
+      627.3,
+      297.4,
+      6.8,
+      6.8
+     ],
+     "dot|6": [
+      711.4,
+      242.4,
+      6.8,
+      6.8
+     ],
+     "dot|7": [
+      674.6,
+      352.5,
+      6.8,
+      6.8
+     ],
+     "dot|book-0": [
+      785,
+      377.5,
+      6.8,
+      6.8
+     ],
+     "dot|book-1": [
+      59.6,
+      467.6,
+      6.8,
+      6.8
+     ],
+     "dot|sponsor-0": [
+      622,
+      272.4,
+      6.8,
+      6.8
+     ],
+     "dot|sponsor-1": [
+      -0.9,
+      422.6,
+      6.8,
+      6.8
+     ],
+     "dot|sponsor-2": [
+      932.1,
+      492.7,
+      6.8,
+      6.8
+     ],
+     "img|montenegro.webp": [
+      753.6,
+      372.4,
+      19.9,
+      19.9
+     ],
+     "img|uk.webp": [
+      590.6,
+      262.3,
+      19.9,
+      19.9
+     ],
+     "img|uae.webp": [
+      911.3,
+      472.5,
+      19.9,
+      19.9
+     ],
+     "p|Shanghai, China": [
+      1289.6,
+      427.5,
+      84.5,
+      17.1
+     ],
+     "p|Chiang Mai, Thailand": [
+      1205.5,
+      532.6,
+      110.1,
+      17.1
+     ],
+     "p|Singapore": [
+      1189.7,
+      632.7,
+      53.7,
+      17.1
+     ],
+     "p|Roatan, Honduras": [
+      164.7,
+      562.6,
+      94.9,
+      17.1
+     ],
+     "p|Berkeley, USA": [
+      38.5,
+      387.4,
+      75.1,
+      17.1
+     ],
+     "p|London, UK": [
+      637.8,
+      292.3,
+      60.9,
+      17.1
+     ],
+     "p|Copenhagen, Denmark": [
+      721.9,
+      237.2,
+      120.9,
+      17.1
+     ],
+     "p|Aix-En-Provence, France": [
+      685.1,
+      347.4,
+      131.1,
+      17.1
+     ],
+     "p|Lustica Bay, Montenegro": [
+      795.5,
+      372.4,
+      132.5,
+      17.1
+     ],
+     "p|Los Angeles, USA": [
+      70.1,
+      462.5,
+      92.2,
+      17.1
+     ],
+     "p|Oxford, UK": [
+      632.5,
+      267.3,
+      57.8,
+      17.1
+     ],
+     "p|San Francisco, USA": [
+      9.6,
+      417.5,
+      101.2,
+      17.1
+     ],
+     "p|Abu Dhabi, UAE": [
+      942.7,
+      487.5,
+      82,
+      17.1
+     ]
+    },
+    "clip": {
+     "p|Shanghai, China": 1
+    }
+   },
+   "twin_page": {
+    "vw": 1366,
+    "vh": 1024,
+    "boxes": {
+     "img|twin-bg.svg": [
+      0,
+      0,
+      1366,
+      1024
+     ],
+     "img|title-page.svg": [
+      28.5,
+      113.8,
+      1084,
+      433.6
+     ],
+     "p|- High-Precision Digital Twin Model Crea": [
+      936.4,
+      881.7,
+      365.6,
+      17.1
+     ],
+     "p|- Predictive Models": [
+      936.4,
+      898.8,
+      365.6,
+      17.1
+     ],
+     "p|- Long-Term Health Tracking & Personaliz": [
+      936.4,
+      915.9,
+      365.6,
+      17.1
+     ],
+     "p|- Progressive Digital Twin Refinement & ": [
+      936.4,
+      932.9,
+      365.6,
+      17.1
+     ],
+     "p|高精度数字孪生/AI预测克隆体/健康跟踪与个性化指导/持续升级和优化": [
+      936.4,
+      950,
+      365.6,
+      17.1
+     ]
+    },
+    "clip": {}
+   },
+   "connect_page": {
+    "vw": 1366,
+    "vh": 1024,
+    "boxes": {},
+    "clip": {}
+   }
+  }
+ }
+}

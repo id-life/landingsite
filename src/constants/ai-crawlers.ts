@@ -1,5 +1,5 @@
 /**
- * AI crawlers whose visits are recorded (see `src/middleware.ts`).
+ * AI crawlers whose visits are recorded (see `src/proxy.ts`).
  *
  * `token` is the product token each vendor documents for its User-Agent, matched case-sensitively.
  * The same tokens are repeated in the middleware's `matcher`, which has to be a literal: keep both in sync.

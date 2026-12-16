@@ -7,8 +7,7 @@ import { MessageType } from '@/components/event-bus/messageType';
 import PlaySVG from '@/../public/svgs/player/play.svg?component';
 import PauseSVG from '@/../public/svgs/player/pause.svg?component';
 import PodcastSiriWave from '@/app/podcast/[id]/_components/PodcastSiriWave';
-import { useGA } from '@/hooks/useGA';
-import { GA_EVENT_LABELS, GA_EVENT_NAMES } from '@/constants/ga';
+import { useAudioAnalytics } from '@/hooks/audio/useAudioAnalytics';
 import { formatPlaybackTime } from '@/utils/podcast';
 
 type PodcastPlayerProps = {
@@ -16,11 +15,16 @@ type PodcastPlayerProps = {
 };
 
 export default function PodcastPlayer({ data }: PodcastPlayerProps) {
-  const { trackEvent } = useGA();
   const [playStatus, setPlayStatus] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [progress, setProgress] = useState(0);
-  const episode = useMemo(() => `${data.category.split('_')[1]}_${data.title}`, [data]);
+  // Listening is counted from the element (DATA-12): the button, the progress bar and a show-notes timestamp alike.
+  useAudioAnalytics(audioRef, {
+    episode_id: String(data.id),
+    show: data.category,
+    source: 'episode_page',
+    duration: data.duration,
+  });
 
   const handleProgressChange = (event: React.MouseEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
@@ -30,24 +34,25 @@ export default function PodcastPlayer({ data }: PodcastPlayerProps) {
     handleSeekTo(seekTo);
   };
 
+  const handleProgressKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const now = audioRef.current?.currentTime ?? 0;
+    const step = ({ ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 } as Record<string, number>)[event.key];
+    let to: number | null = step === undefined ? null : Math.min(data.duration, Math.max(0, now + step));
+    if (event.key === 'Home') to = 0;
+    if (event.key === 'End') to = data.duration;
+    if (to === null) return;
+    event.preventDefault();
+    handleSeekTo(to);
+  };
+
   const handlePlayClick = () => {
     if (!audioRef.current) return;
     const audio = audioRef.current;
 
     if (audio.paused) {
-      trackEvent({
-        name: GA_EVENT_NAMES.EPISODE_PLAY,
-        label: GA_EVENT_LABELS.EPISODE_PLAY.START,
-        podcast_episode: episode,
-      });
       audio.play().then();
       setPlayStatus(true);
     } else {
-      trackEvent({
-        name: GA_EVENT_NAMES.EPISODE_PLAY,
-        label: GA_EVENT_LABELS.EPISODE_PLAY.PAUSE,
-        podcast_episode: episode,
-      });
       audio.pause();
       setPlayStatus(false);
     }
@@ -62,12 +67,8 @@ export default function PodcastPlayer({ data }: PodcastPlayerProps) {
   }, []);
 
   const handlePlayEnd = useCallback(() => {
-    trackEvent({
-      name: GA_EVENT_NAMES.EPISODE_END,
-      label: episode,
-    });
     setPlayStatus(false);
-  }, [episode, trackEvent]);
+  }, []);
 
   const handleSeekTo = (time: number) => {
     if (!audioRef.current) return;
@@ -102,30 +103,51 @@ export default function PodcastPlayer({ data }: PodcastPlayerProps) {
 
   return (
     <div className="fixed bottom-7.5 left-1/2 w-full max-w-136 -translate-x-1/2 px-3 mobile:bottom-3">
-      <div className="flex-center h-10 rounded-full bg-gray-750">
+      <div className="flex-center h-10 rounded-full bg-tone-750">
         <audio autoPlay={false} className="hidden" ref={audioRef}>
           <source src={data.url} />
         </audio>
         <PodcastSiriWave status={playStatus} />
-        <div onClick={handlePlayClick} className="size-7.5 cursor-pointer">
-          {playStatus ? <PauseSVG className="size-full fill-white" /> : <PlaySVG className="size-full fill-white" />}
-        </div>
+        {/* A button (Tab stop, Enter and Space), drawn as the div it was. */}
+        <button
+          type="button"
+          aria-label={playStatus ? 'Pause episode' : 'Play episode'}
+          onClick={handlePlayClick}
+          className="size-7.5 cursor-pointer"
+        >
+          {playStatus ? (
+            <PauseSVG aria-hidden="true" className="size-full fill-white" />
+          ) : (
+            <PlaySVG aria-hidden="true" className="size-full fill-white" />
+          )}
+        </button>
+        {/* A slider for assistive technology and the keyboard: the arrow keys step 5 s, Home and End go to the ends (a
+            seek plays a paused episode, as a click on the bar does). */}
         <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Episode position"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(data.duration)}
+          aria-valuenow={Math.round(progress * data.duration) || 0}
+          aria-valuetext={`${formatPlaybackTime(audioRef.current?.currentTime ?? 0)} of ${formatPlaybackTime(data.duration)}`}
           onClick={handleProgressChange}
+          onKeyDown={handleProgressKey}
           className="mx-3 flex h-4 w-full max-w-75 flex-1 cursor-pointer items-center justify-start mobile:h-3"
         >
-          <div className="relative h-0.5 w-full bg-[#57595C]">
-            <div style={{ width: `${progress * 100}%` }} className="absolute left-0 top-0 h-0.5 bg-red-800" />
+          <div className="relative h-0.5 w-full bg-tone-650">
+            <div style={{ width: `${progress * 100}%` }} className="absolute left-0 top-0 h-0.5 bg-accent" />
             <div
               style={{
                 left: `${progress * 100}%`,
-                background: 'linear-gradient(180deg, rgba(193, 17, 17, 0) 0%, #FF1717 50%, rgba(193, 17, 17, 0) 100%)',
+                background:
+                  'linear-gradient(180deg, rgba(193, 17, 17, 0) 0%, var(--color-accent) 50%, rgba(193, 17, 17, 0) 100%)',
               }}
               className="absolute top-1/2 h-4 w-0.5 -translate-y-1/2"
             />
           </div>
         </div>
-        <div className="mr-3 flex items-center justify-between text-xs/3.5 font-medium text-gray-350">
+        <div className="mr-3 flex items-center justify-between text-xs/3.5 font-medium text-tone-350">
           <p className="w-12 text-white">{formatPlaybackTime(audioRef.current?.currentTime ?? 0)}</p>
           <p>/&nbsp;{formatPlaybackTime(data.duration)}</p>
         </div>

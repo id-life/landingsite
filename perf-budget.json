@@ -1,0 +1,114 @@
+{
+  "_about": "Recorded performance numbers checked by scripts/perf-budget.mjs (PERF-09). A pull request fails when a number grows past recorded x (1 + tolerance). Units: kB = 1024 bytes. Re-record with `node scripts/perf-budget.mjs --record` only when a change is meant to move a number, and say why in the PR. The targets block is the plan's budget (docs/performance-budget.md): reported as warnings, never failed, until the items that reach it have shipped.",
+  "tolerance": {
+    "js": 0.03,
+    "visit": 0.05,
+    "requests": 0.1
+  },
+  "routes": {
+    "/": {
+      "kind": "experience",
+      "jsInitialGzipKB": 266
+    },
+    "/news": {
+      "kind": "content",
+      "jsInitialGzipKB": 167.8
+    },
+    "/news/immortal-dragons-news-and-updates": {
+      "kind": "content",
+      "jsInitialGzipKB": 157.3
+    },
+    "/podcast": {
+      "kind": "content",
+      "jsInitialGzipKB": 158.5
+    },
+    "/podcast/long-talk": {
+      "kind": "content",
+      "jsInitialGzipKB": 158.5
+    },
+    "/podcast/56": {
+      "kind": "content",
+      "jsInitialGzipKB": 166.7
+    },
+    "/spectrum/disease-management": {
+      "kind": "content",
+      "jsInitialGzipKB": 181.8
+    },
+    "/spectrum/influence-network": {
+      "kind": "content",
+      "jsInitialGzipKB": 165.1
+    }
+  },
+  "firstVisit": {
+    "phone": {
+      "/": {
+        "kB": 1398.2,
+        "jsKB": 978.4,
+        "requests": 115
+      },
+      "/news": {
+        "kB": 521.3,
+        "jsKB": 247,
+        "requests": 38
+      },
+      "/podcast/56": {
+        "kB": 479.2,
+        "jsKB": 258.6,
+        "requests": 47
+      }
+    },
+    "tablet": {
+      "/": {
+        "kB": 1434.1,
+        "jsKB": 1014.3,
+        "requests": 118
+      },
+      "/news": {
+        "kB": 534.5,
+        "jsKB": 247,
+        "requests": 38
+      },
+      "/podcast/56": {
+        "kB": 479.2,
+        "jsKB": 258.6,
+        "requests": 47
+      }
+    },
+    "laptop": {
+      "/": {
+        "kB": 1434.3,
+        "jsKB": 1015.8,
+        "requests": 120
+      },
+      "/news": {
+        "kB": 466.9,
+        "jsKB": 208.1,
+        "requests": 34
+      },
+      "/podcast/56": {
+        "kB": 429.6,
+        "jsKB": 219.7,
+        "requests": 44
+      }
+    }
+  },
+  "targets": {
+    "experience": {
+      "phone": {
+        "firstVisitKB": 1229
+      },
+      "laptopTablet": {
+        "firstVisitKB": 1536
+      }
+    },
+    "content": {
+      "phone": {
+        "firstVisitKB": 391
+      },
+      "laptopTablet": {
+        "firstVisitKB": 391
+      }
+    }
+  },
+  "recordedAt": "2026-12-15T17:49:05.456Z"
+}

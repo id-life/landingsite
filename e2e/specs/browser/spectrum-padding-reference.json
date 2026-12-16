@@ -1,0 +1,36 @@
+{
+ "about": "Spectrum's padded content box on the original (its logo wall's left and right insets as shares of the window), held by specs/browser/w1-two-decks.tablet.spec.mjs; made in reference mode (IDLIFE_PADDING_REFERENCE=<file>) on the original.",
+ "measured": {
+  "date": "2026-11-18",
+  "site": "http://127.0.0.1:4540"
+ },
+ "windows": {
+  "1024x768": {
+   "n": 20,
+   "l": 0.0473,
+   "r": 0.0414,
+   "px": [
+    48,
+    42
+   ]
+  },
+  "1180x820": {
+   "n": 20,
+   "l": 0.0474,
+   "r": 0.0414,
+   "px": [
+    56,
+    49
+   ]
+  },
+  "1440x900": {
+   "n": 20,
+   "l": 0.0652,
+   "r": 0.0592,
+   "px": [
+    94,
+    85
+   ]
+  }
+ }
+}

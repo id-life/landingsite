@@ -1,0 +1,98 @@
+// The phone deck's vertical swipe (useMobileSwipe) changes section like the arrows, but not while a modal dialog is
+// open: a swipe on the video popup's backdrop changed the section behind the popup, because only swipes that start
+// inside a dialog were ignored. The SUBSCRIBE sheet that opened by itself is not modal (no aria-modal, the owner's
+// answer 5c), and swipes beside it keep changing section. Runs the hook's effect against a fake window and document
+// (node environment): it judges which swipes step, not how the step looks.
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+
+const steps = [];
+vi.mock('react', () => ({ useEffect: (effect) => effect(), useRef: (current) => ({ current }) }));
+vi.mock('jotai', () => ({ useAtomValue: (atom) => atom.value }));
+vi.mock('@/atoms', () => ({
+  mobileNavOpenAtom: { value: false },
+  mobileCurrentPageAtom: { value: { id: 'insights_page' } },
+}));
+vi.mock('@/components/common/SectionPager', () => ({
+  useSectionStep: () => (up, source) => steps.push([up ? 'up' : 'down', source]),
+}));
+
+/** An element that matches the selectors it is given (one per entry of a selector list), as Element.closest does. */
+class FakeElement {
+  constructor(matches = [], parent = null) {
+    this.matches = matches;
+    this.parentElement = parent;
+    this.scrollHeight = 0;
+    this.clientHeight = 0;
+    this.scrollTop = 0;
+  }
+  closest(selectors) {
+    const list = selectors.split(',').map((s) => s.trim());
+    if (this.matches.some((m) => list.includes(m))) return this;
+    return this.parentElement?.closest(selectors) ?? null;
+  }
+}
+
+let handlers;
+let modal;
+const body = new FakeElement();
+
+beforeEach(async () => {
+  steps.length = 0;
+  handlers = {};
+  modal = null;
+  globalThis.Element = FakeElement;
+  globalThis.getComputedStyle = () => ({ overflowY: 'visible' });
+  globalThis.window = {
+    scrollY: 0,
+    addEventListener: (type, handler) => (handlers[type] = handler),
+    removeEventListener: () => {},
+  };
+  globalThis.document = {
+    body,
+    documentElement: new FakeElement(),
+    querySelector: (selector) => (selector === '[aria-modal="true"]' ? modal : null),
+  };
+  vi.resetModules();
+  const { useMobileSwipe } = await import('@/hooks/anim/useMobileSwipe');
+  useMobileSwipe(true);
+});
+
+/** A one-finger swipe from y0 to y1 at x = 195 that starts on `target`. */
+function swipe(target, y0 = 790, y1 = 600) {
+  handlers.touchstart({ touches: [{ clientX: 195, clientY: y0 }], target });
+  handlers.touchend({ changedTouches: [{ clientX: 195, clientY: y1 }] });
+}
+
+describe('phone swipe', () => {
+  test('with nothing open, an upward swipe steps down one section', () => {
+    swipe(new FakeElement([], body));
+    expect(steps).toEqual([['down', 'swipe']]);
+  });
+
+  test('a swipe on the video popup’s backdrop (outside the dialog, aria-modal open) changes nothing', () => {
+    modal = new FakeElement(['[role="dialog"]', '[aria-modal="true"]'], body);
+    const backdrop = new FakeElement([], body);
+    swipe(backdrop);
+    expect(steps).toEqual([]);
+  });
+
+  test('a swipe inside a dialog changes nothing, as before', () => {
+    const sheet = new FakeElement(['[role="dialog"]'], body);
+    swipe(new FakeElement([], sheet));
+    expect(steps).toEqual([]);
+  });
+
+  test('beside the SUBSCRIBE sheet that opened by itself (a dialog, not modal) a swipe still changes section', () => {
+    // The sheet carries role="dialog" but no aria-modal: the document has no '[aria-modal="true"]'.
+    modal = null;
+    swipe(new FakeElement([], body), 150, 450);
+    expect(steps).toEqual([['up', 'swipe']]);
+  });
+
+  test('a modal that opens while the finger is down keeps the swipe from changing section', () => {
+    handlers.touchstart({ touches: [{ clientX: 195, clientY: 790 }], target: new FakeElement([], body) });
+    modal = new FakeElement(['[role="dialog"]', '[aria-modal="true"]'], body);
+    handlers.touchend({ changedTouches: [{ clientX: 195, clientY: 600 }] });
+    expect(steps).toEqual([]);
+  });
+});

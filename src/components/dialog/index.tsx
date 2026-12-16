@@ -13,8 +13,9 @@ import {
   useRole,
   useTransitionStyles,
 } from '@floating-ui/react';
-import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import React, { cloneElement, useCallback, useEffect, useState } from 'react';
+import { useReturnFocusWithoutScroll } from '@/hooks/useReturnFocusWithoutScroll';
+import { pauseSmoother } from '@/utils/smoother';
 
 type DialogProps = {
   className?: string;
@@ -28,6 +29,10 @@ type DialogProps = {
   isDismiss?: boolean;
   showCloseButton?: boolean;
   anim?: 'fade' | 'slide' | 'none';
+  /** Which tabbable element inside the dialog takes focus when it opens (FloatingFocusManager's initialFocus). */
+  initialFocus?: number;
+  /** Whether a press outside the dialog closes it (with isDismiss); return false for presses that should not. */
+  outsidePress?: (event: MouseEvent) => boolean;
 };
 
 function Dialog({
@@ -42,6 +47,8 @@ function Dialog({
   isDismiss = false,
   showCloseButton = true,
   anim = 'fade',
+  initialFocus = 0,
+  outsidePress,
 }: React.PropsWithChildren<DialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const onChange = (status: boolean) => {
@@ -51,7 +58,11 @@ function Dialog({
 
   const { refs, context } = useFloating({ open: isOpen, onOpenChange: onChange });
   const { setReference, setFloating } = refs;
-  const dismiss = useDismiss(context, { enabled: isDismiss, outsidePressEvent: 'mousedown' });
+  const dismiss = useDismiss(context, {
+    enabled: isDismiss,
+    outsidePressEvent: 'mousedown',
+    outsidePress: outsidePress ?? true,
+  });
 
   const getTransitionStyles = useCallback(() => {
     switch (anim) {
@@ -89,10 +100,10 @@ function Dialog({
   }, [passedOpen]);
 
   useEffect(() => {
-    const smoother = ScrollSmoother.get();
-    if (!smoother) return;
-    smoother.paused(isOpen);
+    pauseSmoother(isOpen);
   }, [isOpen]);
+
+  useReturnFocusWithoutScroll(isOpen);
 
   return (
     <>
@@ -100,11 +111,11 @@ function Dialog({
       <FloatingPortal>
         {isMounted && (
           <>
-            <FloatingOverlay className={cn('z-[100] bg-gray-400/50 backdrop-blur', overlayClassName)} style={styles} />
-            <FloatingFocusManager context={context}>
+            <FloatingOverlay className={cn('z-[100] bg-tone-400/50 backdrop-blur', overlayClassName)} style={styles} />
+            <FloatingFocusManager context={context} initialFocus={initialFocus} returnFocus={false}>
               <div className={cn('fixed inset-0 z-[100] grid place-items-center', fixClassName)} style={styles}>
                 <div
-                  className={cn('overflow-visible border border-gray-800 bg-white', className)}
+                  className={cn('overflow-visible border border-tone-800 bg-white', className)}
                   {...getFloatingProps({ ref: setFloating })}
                 >
                   <div className={cn('relative min-h-28 min-w-56 mobile:min-w-[18.25rem]', contentClassName)}>

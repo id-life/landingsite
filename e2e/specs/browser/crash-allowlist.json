@@ -1,0 +1,4 @@
+{
+  "about": "Uncaught page errors the crash fixture (lib/crash.mjs) lets through because the original (4540) throws the same error at the same step. Each entry: match (a regular expression on the error's first line), reason, original (where it was seen on 4540: test and step), date. A crash the original does not have is never listed here.",
+  "entries": []
+}

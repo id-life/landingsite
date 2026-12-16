@@ -1,21 +1,27 @@
-﻿'use client';
+'use client';
 
 import RedbookSVG from '@/../public/svgs/redbook.svg?component';
-import { trackContentClick } from '@/utils/track-content-click';
 import WechatSVG from '@/../public/svgs/wechat.svg?component';
 import ZhihuSVG from '@/../public/svgs/zhihu.svg?component';
 import { fetchLongevityWeeklyList } from '@/apis';
 import { MobileNavigationArrowButton, PCNavigationArrowButton } from '@/app/insights/_components/NavigationArrowButton';
 import MobilePaginationDots from '@/app/insights/_components/MobilePaginationDots';
-import ViewAllButton from '@/app/insights/_components/ViewAllButton';
+import ViewAllButton, { HEADING, HEADING_PHONE } from '@/app/insights/_components/ViewAllButton';
 import { STORAGE_KEY } from '@/constants/storage';
 import { useMobileItemsPerPage } from '@/hooks/useMobileItemsPerPage';
+import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
 import { cn } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { Swiper as SwiperType } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
+import { noteRowPage, rowSwiperCreated, useKeptRowPage } from '@/hooks/insights/useKeptRowPage';
+import { rowKeyboardProps } from '@/app/insights/_components/rowKeyboard';
+import { safeHref } from '@/utils/safe-href';
+import { trackOutbound } from '@/lib/analytics/outbound';
+import SectionLoadError from '@/components/common/SectionLoadError';
+import PlatformLink from '@/app/insights/_components/PlatformLink';
+import { zhLang } from '@/utils/lang';
 
 type LongevityItem = {
   id: number;
@@ -37,17 +43,32 @@ const REDBOOK_LINK = 'https://xhslink.com/m/8j90ABQa9jS';
 const ZHIHU_LINK = 'https://www.zhihu.com/column/c_2021919119344150153';
 
 function LongevityCard({ item }: { item: LongevityItem }) {
-  const handleClick = () => {
-    if (!item.link) return;
-    trackContentClick('longevity_weekly', 'insights', item.title, item.link);
-    window.open(item.link, '_blank', 'noopener,noreferrer');
-  };
+  // A real link when the item has one (DATA-03: it was a div calling window.open), counted as outbound_click.
+  const href = safeHref(item.link);
+  const Root = href ? 'a' : 'div';
+  const linkProps = href
+    ? {
+        href,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        onClick: () =>
+          trackOutbound(href, 'outbound_click', {
+            link_type: 'other',
+            item_id: String(item.id),
+            placement: 'insights_longevity',
+          }),
+      }
+    : {};
 
   return (
-    <div onClick={handleClick} className={cn('podcast-card-clip relative bg-white p-0.5', item.link && 'cursor-pointer')}>
-      <div className="podcast-card-clip-inner bg-[#F6F8FB] p-4 mobile:p-3">
+    <Root {...linkProps} className={cn('podcast-card-clip relative block bg-white p-0.5', href && 'cursor-pointer')}>
+      <div className="podcast-card-clip-inner bg-tone-50 p-4 mobile:p-3">
         <div className="flex items-center justify-between gap-3 mobile:gap-2">
-          <h3 className="line-clamp-1 flex-1 font-poppins text-xl/8 font-bold mobile:line-clamp-2 mobile:text-xs/4.5">
+          {/* As the podcast cards. */}
+          <h3
+            lang={zhLang(item.title)}
+            className="line-clamp-1 flex-1 font-text text-xl/8 font-bold mobile:line-clamp-2 mobile:text-xs/4.5"
+          >
             {item.title}
           </h3>
           <img
@@ -56,26 +77,36 @@ function LongevityCard({ item }: { item: LongevityItem }) {
             alt="Open"
           />
         </div>
-        <p className="line-clamp-1 text-base font-medium mobile:text-[10px]/4">{item.description}</p>
+        <p className="line-clamp-1 text-base font-medium mobile:text-[0.625rem]/4">{item.description}</p>
       </div>
-    </div>
+    </Root>
   );
 }
 
 export default function LongevitySection({ isMobile = false, compact = false, isVisible = true }: LongevitySectionProps) {
+  // The phone rows' gap between slides (seen during a swipe), in the deck's unit (RWD-02).
+  const phoneGap = usePhoneDeckGap(16);
   const [isBeginning, setIsBeginning] = useState(true);
   const [isEnd, setIsEnd] = useState(false);
   const [isCompactBeginning, setIsCompactBeginning] = useState(true);
   const [isCompactEnd, setIsCompactEnd] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
-  const swiperRef = useRef<SwiperType>();
-  const compactSwiperRef = useRef<SwiperType>();
+  const swiperRef = useRef<SwiperType>(undefined);
+  const compactSwiperRef = useRef<SwiperType>(undefined);
+  // The page each row shows is kept in the history entry (NAV-02).
+  useKeptRowPage('longevity', swiperRef, !isMobile && !compact);
+  useKeptRowPage('longevity-phone-list', swiperRef, isMobile && !compact);
+  useKeptRowPage('longevity-phone', compactSwiperRef, compact);
   const containerRef = useRef<HTMLDivElement>(null);
   const itemsPerPage = useMobileItemsPerPage(containerRef, isMobile, 156, isVisible);
-  const router = useRouter();
   const pageSize = Math.max(1, itemsPerPage);
 
-  const { data: longevityWeeklyData = [], isLoading } = useQuery({
+  const {
+    data: longevityWeeklyData = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['longevity_weekly_list'],
     queryFn: () => fetchLongevityWeeklyList(),
     select: (res) => (res.code === 200 ? res.data : []),
@@ -123,13 +154,10 @@ export default function LongevitySection({ isMobile = false, compact = false, is
     setCurrentPage(index);
   };
 
+  // The VIEW ALL link opens the WeChat album (same tab on the phone, a new tab on desktop, as before); this
+  // only marks the return page so Back restores Insights on the phone.
   const handleViewAllClick = () => {
-    if (isMobile) {
-      sessionStorage.setItem(STORAGE_KEY.MOBILE_RETURN_PAGE, 'insights_page');
-      router.push(WECHAT_LINK);
-    } else {
-      window.open(WECHAT_LINK, '_blank');
-    }
+    if (isMobile) sessionStorage.setItem(STORAGE_KEY.MOBILE_RETURN_PAGE, 'insights_page');
   };
 
   const renderContent = () => {
@@ -139,9 +167,9 @@ export default function LongevitySection({ isMobile = false, compact = false, is
         <div className={cn('flex gap-6', (isMobile || compact) && 'grid grid-cols-2 gap-3')}>
           {Array.from({ length: skeletonCount }).map((_, index) => (
             <div key={index} className="podcast-card-clip relative bg-white p-0.5">
-              <div className="podcast-card-clip-inner space-y-3 bg-[#F6F8FB] p-4 mobile:p-3">
-                <div className="h-6 w-3/4 animate-pulse rounded bg-gray-800/20 mobile:h-4" />
-                <div className="h-4 w-full animate-pulse rounded bg-gray-800/15 mobile:h-3" />
+              <div className="podcast-card-clip-inner space-y-3 bg-tone-50 p-4 mobile:p-3">
+                <div className="h-6 w-3/4 animate-pulse rounded bg-tone-800/20 mobile:h-4" />
+                <div className="h-4 w-full animate-pulse rounded bg-tone-800/15 mobile:h-3" />
               </div>
             </div>
           ))}
@@ -149,10 +177,12 @@ export default function LongevitySection({ isMobile = false, compact = false, is
       );
     }
 
+    if (isError) return <SectionLoadError onRetry={() => void refetch()} />;
+
     if (!longevityData.length) {
       return (
         <div className="podcast-card-clip relative bg-white p-0.5">
-          <div className="podcast-card-clip-inner bg-[#F6F8FB] p-4 text-sm text-black/50">No longevity weekly data yet.</div>
+          <div className="podcast-card-clip-inner bg-tone-50 p-4 text-body-sm text-black/50">No longevity weekly data yet.</div>
         </div>
       );
     }
@@ -160,14 +190,19 @@ export default function LongevitySection({ isMobile = false, compact = false, is
     if (compact) {
       return (
         <Swiper
+          {...rowKeyboardProps}
           className="h-full w-full"
           onSlideChange={(swiper) => {
+            noteRowPage();
             setIsCompactBeginning(swiper.isBeginning);
             setIsCompactEnd(swiper.isEnd);
           }}
-          onBeforeInit={(swiper) => (compactSwiperRef.current = swiper)}
+          onBeforeInit={(swiper) => {
+            compactSwiperRef.current = swiper;
+            rowSwiperCreated(swiper);
+          }}
           slidesPerView={1}
-          spaceBetween={16}
+          spaceBetween={phoneGap}
         >
           {Array.from({ length: totalCompactPages }).map((_, pageIndex) => {
             const pageItems = longevityData.slice(pageIndex * COMPACT_ITEMS_PER_PAGE, (pageIndex + 1) * COMPACT_ITEMS_PER_PAGE);
@@ -188,11 +223,18 @@ export default function LongevitySection({ isMobile = false, compact = false, is
     if (isMobile) {
       return (
         <Swiper
+          {...rowKeyboardProps}
           className="h-full w-full"
-          onBeforeInit={(swiper) => (swiperRef.current = swiper)}
-          onSlideChange={(swiper) => setCurrentPage(swiper.activeIndex)}
+          onBeforeInit={(swiper) => {
+            swiperRef.current = swiper;
+            rowSwiperCreated(swiper);
+          }}
+          onSlideChange={(swiper) => {
+            setCurrentPage(swiper.activeIndex);
+            noteRowPage();
+          }}
           slidesPerView={1}
-          spaceBetween={16}
+          spaceBetween={phoneGap}
         >
           {Array.from({ length: totalPages }).map((_, pageIndex) => {
             const pageItems = longevityData.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
@@ -213,9 +255,14 @@ export default function LongevitySection({ isMobile = false, compact = false, is
 
     return (
       <Swiper
+        {...rowKeyboardProps}
         className="h-full w-full"
-        onBeforeInit={(swiper) => (swiperRef.current = swiper)}
+        onBeforeInit={(swiper) => {
+          swiperRef.current = swiper;
+          rowSwiperCreated(swiper);
+        }}
         onSlideChange={(swiper) => {
+          noteRowPage();
           setIsBeginning(swiper.isBeginning);
           setIsEnd(swiper.isEnd);
         }}
@@ -234,43 +281,29 @@ export default function LongevitySection({ isMobile = false, compact = false, is
 
   return (
     <div ref={containerRef} className={cn('relative flex flex-col', isMobile && !compact && 'h-full')}>
-      <div className={cn(isMobile && !compact && 'flex flex-1 flex-col justify-center overflow-hidden')}>
+      <div className={cn(isMobile && !compact && 'flex flex-1 flex-col overflow-hidden [justify-content:safe_center]')}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className={cn('font-oxanium text-[1.625rem]/9 font-semibold uppercase', isMobile && 'text-[26px] leading-9')}>
-              长生周报
-            </h2>
+            <h2 className={cn(HEADING, isMobile && HEADING_PHONE)}>长生周报</h2>
+            {/* On a touch screen each hit area grows towards 44 px into space that is nobody's (PlatformLink); the boxes keep the original's size, so the row fits beside its heading as drawn. */}
             <div className="flex items-center gap-1.5">
-              <a
-                href={WECHAT_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="opacity-100 transition-opacity hover:opacity-80"
-              >
+              <PlatformLink href={WECHAT_LINK} label="WeChat">
                 <WechatSVG className="size-6 fill-black" />
-              </a>
-              <a
-                href={REDBOOK_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="opacity-100 transition-opacity hover:opacity-80"
-              >
+              </PlatformLink>
+              <PlatformLink href={REDBOOK_LINK} label="Xiaohongshu">
                 <RedbookSVG className="size-6 fill-black" />
-              </a>
-              <a
-                href={ZHIHU_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="opacity-100 transition-opacity hover:opacity-80"
-              >
+              </PlatformLink>
+              <PlatformLink href={ZHIHU_LINK} label="Zhihu">
                 <ZhihuSVG className="size-6 fill-black" />
-              </a>
+              </PlatformLink>
             </div>
           </div>
-          <ViewAllButton onClick={handleViewAllClick} isMobile={isMobile} />
+          <ViewAllButton href={WECHAT_LINK} external={!isMobile} onClick={handleViewAllClick} isMobile={isMobile} />
         </div>
 
-        <div className={cn('relative mt-3', !isMobile && 'pr-0')}>
+        {/* Phone deck: the original's 32 px arrows over the cards' edges; in landscape (four narrow cards) the cards are
+            inset by the arrows' width so the arrows do not cover their text. */}
+        <div className={cn('relative mt-3', !isMobile && 'pr-0', compact && totalCompactPages > 1 && 'shortScreen:px-6')}>
           {!isMobile && !compact && (
             <PCNavigationArrowButton onClick={handlePrev} disabled={isBeginning} direction="prev" className="-left-5" />
           )}

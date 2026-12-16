@@ -21,16 +21,25 @@ import {
   podcastLTAtom,
 } from '@/atoms/audio-player';
 import PodcastSelected from '@/components/audio/PodcastSelected';
-import { GA_EVENT_LABELS, GA_EVENT_NAMES } from '@/constants/ga';
-import { useGA } from '@/hooks/useGA';
 import clsx from 'clsx';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
 import DesktopAudioSiriWave from './DesktopAudioSiriWave';
+
+/** The play-mode button's name, per mode (its icon alone shows the mode). */
+const PLAY_MODE_LABEL: Record<(typeof PlayMode)[keyof typeof PlayMode], string> = {
+  [PlayMode.ORDER]: 'Play mode: in order',
+  [PlayMode.SHUFFLE]: 'Play mode: shuffle',
+  [PlayMode.REPEAT_ALL]: 'Play mode: repeat all',
+  [PlayMode.REPEAT_ONE]: 'Play mode: repeat one',
+};
 import DesktopMusicItem from './DesktopMusicItem';
 import DesktopPodcastItem from './DesktopPodcastItem';
+import { getAudioContext } from '@/hooks/audio/useCurrentAudio';
+import { PLAY_TRIGGER } from '@/atoms/audio-player';
+import { track } from '@/lib/analytics/track';
 
-export default function DesktopMusicContent({ isPlaying, audioContext }: { isPlaying: boolean; audioContext: AudioContext }) {
+export default function DesktopMusicContent({ isPlaying }: { isPlaying: boolean }) {
   const musicList = useAtomValue(musicListAtom);
   const podcastID = useAtomValue(podcastIDAtom);
   const podcastLT = useAtomValue(podcastLTAtom);
@@ -40,24 +49,30 @@ export default function DesktopMusicContent({ isPlaying, audioContext }: { isPla
   const [playlist, setPlaylist] = useAtom(playlistAtom);
   const [currentMusic, setCurrentMusic] = useAtom(currentAudioAtom);
   const dispatch = useSetAtom(audioControlsAtom);
-  const { trackEvent } = useGA();
 
   const handleChangeList = (list: PlayListKey) => {
-    trackEvent({
-      name: GA_EVENT_NAMES.PLAYER_MENU,
-      label: list === PlayList.MUSIC ? GA_EVENT_LABELS.PLAYER_MENU.MUSIC : GA_EVENT_LABELS.PLAYER_MENU.PODCAST,
-    });
+    track('player_control', { control: 'playlist', value: list === PlayList.MUSIC ? 'music' : 'podcast' });
     setCurrentList(list);
   };
 
   const handleChangePlayMode = () => {
     const nextMode = Object.values(PlayMode)[(Object.values(PlayMode).indexOf(playMode) + 1) % Object.values(PlayMode).length];
-    trackEvent({ name: GA_EVENT_NAMES.PLAYER_TYPE, label: nextMode });
+    track('player_control', { control: 'play_mode', value: nextMode });
     dispatch({ type: AUDIO_DISPATCH.SET_PLAY_MODE, value: nextMode });
   };
 
   const handleChangeAudio = (audio: AudioDataItem) => {
-    trackEvent({ name: GA_EVENT_NAMES.MUSIC_SWITCH, label: audio.title });
+    track('player_control', { control: 'track', value: String(audio.id) });
+    // The current row while it is silent: a row is a way to play, so it plays (choosing another row already does).
+    // While it plays, a press on its row changes nothing.
+    if (audio.id === currentMusic?.id) {
+      if (!isPlaying) {
+        const audioContext = getAudioContext();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        dispatch({ type: AUDIO_DISPATCH.PLAY, value: PLAY_TRIGGER.TOGGLE });
+      }
+      return;
+    }
     setCurrentMusic(audio);
     if (audio.category === playlist[0].category) return;
     if (audio.category === PlayList.MUSIC) {
@@ -71,14 +86,13 @@ export default function DesktopMusicContent({ isPlaying, audioContext }: { isPla
     }
   };
 
-  const handleChangePlayStatus = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleChangePlayStatus = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+    const audioContext = getAudioContext();
     if (audioContext.state === 'suspended') {
       audioContext.resume();
     }
-    const label = isPlaying ? GA_EVENT_LABELS.MUSIC_PLAYER_START.PAUSE : GA_EVENT_LABELS.MUSIC_PLAYER_START.START;
-    trackEvent({ name: GA_EVENT_NAMES.MUSIC_PLAYER_START, label });
-    dispatch({ type: AUDIO_DISPATCH.TOGGLE_PLAY, value: GA_EVENT_LABELS.MUSIC_AUTO_PLAY.TOGGLE });
+    dispatch({ type: AUDIO_DISPATCH.TOGGLE_PLAY, value: PLAY_TRIGGER.TOGGLE });
   };
   const handleSeekTo = (value: number) => {
     dispatch({ type: AUDIO_DISPATCH.SEEK_TO, value });
@@ -87,46 +101,60 @@ export default function DesktopMusicContent({ isPlaying, audioContext }: { isPla
   return (
     <div className="text-white">
       <div className="flex items-center justify-between">
-        <div className="flex-center gap-[16px] text-[14px]/[14px] font-bold mobile:gap-3 mobile:text-xs/3">
-          <div
+        {/* The two lists: tabs (buttons: Tab stops, Enter and Space), named by their own text. */}
+        <div className="flex-center gap-[16px] text-[14px]/[14px] font-bold mobile:gap-3 mobile:text-xs/3" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentList === PlayList.MUSIC}
             className={clsx('audio-tab-item relative cursor-pointer', currentList === PlayList.MUSIC && 'audio-tab-active')}
             onClick={() => handleChangeList(PlayList.MUSIC)}
           >
             TRACKS 专辑
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentList !== PlayList.MUSIC}
             className={clsx('audio-tab-item relative cursor-pointer', currentList !== PlayList.MUSIC && 'audio-tab-active')}
             onClick={() => handleChangeList(currentPlayPodcast)}
           >
             PODCAST 播客
-          </div>
+          </button>
         </div>
         <div className="flex items-center gap-2.5">
-          <div className="z-[101] flex h-[26px] cursor-pointer items-center gap-[8px] rounded-full bg-white/10 px-[8px] transition duration-300">
-            <div onClick={handleChangePlayStatus} className="flex items-center gap-[8px]">
-              <DesktopAudioSiriWave className="w-[33px] overflow-hidden mobile:h-[22px]" />
-              <div className="size-[22px]">
+          <div className="z-[101] flex h-[26px] cursor-pointer items-center gap-[8px] rounded-full bg-white/10 px-[8px] transition duration-300 mobile:h-[1.625rem] mobile:gap-[0.5rem] mobile:px-[0.5rem]">
+            <button
+              type="button"
+              aria-label={isPlaying ? 'Pause music' : 'Play music'}
+              onClick={handleChangePlayStatus}
+              className="flex items-center gap-[8px] mobile:gap-[0.5rem]"
+            >
+              <DesktopAudioSiriWave className="w-[33px] overflow-hidden mobile:h-[1.375rem] mobile:w-[2.0625rem]" />
+              <div className="size-[22px] mobile:size-[1.375rem]">
                 {isPlaying ? <PauseSVG className="size-full fill-white" /> : <PlaySVG className="size-full fill-white" />}
               </div>
-            </div>
+            </button>
           </div>
-          <div
+          <button
+            type="button"
+            aria-label={PLAY_MODE_LABEL[playMode]}
             onClick={handleChangePlayMode}
-            className="flex-center h-[26px] cursor-pointer select-none gap-[2px] rounded-full bg-white/10 px-[8px] text-center text-[10px]/[12px] font-semibold"
+            className="flex-center h-[26px] cursor-pointer select-none gap-[2px] rounded-full bg-white/10 px-[8px] text-center text-xs/[14px] font-semibold mobile:h-[1.625rem] mobile:gap-[0.125rem] mobile:px-[0.5rem] mobile:text-xs/[0.875rem]"
           >
-            {playMode === PlayMode.ORDER && <PlayOrderSVG className="w-[16px] stroke-white" />}
-            {playMode === PlayMode.SHUFFLE && <PlayShuffleSVG className="w-[16px] stroke-white" />}
-            {playMode === PlayMode.REPEAT_ALL && <PlayRepeatSVG className="w-[16px] stroke-white" />}
-            {playMode === PlayMode.REPEAT_ONE && <PlayRepeatOneSVG className="w-[16px] stroke-white" />}
-          </div>
+            {playMode === PlayMode.ORDER && <PlayOrderSVG className="w-[16px] stroke-white mobile:w-[1rem]" />}
+            {playMode === PlayMode.SHUFFLE && <PlayShuffleSVG className="w-[16px] stroke-white mobile:w-[1rem]" />}
+            {playMode === PlayMode.REPEAT_ALL && <PlayRepeatSVG className="w-[16px] stroke-white mobile:w-[1rem]" />}
+            {playMode === PlayMode.REPEAT_ONE && <PlayRepeatOneSVG className="w-[16px] stroke-white mobile:w-[1rem]" />}
+          </button>
         </div>
       </div>
       {currentList !== PlayList.MUSIC && (
-        <div className="mt-[16px] flex items-center justify-start">
+        <div className="mt-[16px] flex items-center justify-start mobile:mt-[1rem]">
           <PodcastSelected />
         </div>
       )}
-      <div className="hide-scrollbar mt-[20px] grid max-h-[272px] grid-cols-1 gap-[20px] overflow-y-auto overflow-x-hidden">
+      <div className="hide-scrollbar mt-[20px] grid max-h-[272px] grid-cols-1 gap-[20px] overflow-y-auto overflow-x-hidden mobile:mt-[1.25rem] mobile:max-h-[17rem] mobile:gap-[1.25rem]">
         {musicList.map((item) => (
           <DesktopMusicItem
             key={item.id}

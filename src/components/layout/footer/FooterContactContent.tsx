@@ -1,11 +1,7 @@
-'use client';
-
-import CheckedSVG from '@/../public/svgs/checked.svg?component';
 import BilibiliSVG from '@/../public/svgs/bilibili.svg?component';
 import ContactEmailSVG from '@/../public/svgs/contact-email.svg?component';
 import HomeSVG from '@/../public/svgs/home.svg?component';
 import LinkedinSVG from '@/../public/svgs/linkedin.svg?component';
-import LoadingSVG from '@/../public/svgs/loading.svg?component';
 import MediaSVG from '@/../public/svgs/media.svg?component';
 import RedbookSVG from '@/../public/svgs/redbook.svg?component';
 import SpotifySVG from '@/../public/svgs/spotify.svg?component';
@@ -13,160 +9,88 @@ import WechatSVG from '@/../public/svgs/wechat.svg?component';
 import XiaoyuzhouSVG from '@/../public/svgs/xiaoyuzhou.svg?component';
 import YoutubeSVG from '@/../public/svgs/youtube.svg?component';
 import CornerBorder from '@/components/common/CornerBorder';
-import { InfoSVG } from '@/components/svg';
-import { GA_EVENT_LABELS, GA_EVENT_NAMES } from '@/constants/ga';
-import { Links, MediaLinkType, MediaLinkTypeKey } from '@/constants/links';
-import { useGA } from '@/hooks/useGA';
-import { cn } from '@/utils';
-import { postSubscribe } from '@/utils/subscribe';
-import clsx from 'clsx';
-import { useMemo, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import InfoSVG from '@/../public/svgs/info.svg?component';
+import { Links, MediaLinkType } from '@/constants/links';
+import { ORG_ADDRESS_TEXT, ORG_EMAIL, ORG_MAILTO } from '@/constants/contact';
+import type { NewsletterPlacement } from '@/utils/newsletter';
+import FooterContactForm from './FooterContactForm';
+import { clsx } from 'clsx';
+import { PrivacyChoicesLink } from '@/components/consent/PrivacyChoicesLink';
+import { SUBSCRIBE_PROMISE } from '@/content/subscribe';
 
-type Inputs = {
-  EMAIL: string;
-  u: string;
-  'amp;id': string;
-  'amp;f_id': string;
-};
-
-export default function FooterContactContent() {
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<Inputs>();
-
-  const { trackEvent } = useGA();
-
-  const onFormSubmit: SubmitHandler<Inputs> = async (formData) => {
-    const params = new URLSearchParams();
-    Object.entries(formData).forEach(([key, value]) => params.append(key, value));
-    const querystring = params.toString();
-    setIsSubmitting(true);
-    postSubscribe(querystring, GA_EVENT_LABELS.SUBSCRIBE_LETTER.FOOTER_CONTACT).finally(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    });
-
-    trackEvent({
-      name: GA_EVENT_NAMES.SUBSCRIBE_LETTER,
-      label: GA_EVENT_LABELS.SUBSCRIBE_LETTER.FOOTER_CONTACT,
-    });
-  };
-
-  const handleLinkClick = (type: MediaLinkTypeKey) => {
-    trackEvent({
-      name: GA_EVENT_NAMES.MEDIUM_CLICK,
-      label: GA_EVENT_LABELS.MEDIUM_CLICK[type.toUpperCase() as Uppercase<keyof typeof MediaLinkType>],
-    });
-  };
-
-  const mediaRows = useMemo(
-    () => [
-      [
-        { type: MediaLinkType.Youtube, label: 'YOUTUBE', Icon: YoutubeSVG, iconClassName: 'size-4' },
-        {
-          type: MediaLinkType.Linkedin,
-          label: 'LINKEDIN',
-          Icon: LinkedinSVG,
-          iconClassName: '-mt-0.5 size-4',
-        },
-        { type: MediaLinkType.Spotify, label: 'SPOTIFY', Icon: SpotifySVG, iconClassName: 'size-4' },
-        { type: MediaLinkType.Media, label: 'MEDIAKIT', Icon: MediaSVG, iconClassName: 'size-4' },
-      ],
-      [
-        { type: MediaLinkType.Xiaoyuzhou, label: '小宇宙', Icon: XiaoyuzhouSVG, iconClassName: 'size-4' },
-        { type: MediaLinkType.Bilibili, label: 'BILIBILI', Icon: BilibiliSVG, iconClassName: 'size-4' },
-        { type: MediaLinkType.Redbook, label: '小红书', Icon: RedbookSVG, iconClassName: 'size-4' },
-        { type: MediaLinkType.Wechat, label: '公众号', Icon: WechatSVG, iconClassName: 'size-4' },
-      ],
+/**
+ * No hooks (PERF-10): on the news pages it renders on the server; the form is its one client island and channel links
+ * are tracked by the page's delegated LinkTracker (data-channel). placement: 'connect' in the phone Connect contact panel, 'footer' at the foot of the news pages. */
+export default function FooterContactContent({ placement = 'connect' }: { placement?: NewsletterPlacement }) {
+  const mediaRows = [
+    [
+      { type: MediaLinkType.Youtube, label: 'YOUTUBE', Icon: YoutubeSVG, iconClassName: 'size-4' },
+      {
+        type: MediaLinkType.Linkedin,
+        label: 'LINKEDIN',
+        Icon: LinkedinSVG,
+        iconClassName: '-mt-0.5 size-4',
+      },
+      { type: MediaLinkType.Spotify, label: 'SPOTIFY', Icon: SpotifySVG, iconClassName: 'size-4' },
+      { type: MediaLinkType.Media, label: 'MEDIAKIT', Icon: MediaSVG, iconClassName: 'size-4' },
     ],
-    [],
-  );
+    [
+      { type: MediaLinkType.Xiaoyuzhou, label: '小宇宙', Icon: XiaoyuzhouSVG, iconClassName: 'size-4' },
+      { type: MediaLinkType.Bilibili, label: 'BILIBILI', Icon: BilibiliSVG, iconClassName: 'size-4' },
+      { type: MediaLinkType.Redbook, label: '小红书', Icon: RedbookSVG, iconClassName: 'size-4' },
+      { type: MediaLinkType.Wechat, label: '公众号', Icon: WechatSVG, iconClassName: 'size-4' },
+    ],
+  ];
 
   return (
-    <div className="text-black">
-      <h3 className="font-oxanium text-2xl/[30px] font-bold uppercase">CONNECT</h3>
+    // A named region (the phone panel is portalled outside <main>): axe region rule. Not "Connect": the section already has that name.
+    <section aria-label="Contact and subscribe" className="text-black">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="font-display text-2xl/[1.875rem] font-bold uppercase">CONNECT</h3>
+        <div className="flex flex-col items-end gap-1">
+          <PrivacyChoicesLink className="font-display text-[0.625rem]/3 font-bold underline opacity-60" />
+        </div>
+      </div>
       <div className="mt-3">
         {mediaRows.map((row, rowIndex) => (
-          <div key={rowIndex} className={cn('flex justify-between gap-2', rowIndex === 1 && 'mt-4')}>
+          <div key={rowIndex} className={clsx('flex justify-between gap-2', rowIndex === 1 && 'mt-4')}>
             {row.map(({ type, label, Icon, iconClassName }) => (
               <a
                 key={type}
-                onClick={() => handleLinkClick(type)}
+                data-channel={type}
+                data-placement={placement}
                 href={Links[type]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-center relative h-[25px] w-[77px] cursor-pointer gap-1"
+                className="flex-center relative h-[1.5625rem] w-[4.8125rem] cursor-pointer gap-1 tap-area"
               >
                 <CornerBorder hoverColor="#000" size="4px" color="#666" />
-                <Icon className={cn(iconClassName, 'fill-black')} />
-                <span className="font-oxanium text-[10px]/3 font-bold">{label}</span>
+                <Icon className={clsx(iconClassName, 'fill-black')} />
+                <span className="whitespace-nowrap font-display text-[0.625rem]/3 font-bold">{label}</span>
               </a>
             ))}
           </div>
         ))}
       </div>
-      <div className="mt-4 flex flex-col gap-1.5 font-oxanium text-xs/[15px] font-bold uppercase">
+      {/* The email is a mailto link (it was the uppercase literal CONTACT@ID.LIFE in a span). */}
+      <address className="mt-4 flex flex-col gap-1.5 font-display text-xs/[0.9375rem] font-bold uppercase not-italic">
         <div className="flex items-center gap-1">
-          <HomeSVG className="size-5" />
-          <span>3 BIOPOLIS DR, #01-15, SINGAPORE 138623</span>
+          {/* viewBox passed here: the SVG loader drops one equal to the width and height, so on an upright tablet the
+              drawing stayed 20 px while its box grew with the phone version. */}
+          <HomeSVG aria-hidden="true" viewBox="0 0 20 20" className="size-5" />
+          <span>{ORG_ADDRESS_TEXT}</span>
         </div>
-        <div className="flex items-center gap-1">
-          <ContactEmailSVG className="size-5" />
-          <span>CONTACT@ID.LIFE</span>
-        </div>
-      </div>
+        <a href={ORG_MAILTO} data-track-placement={placement} className="relative flex w-fit items-center gap-1 tap-area">
+          <ContactEmailSVG aria-hidden="true" viewBox="0 0 20 20" className="size-5" />
+          <span>{ORG_EMAIL}</span>
+        </a>
+      </address>
       <div className="my-4 h-px w-full bg-black/20" />
-      <form id="subscribe-form" className="relative flex justify-between gap-3" onSubmit={handleSubmit(onFormSubmit)}>
-        {errors.EMAIL && (
-          <span className="absolute -top-6 font-poppins text-xs font-semibold text-red-600">{errors.EMAIL.message}</span>
-        )}
-        <input type="hidden" {...register('u')} value="e6f88de977cf62de3628d944e" />
-        <input type="hidden" {...register('amp;id')} value="af9154d6b5" />
-        <input type="hidden" {...register('amp;f_id')} value="00e418e1f0" />
-        <div className={clsx('flex-center h-11 w-full border-2 px-3', errors.EMAIL ? 'border-red-600' : 'border-black')}>
-          <input
-            className="w-full bg-transparent font-poppins text-xs/5 font-semibold placeholder:text-[#747374]"
-            placeholder="Please enter email"
-            defaultValue=""
-            {...register('EMAIL', {
-              required: 'Please fill in this field',
-              pattern: {
-                value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                message: 'Please enter email address',
-              },
-            })}
-          />
-        </div>
-        <div className="footer-submit-clip relative h-11 w-[90px] bg-red-600 text-white">
-          {isSubmitting ? (
-            <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center">
-              <LoadingSVG className="w-6 animate-spin stroke-white stroke-[3]" />
-            </div>
-          ) : null}
-          {isSubmitted ? (
-            <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center font-bold">
-              <CheckedSVG className="w-6 stroke-white stroke-[3]" />
-            </div>
-          ) : null}
-          <input
-            className={cn('w-[5.625rem] cursor-pointer py-3 font-poppins text-base/5 font-semibold', {
-              'text-red-600': isSubmitting || isSubmitted,
-            })}
-            type="submit"
-            value="Submit"
-          />
-        </div>
-      </form>
-      <div className="mt-3 flex gap-1.5 font-poppins text-xs/5 font-semibold text-black/50">
+      <FooterContactForm placement={placement} />
+      <div className="mt-3 flex gap-1.5 font-text text-xs/5 font-semibold text-ink-muted">
         <InfoSVG className="size-4 shrink-0" />
-        Join our longevity circle for priority access to pioneer research
+        {SUBSCRIBE_PROMISE.priorityAccess}
       </div>
-    </div>
+    </section>
   );
 }

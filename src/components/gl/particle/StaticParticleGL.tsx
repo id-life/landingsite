@@ -1,11 +1,13 @@
-import { P5CanvasInstance, ReactP5Wrapper, SketchProps } from '@p5-wrapper/react';
-import P5 from 'p5';
+import { ParticleCanvas } from './ParticleCanvas';
 import { useMemo } from 'react';
-import { StaticParticle } from './static-particle';
+import { StaticParticle, stepStaticParticles } from './static-particle';
+import { loadParticlePoints, loadStencilPixels, ParticlePoints, samplePixels } from './particle-points';
+import { isReducedMotion } from '@/motion/preference';
+import { particlePhoneBudget } from './particle-device';
+import { random, type ParticleSketch, type SketchProps } from './sketch';
+import { rgbColor, type SketchColor } from './sketch-color';
 
-export const fundLogoLength = 2;
-
-export type StaticSketchProps = SketchProps & {
+type StaticSketchProps = SketchProps & {
   activeAnim: boolean;
   imageIdx: number;
   id?: string;
@@ -29,12 +31,22 @@ const StaticParticleGL = ({
   }[];
 }) => {
   const wrappedSketch = useMemo(() => {
-    return function sketch(p5: P5CanvasInstance<StaticSketchProps>) {
+    return function sketch(instance: ParticleSketch<StaticSketchProps>) {
       let id = 'particle-container';
-      let canvas: P5.Renderer;
-      const sourceImgs: P5.Image[] = [];
+      let canvas: HTMLCanvasElement | undefined;
+      // The canvas lives in the section's container (id). Setup now runs at once (no image preload), possibly before
+      // that container is rendered: keep it where it was made until the container exists (props re-parent it).
+      const moveToContainer = () => {
+        const target = canvas && document.getElementById(id);
+        if (canvas && target && canvas.parentElement !== target) target.appendChild(canvas);
+      };
       let particles: StaticParticle[] = [];
-      const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      // A4: true once a frame changed nothing (every particle held at its target, its colour and size no longer
+      // moving). Every later frame would draw the same picture over itself, so none is drawn (the canvas keeps it) until
+      // a new logo is set; the sketch used to redraw that picture at rest, about 1.2 ms a frame on a laptop and 2.6 ms on
+      // a phone (4x CPU throttle) under p5.
+      let settled = false;
+      const IS_MOBILE = particlePhoneBudget();
       const defaultConfig = {
         scaleNum: 1,
         loadPercentage: IS_MOBILE ? 0.01 : 0.02,
@@ -53,90 +65,70 @@ const StaticParticleGL = ({
         particleSize?: number;
       }[] = getSourceImgInfos ? getSourceImgInfos(IS_MOBILE) : [];
 
-      p5.updateWithProps = (props) => {
+      instance.updateWithProps = (props) => {
         isAnimActive = props.activeAnim ?? false;
         if (props.imageIdx !== undefined && props.imageIdx !== currentImageIdx) {
           currentImageIdx = props.imageIdx;
           setImageIdx(currentImageIdx);
         }
         id = props?.id ?? 'particle-container';
-        if (canvas) canvas?.parent(id);
+        moveToContainer();
       };
 
-      p5.preload = () => {
-        for (let i = 0; i < sourceImgInfos.length; i++) {
-          const img = p5.loadImage(sourceImgInfos[i].url);
-          const [width, height] = sourceImgInfos[i]?.resize ?? [0, 0];
-          const scaleNum = sourceImgInfos[i]?.scaleNum ?? defaultConfig.scaleNum;
-          if (width && height) img.resize(width * scaleNum, height * scaleNum);
-          else img.resize(img.width * scaleNum, img.height * scaleNum);
-          sourceImgs.push(img);
-        }
-      };
+      // PERF-05: each logo's points, precomputed at build time (particle-points.ts); no stencil image is downloaded.
+      let pointSets: (ParticlePoints | null)[] | null = null;
+      loadParticlePoints('static', IS_MOBILE, sourceImgInfos).then((sets) => {
+        pointSets = sets;
+        // A logo without precomputed points samples its image, as the sketch always did.
+        sets.forEach((set, idx) => {
+          if (set) return;
+          const info = sourceImgInfos[idx];
+          loadStencilPixels(info.url, info.resize, info.scaleNum ?? defaultConfig.scaleNum).then(
+            ({ pixels, width, height }) => {
+              const spacing = Math.ceil(
+                1 / ((info.loadPercentage ?? defaultConfig.loadPercentage) * (info.resolution ?? defaultConfig.resolution)),
+              );
+              sets[idx] = samplePixels(pixels, width, height, (_x, _y, alpha) => alpha > 128, spacing);
+              if (idx === currentImageIdx) setImageIdx(idx);
+            },
+            (error) => console.error(error),
+          );
+        });
+        setImageIdx(currentImageIdx);
+      });
 
-      p5.setup = () => {
+      instance.setup = () => {
         const ratio = 1280 / 750;
         const width = IS_MOBILE ? 800 : 1280;
         const height = width / ratio;
-        canvas = p5.createCanvas(width, height);
-        canvas.parent(id);
+        canvas = instance.createCanvas(width, height);
+        // A canvas whose context the browser lost and restored is blank: draw the logo again.
+        canvas.addEventListener('contextrestored', () => {
+          settled = false;
+        });
+        moveToContainer();
         // both mobile and desktop should set initial image index
         setImageIdx(currentImageIdx);
       };
 
       function setImageIdx(idx: number) {
-        const {
-          scaleNum = defaultConfig.scaleNum,
-          loadPercentage = defaultConfig.loadPercentage,
-          resolution = defaultConfig.resolution,
-          resize = [0, 0],
-          particleSize: configParticleSize,
-        } = sourceImgInfos[idx] ?? {};
+        const { particleSize: configParticleSize } = sourceImgInfos[idx] ?? {};
+        const points = pointSets?.[idx];
+        if (!points || !canvas) return;
         particleSize = configParticleSize ?? defaultConfig.particleSize;
-        const sourceImg = sourceImgs[idx];
-        if (!sourceImg) return;
-
-        const [sourceImgWidth, sourceImgHeight] = resize;
-        if (sourceImgWidth) sourceImg.resize(sourceImgWidth * scaleNum, sourceImgHeight * scaleNum);
-        sourceImg.loadPixels();
+        settled = false;
 
         // create an array, include existing particle indexes
         const preParticleIndexes = particles.map((_, index) => index);
 
-        // particle spacing, control particle density, the larger the connect, the larger the spacing
-        const spacing = Math.ceil(1 / (loadPercentage * resolution));
-
-        const [imgWidth, imgHeight] = [sourceImg.width, sourceImg.height];
-
         // store new particle position and color
-        const newPositions: { x: number; y: number; color: P5.Color }[] = [];
-
-        // traverse image pixels, collect valid pixel positions by interval
-        for (let y = 0; y < imgHeight; y += spacing) {
-          for (let x = 0; x < imgWidth; x += spacing) {
-            // calculate current pixel index in pixels array
-            const i = (y * imgWidth + x) * 4;
-
-            if (i < sourceImg.pixels.length) {
-              const pixelR = sourceImg.pixels[i];
-              const pixelG = sourceImg.pixels[i + 1];
-              const pixelB = sourceImg.pixels[i + 2];
-              const pixelA = sourceImg.pixels[i + 3];
-
-              // if pixel is not transparent, add to new position list
-              if (pixelA > 128) {
-                const pixelColor = p5.color(pixelR, pixelG, pixelB, pixelA);
-                const targetX = x + p5.width / 2 - sourceImg.width / 2;
-                const targetY = y + p5.height / 2 - sourceImg.height / 2;
-
-                newPositions.push({
-                  x: targetX,
-                  y: targetY,
-                  color: pixelColor,
-                });
-              }
-            }
-          }
+        const newPositions: { x: number; y: number; color: SketchColor }[] = [];
+        for (let i = 0; i < points.count; i++) {
+          newPositions.push({
+            x: points.xy[i * 2] + instance.width / 2 - points.width / 2,
+            y: points.xy[i * 2 + 1] + instance.height / 2 - points.height / 2,
+            color: rgbColor(points.rgba[i * 4], points.rgba[i * 4 + 1], points.rgba[i * 4 + 2], points.rgba[i * 4 + 3]),
+          });
         }
 
         // determine how many new particles are needed
@@ -144,9 +136,9 @@ const StaticParticleGL = ({
 
         // create new particles
         for (let i = 0; i < newParticlesNeeded; i++) {
-          const randomX = p5.random(p5.width);
-          const randomY = p5.random(p5.height);
-          particles.push(new StaticParticle(randomX, randomY, p5, IS_MOBILE));
+          const randomX = random(instance.width);
+          const randomY = random(instance.height);
+          particles.push(new StaticParticle(randomX, randomY, instance, IS_MOBILE));
         }
 
         // update all particles target position
@@ -162,30 +154,39 @@ const StaticParticleGL = ({
         for (let i = newPositions.length; i < particles.length; i++) {
           particles[i].kill();
         }
+        // Reduced motion: ParticleCanvas does not loop; draw the settled logo once.
+        if (isReducedMotion()) instance.redraw();
       }
 
-      p5.draw = () => {
+      instance.draw = () => {
+        if (canvas && canvas.parentElement?.id !== id) moveToContainer();
         if (!isAnimActive || !particles?.length) return;
-        p5.clear();
-        p5.background(255, 0); // transparent background
 
-        // move and draw all particles
-        const len = particles.length;
-        for (let i = len - 1; i >= 0; i--) {
-          const particle = particles[i];
-          particle.move();
-          particle.draw(particleSize);
+        // Reduced motion (MOT-02): one still frame of the finished logo, no flight, no fade.
+        if (isReducedMotion()) {
+          // This frame is not the one the moving sketch would rest on: let that one be drawn again after it.
+          settled = false;
+          instance.clear();
+          particles = particles.filter((particle) => !particle.isKilled);
+          for (const particle of particles) {
+            particle.settle(particleSize);
+            particle.draw(particleSize);
+          }
+          return;
         }
 
-        // remove particles that have been killed or out of bounds
-        particles = particles.filter((particle) => !particle.isKilled && !particle.isOutOfBounds());
+        if (settled) return;
+        instance.clear();
+        const frame = stepStaticParticles(particles, particleSize);
+        particles = frame.particles;
+        settled = !frame.changed;
       };
 
-      return p5;
+      return instance;
     };
   }, [getSourceImgInfos]);
 
-  return <ReactP5Wrapper sketch={wrappedSketch} activeAnim={activeAnim} imageIdx={imageIdx} id={id} />;
+  return <ParticleCanvas sketch={wrappedSketch} activeAnim={activeAnim} imageIdx={imageIdx} id={id} />;
 };
 
 export default StaticParticleGL;

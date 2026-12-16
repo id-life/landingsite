@@ -1,8 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
+import { sentryBaseOptions } from '@/lib/sentry-options';
 
 Sentry.init({
-  dsn: 'https://da52a0eda21c3287f29a63f9ae3f04af@o4509309166616576.ingest.us.sentry.io/4509309184180224',
+  ...sentryBaseOptions,
   tracesSampleRate: 0.2,
-  debug: false,
-  enabled: process.env.NODE_ENV !== 'development',
 });

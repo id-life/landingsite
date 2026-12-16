@@ -2,6 +2,8 @@
 import gsap from 'gsap';
 import { RefObject } from 'react';
 import { useThrottle } from '../useThrottle';
+import { DURATION } from '@/motion/tokens';
+import { SECTIONS } from '@/motion/original';
 
 export interface PortfolioItemAnimationConfig {
   /** 缁勪欢鏄惁鍚敤 */
@@ -15,8 +17,8 @@ export interface PortfolioItemAnimationConfig {
  * 涓撻棬澶勭悊 Portfolio 缁勪欢涓殑澶嶆潅鎮仠鍔ㄧ敾閫昏緫
  */
 export function usePortfolioItemAnimation(
-  wrapperRef: RefObject<HTMLDivElement>,
-  portfolioRefs: RefObject<HTMLDivElement[]>,
+  wrapperRef: RefObject<HTMLDivElement | null>,
+  portfolioRefs: RefObject<HTMLDivElement[] | null>,
   onImageIndexChange: (index: number) => void,
   config: PortfolioItemAnimationConfig = {},
 ) {
@@ -32,7 +34,7 @@ export function usePortfolioItemAnimation(
   const createItemHoverAnimation = contextSafe((div: HTMLDivElement) => {
     const tl = gsap.timeline({
       paused: true,
-      defaults: { ease: 'power2.out', duration: 0.3 },
+      defaults: { ease: SECTIONS.portfolioHover.ease, duration: SECTIONS.portfolioHover.duration },
     });
 
     // 涓昏缂╂斁鍔ㄧ敾
@@ -50,26 +52,19 @@ export function usePortfolioItemAnimation(
       tl.to(selected, { opacity: 1 });
     }
 
+    // The one-liner appears on hover, as the original animates it; a tap or keyboard focus plays the same state
+    // (one tile at a time, below), so touch and keyboard visitors read it too, and the rest state is the original's.
+    // Hidden by a set, then shown by a tween: a from() tween hid them only while its duration was above zero, and
+    // with the reduced-motion preference (every DURATION 0) the one-liners stood shown at rest on the laptop deck,
+    // where the original shows none until a hover or a tap.
     if (desc) {
-      tl.from(
-        desc,
-        {
-          opacity: 0,
-          translateY: '50%',
-        },
-        '<50%',
-      );
+      gsap.set(desc, { opacity: 0, translateY: '50%' });
+      tl.to(desc, { opacity: 1, translateY: 0 }, '<50%');
     }
 
     if (subtitle) {
-      tl.from(
-        subtitle,
-        {
-          opacity: 0,
-          translateY: '50%',
-        },
-        '<50%',
-      );
+      gsap.set(subtitle, { opacity: 0, translateY: '50%' });
+      tl.to(subtitle, { opacity: 1, translateY: 0 }, '<50%');
     }
 
     return tl;
@@ -96,6 +91,11 @@ export function usePortfolioItemAnimation(
 
       wrapper.addEventListener('mouseenter', handleWrapperMouseEnter);
       wrapper.addEventListener('mouseleave', handleWrapperMouseLeave);
+      // revertOnUpdate reverts the tweens, not DOM listeners: each one is removed here (MOT-14).
+      const removers: (() => void)[] = [
+        () => wrapper.removeEventListener('mouseenter', handleWrapperMouseEnter),
+        () => wrapper.removeEventListener('mouseleave', handleWrapperMouseLeave),
+      ];
 
       // 涓烘瘡涓」鐩垱寤哄姩鐢诲拰浜嬩欢鐩戝惉
       const itemAnimations: gsap.core.Timeline[] = [];
@@ -119,9 +119,33 @@ export function usePortfolioItemAnimation(
           }
         };
 
+        // Touch and keyboard: the tapped or focused tile shows its one-liner, and the previous one closes.
+        const show = () => {
+          itemAnimations.forEach((other) => other !== animation && other.reverse());
+          animation.play();
+        };
+        const handlePointerDown = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse') show();
+        };
+        const handleFocusIn = () => show();
+        const handleFocusOut = (event: FocusEvent) => {
+          if (!div.contains(event.relatedTarget as Node | null)) animation.reverse();
+        };
+
         div.addEventListener('mouseenter', handleMouseEnter);
         div.addEventListener('mouseleave', handleMouseLeave);
+        div.addEventListener('pointerdown', handlePointerDown);
+        div.addEventListener('focusin', handleFocusIn);
+        div.addEventListener('focusout', handleFocusOut);
+        removers.push(() => {
+          div.removeEventListener('mouseenter', handleMouseEnter);
+          div.removeEventListener('mouseleave', handleMouseLeave);
+          div.removeEventListener('pointerdown', handlePointerDown);
+          div.removeEventListener('focusin', handleFocusIn);
+          div.removeEventListener('focusout', handleFocusOut);
+        });
       });
+      return () => removers.forEach((remove) => remove());
     },
     {
       scope: wrapperRef,

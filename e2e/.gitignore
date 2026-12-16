@@ -1,0 +1,5 @@
+# Generated: run output only
+/reports/
+/test-results/
+/.cache/
+/node_modules/

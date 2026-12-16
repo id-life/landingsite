@@ -1,38 +1,114 @@
-import { innerPageIndexAtom, innerPageTotalAtom, mobileCurrentPageAtom, mobileIsScrollingAtom } from '@/atoms';
-import { NAV_LIST, NavItem } from '@/components/nav/nav';
-import { useMobileThemeTransition } from '@/hooks/useMobileThemeTransition';
+import { innerPageIndexAtom, innerPageTotalAtom, mobileCurrentPageAtom } from '@/atoms';
+import { jotaiStore } from '@/atoms/store';
+import { mobileThemeTransitioningAtom } from '@/atoms/theme';
+import { NAV, NAV_LIST, NavItem } from '@/components/nav/nav';
+import {
+  goToSection,
+  registerSectionDriver,
+  sectionIndex,
+  type SectionDriver,
+  type SectionSource,
+  type SectionTransition,
+} from '@/motion/sectionController';
+import { DURATION } from '@/motion/tokens';
 import gsap from 'gsap';
-import { useAtomValue, useSetAtom } from 'jotai';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
+import { noteLeftInnerPage } from '@/motion/phoneHandover';
+import { isSectionMounted, wantSection, whenSectionMounted, type DeferredSection } from '@/motion/deckSections';
 
-export function useMobileNavigation() {
-  const setCurrentPage = useSetAtom(mobileCurrentPageAtom);
-  const setInnerPageIndex = useSetAtom(innerPageIndexAtom);
-  const setInnerPageTotal = useSetAtom(innerPageTotalAtom);
-  const mobileIsScrolling = useAtomValue(mobileIsScrollingAtom);
-  const { isTransitioning } = useMobileThemeTransition();
+/** Show a section on the phone tree (the visible change; the URL is the controller's). */
+function show(item: NavItem) {
+  // The section being left keeps showing its own inner page during its exit (MOT-05, src/motion/phoneHandover.ts).
+  noteLeftInnerPage(jotaiStore.get(innerPageIndexAtom));
+  jotaiStore.set(mobileCurrentPageAtom, item);
+  jotaiStore.set(innerPageIndexAtom, 0); // 切换页面时重置内页索引
+  if (item.id !== NAV.connect_page.id) {
+    // Connect is the one section that scrolls: leaving it returns the page to the top.
+    gsap.to(window, { scrollTo: 0, duration: DURATION.base });
+    jotaiStore.set(innerPageTotalAtom, 0);
+  }
+}
 
-  const mobileNavChange = useCallback(
-    (item: NavItem) => {
-      // 如果动画正在进行中，不响应新的切换请求
-      if (isTransitioning || mobileIsScrolling) return;
-
-      setCurrentPage(item);
-      setInnerPageIndex(0); // 切换页面时重置内页索引
-      if (item?.id === NAV_LIST[6].id) {
-        // connect 页面不需要额外处理
-      } else {
-        gsap.to(window, { scrollTo: 0 }); // 从 connect 切换页面时，回到顶部，因为目前就他一个可以滚动的
-        setInnerPageTotal(0);
-      }
-
-      if (item.href !== window.location.pathname) {
-        // if has hash, don't pushState
-        window.history.pushState({}, '', item.href);
-      }
+/**
+ * A section change that cannot be shown at once waits: for the menu's delay, for the section's first commit (a section
+ * the deck mounts after its first screen, src/motion/deckSections.ts: asked for at once, it then enters exactly as a
+ * mounted one does), and for the background theme's transition (the latest request wins). To the controller it is a
+ * transition that ends when the section is shown, so a step or a nav tap in the meantime retargets it instead of being
+ * dropped.
+ */
+function afterThemeTransition(item: NavItem, delayMs: number): SectionTransition {
+  let onComplete: (() => void) | null = null;
+  let unsubscribe: (() => void) | null = null;
+  let cancelMount: (() => void) | null = null;
+  const done = () => {
+    unsubscribe?.();
+    unsubscribe = null;
+    show(item);
+    onComplete?.();
+  };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const whenThemeReady = () => {
+    if (!jotaiStore.get(mobileThemeTransitioningAtom)) return done();
+    unsubscribe = jotaiStore.sub(mobileThemeTransitioningAtom, () => {
+      if (!jotaiStore.get(mobileThemeTransitioningAtom)) done();
+    });
+  };
+  const whenMounted = () => {
+    cancelMount = whenSectionMounted(item.id, () => {
+      cancelMount = null;
+      whenThemeReady();
+    });
+  };
+  return {
+    play: () => {
+      if (!isSectionMounted(item.id)) wantSection(item.id as DeferredSection, 'now');
+      if (delayMs) timer = setTimeout(whenMounted, delayMs);
+      else whenMounted();
     },
-    [isTransitioning, mobileIsScrolling, setCurrentPage, setInnerPageIndex, setInnerPageTotal],
-  );
+    reverse: () => undefined,
+    kill: () => {
+      clearTimeout(timer);
+      cancelMount?.();
+      cancelMount = null;
+      unsubscribe?.();
+      unsubscribe = null;
+    },
+    eventCallback: (type, callback) => {
+      if (type === 'onComplete') onComplete = callback;
+    },
+  };
+}
 
+const phoneDriver: SectionDriver = {
+  tree: 'phone',
+  current: () => Math.max(0, sectionIndex(jotaiStore.get(mobileCurrentPageAtom).id)),
+  stepTarget(dir) {
+    const next = phoneDriver.current() + dir;
+    return next >= 0 && next < NAV_LIST.length ? next : null;
+  },
+  move(to, { source }) {
+    const delayMs = source === 'menu' ? 600 : 0;
+    const item = NAV_LIST[to];
+    if (!delayMs && isSectionMounted(item.id) && !jotaiStore.get(mobileThemeTransitioningAtom)) {
+      show(item);
+      return null;
+    }
+    return { transition: afterThemeTransition(item, delayMs), reversible: false };
+  },
+};
+
+/** The phone tree's driver for the section controller (MOT-01). Mounted once, in Home. `enabled` is false on the other deck's mount of Home (one Home for both decks): the hook then does nothing. */
+export function usePhoneSectionDriver(enabled = true) {
+  useEffect(() => (enabled ? registerSectionDriver(phoneDriver) : undefined), [enabled]);
+}
+
+/**
+ * Phone section changes go through the section controller, like the desktop deck's. Kept as a hook so the
+ * menu, arrows, START, swipes and Spectrum links keep one call; new code can call goToSection() directly.
+ */
+export function useMobileNavigation() {
+  const mobileNavChange = useCallback((item: NavItem, source: SectionSource = 'link') => {
+    goToSection(item.id, source);
+  }, []);
   return { mobileNavChange };
 }

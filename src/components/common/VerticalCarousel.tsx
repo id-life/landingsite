@@ -1,12 +1,15 @@
 import { mobileCurrentPageAtom } from '@/atoms';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { useIsMounted } from '@/hooks/useIsMounted';
+import { shuffle } from 'lodash-es';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { cn } from '@/utils';
 import gsap from 'gsap';
 import { useAtomValue } from 'jotai';
-import { shuffle } from 'lodash-es';
-import { ReactNode, useEffect, useMemo, useRef } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { layoutUnitPx } from '@/utils/layout-unit';
 import { NAV_LIST } from '../nav/nav';
+import { useReducedMotionPref } from '@/motion/preference';
+import { SECTIONS } from '@/motion/original';
 
 interface VerticalCarouselProps {
   children: ReactNode[];
@@ -16,32 +19,48 @@ interface VerticalCarouselProps {
   transition?: number; // 过渡时间(秒)
   slideDown?: boolean; // 控制最后一个的时候是否向下滑动
   itemClassName?: string;
+  /**
+   * itemHeight is in px at a 16 px layout unit and follows the deck's unit (the phone deck grows above phone width,
+   * where a fixed box would cut its larger text). Off: plain px.
+   */
+  scaleWithUnit?: boolean;
 }
 
 export default function VerticalCarousel({
   children,
   className,
-  itemHeight = 45,
+  itemHeight: itemHeightAtUnit = 45,
   duration = 3,
   transition = 0.6,
   slideDown = false, // 添加新参数
   itemClassName,
+  scaleWithUnit = false,
 }: VerticalCarouselProps) {
+  const [unitScale, setUnitScale] = useState(1);
+  useEffect(() => {
+    if (!scaleWithUnit) return;
+    const read = () => setUnitScale(layoutUnitPx() / 16);
+    read();
+    window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, [scaleWithUnit]);
+  const itemHeight = itemHeightAtUnit * unitScale;
   const containerRef = useRef<HTMLDivElement>(null);
-  const isMounted = useIsMounted();
   const itemClass = useMemo(() => {
     return cn('mobile:flex mobile:flex-col mobile:items-center mobile:justify-center', itemClassName);
   }, [itemClassName]);
   const isMobile = useIsMobile();
   const mobileCurrentPage = useAtomValue(mobileCurrentPageAtom);
 
-  const items = useMemo(() => {
-    if (!isMounted) return children;
-    let result = [...children];
-    result = shuffle(result);
-    return result;
-  }, [children, isMounted]);
+  // A new order on every visit, as on the original (the owner's answer 1A). Shuffled after mounting, so the server
+  // HTML and the first client render agree.
+  const isMounted = useIsMounted();
+  // The order is drawn once per mount (not on every render of the parent).
+  const count = children.length;
+  const order = useMemo(() => (isMounted ? shuffle(Array.from({ length: count }, (_, i) => i)) : null), [isMounted, count]);
+  const items = order ? order.map((i) => children[i]) : children;
 
+  const reduced = useReducedMotionPref();
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const isActiveRef = useRef<boolean>(true); // 跟踪当前页面是否激活
 
@@ -61,6 +80,9 @@ export default function VerticalCarousel({
       gsap.set(el, { opacity: 1 });
     });
 
+    // Reduced motion (MOT-02): the first slogan stays; nothing cycles by itself.
+    if (reduced) return;
+
     tlRef.current = gsap.timeline({
       repeat: -1,
       smoothChildTiming: true, // 确保子动画平滑过渡
@@ -78,7 +100,7 @@ export default function VerticalCarousel({
             {
               opacity: 0,
               duration: transition / 2,
-              ease: 'power2.inOut',
+              ease: SECTIONS.carouselEase,
             },
             `item${index}-start`,
           );
@@ -90,7 +112,7 @@ export default function VerticalCarousel({
           {
             y: `-${index * itemHeight}px`,
             duration: transition,
-            ease: 'power2.inOut',
+            ease: SECTIONS.carouselEase,
           },
           index > 0 ? `item${index}-start` : undefined,
         )
@@ -107,7 +129,7 @@ export default function VerticalCarousel({
         {
           opacity: 0,
           duration: transition / 2,
-          ease: 'power2.inOut',
+          ease: SECTIONS.carouselEase,
         },
         'loop-start',
       );
@@ -118,7 +140,7 @@ export default function VerticalCarousel({
         {
           y: `-${totalItems * itemHeight}px`,
           duration: transition,
-          ease: 'power2.inOut',
+          ease: SECTIONS.carouselEase,
           onComplete: () => {
             // 动画完成后立即重置位置到顶部，但不显示这个过程
             if (containerRef.current) {
@@ -138,7 +160,7 @@ export default function VerticalCarousel({
         tl.to(containerRef.current, {
           y: `-${index * itemHeight}px`,
           duration: transition,
-          ease: 'power2.inOut',
+          ease: SECTIONS.carouselEase,
         }).to(containerRef.current, {
           duration: duration,
         });
@@ -148,7 +170,7 @@ export default function VerticalCarousel({
       tl.to(containerRef.current, {
         y: `-${totalItems * itemHeight}px`,
         duration: transition,
-        ease: 'power2.inOut',
+        ease: SECTIONS.carouselEase,
         onComplete: () => {
           // 动画完成后立即重置位置到顶部，但不显示这个过程
           if (containerRef.current) {
@@ -173,7 +195,7 @@ export default function VerticalCarousel({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, itemHeight, duration, transition, slideDown]);
+  }, [items, itemHeight, duration, transition, slideDown, reduced]);
 
   // 监听页面变化，控制动画
   useEffect(() => {

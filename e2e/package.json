@@ -1,0 +1,27 @@
+{
+  "name": "idlife-tests",
+  "private": true,
+  "type": "module",
+  "description": "Executable test suite for https://www.id.life: @guard tests protect what works, @target tests encode audit defects.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:guard": "playwright test --grep @guard",
+    "test:target": "playwright test --grep @target",
+    "test:http": "playwright test --project=http --project=static",
+    "check": "node scripts/check.mjs",
+    "baseline": "node scripts/make-baseline.mjs",
+    "traceability": "node scripts/traceability.mjs",
+    "report": "playwright show-report reports/html",
+    "baseline:ratchets": "node scripts/make-ratchets.mjs",
+    "compare": "node scripts/compare.mjs",
+    "lint": "node scripts/lint-tests.mjs",
+    "baseline:axe": "node scripts/make-axe-ratchets.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@axe-core/playwright": "4.14.0"
+  }
+}

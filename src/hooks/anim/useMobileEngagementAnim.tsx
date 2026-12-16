@@ -1,11 +1,16 @@
-import { activeBookDotAtom, activeMeetingDotAtom, activeSponsorDotAtom } from '@/atoms/engagement';
+import { activeBookDotAtom, activeMeetingDotAtom, activeSponsorDotAtom, tourOpenedDotAtom } from '@/atoms/engagement';
+import { PHONE } from '@/motion/original';
 import { MessageType } from '@/components/event-bus/messageType';
 import { useEventBus } from '@/components/event-bus/useEventBus';
 import { getMobileDotShowInfo, MOBILE_DOT_SHOW_ORDER } from '@/constants/engagement';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useSetAtom } from 'jotai';
-import { useCallback, useRef } from 'react';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { useCallback, useEffect, useRef } from 'react';
+import { cardKey, fittedStop, measureCards, type CardKind } from './cardFit';
+import { DURATION, EASE } from '@/motion/tokens';
+import { isReducedMotion } from '@/motion/preference';
+import { isMotionPaused } from '@/motion/runtime';
 
 // 自动播放配置
 const AUTO_PLAY_CONFIG = {
@@ -13,6 +18,28 @@ const AUTO_PLAY_CONFIG = {
   activateDelay: 500, // 滚动开始后多久激活新点（毫秒）
   interval: 2500, // 自动播放间隔（毫秒）
 } as const;
+
+/**
+ * True once the phone's Presence has run its entrance (which closes every card and starts the tour) and until it is
+ * left: a card put back from the history entry (NAV-02) is opened only then, so the entrance cannot close it again.
+ */
+let presenceEntered = false;
+const enteredChanged = new Set<() => void>();
+const setPresenceEntered = (value: boolean) => {
+  presenceEntered = value;
+  enteredChanged.forEach((onChange) => onChange());
+};
+export const phonePresenceEntered = () => presenceEntered;
+/** Calls back when the phone's Presence entrance has run or the section is left; returns the unsubscribe function. */
+export const onPhonePresenceEntered = (onChange: () => void) => {
+  enteredChanged.add(onChange);
+  return () => {
+    enteredChanged.delete(onChange);
+  };
+};
+
+/** The card a pan was last asked for (the tour, a kept card, a link from Spectrum): that pan already fits it. */
+let panFor: string | null = null;
 
 export function useMobileEngagementAnim() {
   const autoScrollRef = useRef<gsap.core.Tween | null>(null);
@@ -22,6 +49,10 @@ export function useMobileEngagementAnim() {
   const setActiveBookDot = useSetAtom(activeBookDotAtom);
   const setActiveMeetingDot = useSetAtom(activeMeetingDotAtom);
   const setActiveSponsorDot = useSetAtom(activeSponsorDotAtom);
+  const setTourOpenedDot = useSetAtom(tourOpenedDotAtom);
+  const activeMeetingDot = useAtomValue(activeMeetingDotAtom);
+  const activeBookDot = useAtomValue(activeBookDotAtom);
+  const activeSponsorDot = useAtomValue(activeSponsorDotAtom);
 
   const { contextSafe } = useGSAP();
 
@@ -47,9 +78,38 @@ export function useMobileEngagementAnim() {
       const eleEl = activeEle as HTMLDivElement;
       // Auto-center the element on screen, with custom offset
       const targetScrollLeft = eleEl.offsetLeft - containerEl.clientWidth / 2 + eleEl.offsetWidth / 2 + offsetX;
-      containerEl.scrollTo({ behavior: 'smooth', left: Math.max(0, targetScrollLeft) });
+      // One pan: where the point is centred today, moved only as far as its card and place name need to be whole
+      // (cardFit, from the cards measured at the section's entry).
+      panFor = cardKey(type, index);
+      containerEl.scrollTo({ behavior: 'smooth', left: fittedStop(type, index, eleEl, containerEl, targetScrollLeft) });
     }
   }, []);
+
+  // A card opened by a tap on its point (no pan asked for): the strip stays where it is unless the card or its place
+  // name is not whole there, and then moves once, by as little as that takes.
+  useEffect(() => {
+    const open: [CardKind, number] | null =
+      activeMeetingDot !== null
+        ? ['meeting', activeMeetingDot]
+        : activeBookDot !== null
+          ? ['book', activeBookDot]
+          : activeSponsorDot !== null
+            ? ['sponsor', activeSponsorDot]
+            : null;
+    if (!open) return;
+    const key = cardKey(...open);
+    if (panFor === key) {
+      panFor = null;
+      return;
+    }
+    if (!userInteractedRef.current) return;
+    const scroller = document.querySelector<HTMLElement>('.world-map-container');
+    const prefix = open[0] === 'meeting' ? '' : `${open[0]}-`;
+    const dot = document.querySelector<HTMLElement>(`.world-map-dot-${prefix}${open[1]}`);
+    if (!scroller || !dot) return;
+    const stop = fittedStop(open[0], open[1], dot, scroller, scroller.scrollLeft);
+    if (Math.abs(stop - scroller.scrollLeft) >= 0.5) scroller.scrollTo({ behavior: 'smooth', left: stop });
+  }, [activeMeetingDot, activeBookDot, activeSponsorDot]);
 
   const stopAutoShowDot = useCallback(() => {
     if (autoScrollRef.current) {
@@ -97,6 +157,7 @@ export function useMobileEngagementAnim() {
       setActiveBookDot(null);
       setActiveMeetingDot(null);
       setActiveSponsorDot(null);
+      setTourOpenedDot(null);
 
       // 第二步：开始滚动
       scrollToActivePoint(type, index, offsetX);
@@ -112,13 +173,17 @@ export function useMobileEngagementAnim() {
         } else if (type === 'sponsor') {
           setActiveSponsorDot(index);
         }
+        // The tour opened this card itself: a tap on its point keeps it open (useEngagementClickPoint).
+        setTourOpenedDot({ type, index });
       }, AUTO_PLAY_CONFIG.activateDelay);
     },
-    [scrollToActivePoint, setActiveBookDot, setActiveMeetingDot, setActiveSponsorDot],
+    [scrollToActivePoint, setActiveBookDot, setActiveMeetingDot, setActiveSponsorDot, setTourOpenedDot],
   );
 
   const setupEventListeners = contextSafe(() => {
-    const mapContainer = document.querySelector('.world-map-container');
+    // The whole strip, the map and the card layer above it: a touch on an open card stops the tour too, so the card the
+    // visitor is using stays open (the cards lie outside the scroller, whose touches alone stopped it before).
+    const mapContainer = document.querySelector('.world-map-container')?.parentElement ?? null;
     if (mapContainer) {
       const events = ['click', 'touchstart', 'wheel', 'mousedown'] as const;
       const options = { passive: true };
@@ -143,7 +208,8 @@ export function useMobileEngagementAnim() {
 
   // 自动展示点
   const startAutoDotShow = useCallback(() => {
-    if (userInteractedRef.current) return;
+    // Reduced motion (MOT-02): the map's cards do not open one after another by themselves.
+    if (userInteractedRef.current || isReducedMotion()) return;
     if (dotShowIntervalRef.current) {
       clearInterval(dotShowIntervalRef.current);
       dotShowIntervalRef.current = null;
@@ -154,6 +220,10 @@ export function useMobileEngagementAnim() {
     showPoint(currentIndex);
     currentIndex = (currentIndex + 1) % MOBILE_DOT_SHOW_ORDER.length;
     dotShowIntervalRef.current = setInterval(() => {
+      // MOT-03: no step while the experience is paused (each step pans the map and opens a card with Motion
+      // animations, whose frame loop does not go through the paused one: 9 to 10 frames a second on an untouched
+      // page). The tour goes on from the same card after the wake.
+      if (isMotionPaused()) return;
       showPoint(currentIndex);
       currentIndex = (currentIndex + 1) % MOBILE_DOT_SHOW_ORDER.length;
     }, AUTO_PLAY_CONFIG.interval);
@@ -197,15 +267,15 @@ export function useMobileEngagementAnim() {
 
     enterTL.to('.world-map-container', {
       opacity: 1,
-      duration: 0.3,
+      duration: DURATION.base,
     });
     enterTL.to(
       '.world-map-img',
       {
         y: 0,
         opacity: 1,
-        duration: 0.3,
-        ease: 'none',
+        duration: DURATION.base,
+        ease: EASE.linear,
       },
       '<',
     );
@@ -213,8 +283,8 @@ export function useMobileEngagementAnim() {
     enterTL.to(['.world-map-region', '.world-map-dot', '.world-map-dot-book', '.world-map-dot-sponsor'], {
       opacity: 1,
       scale: 1,
-      duration: 0.3,
-      ease: 'power2.out',
+      duration: DURATION.base,
+      ease: PHONE.presencePointsEase,
       stagger: 0.02,
     });
 
@@ -223,9 +293,31 @@ export function useMobileEngagementAnim() {
     }, '+=0.3');
 
     const cleanup = setupEventListeners();
+    setPresenceEntered(true);
+    // Every card's width, while the entrance runs (the tour starts after it): so each pan ends where its card is whole.
+    void measureCards();
 
-    return cleanup || (() => {});
-  }, [setActiveBookDot, setActiveMeetingDot, setActiveSponsorDot, setupEventListeners, startAutoDotShow, stopAutoShowDot]);
+    // Leaving the section stops the tour and closes its card. The tour used to run on behind the hidden panel, so a
+    // return (by Back, Forward or the menu) showed the card it had reached for a moment before the entrance closed it.
+    return () => {
+      setPresenceEntered(false);
+      cleanup?.();
+      enterTL.kill();
+      stopAutoShowDot();
+      setActiveBookDot(null);
+      setActiveMeetingDot(null);
+      setActiveSponsorDot(null);
+      setTourOpenedDot(null);
+    };
+  }, [
+    setActiveBookDot,
+    setActiveMeetingDot,
+    setActiveSponsorDot,
+    setTourOpenedDot,
+    setupEventListeners,
+    startAutoDotShow,
+    stopAutoShowDot,
+  ]);
 
   return {
     enterAnimate,

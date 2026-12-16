@@ -11,6 +11,7 @@ export const VISION_GL_CONFIG = {
   },
 } as const;
 
+/** The six glass looks of the hero; each page load shows one of them, chosen at random (heroGlass). */
 const TRANSMISSION_KEYFRAMES = [
   {
     transmission: 1,
@@ -91,5 +92,15 @@ const TRANSMISSION_KEYFRAMES = [
     metalness: 0.1,
   },
 ] as const;
-const CONFIG_INDEX = Math.floor(Math.random() * TRANSMISSION_KEYFRAMES.length);
-export const RANDOM_CONFIG = TRANSMISSION_KEYFRAMES[CONFIG_INDEX];
+let configIndex: number | null = null;
+
+/**
+ * The hero's glass look for this page load: one of the six, at random, as in the original design (the owner's
+ * reference for the hero, 2026-11-16). Drawn the first time the glass dragon renders, which is on the client after
+ * hydration (the 3D tree is client-only), and kept for the page load, so React Strict Mode's second mount and a deck
+ * change (phone and desktop dragons) reuse the same look instead of drawing again.
+ */
+export function heroGlass() {
+  if (configIndex === null) configIndex = Math.floor(Math.random() * TRANSMISSION_KEYFRAMES.length);
+  return TRANSMISSION_KEYFRAMES[configIndex];
+}

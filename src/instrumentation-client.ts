@@ -1,18 +1,16 @@
-import * as Sentry from '@sentry/nextjs';
+import { onRouterTransitionStart as forwardRouterTransition, startSentry } from '@/lib/sentry-client';
+import { retryFailedServerChunks } from '@/lib/server-chunk-retry';
 
-Sentry.init({
-  dsn: 'https://da52a0eda21c3287f29a63f9ae3f04af@o4509309166616576.ingest.us.sentry.io/4509309184180224',
+declare const __webpack_require__: Parameters<typeof retryFailedServerChunks>[0];
 
-  integrations: [Sentry.replayIntegration(), Sentry.browserTracingIntegration(), Sentry.browserProfilingIntegration()],
+// PERF-10: the Sentry browser SDK is no longer in every route's first-load JavaScript. This file (which Next runs
+// before hydration, and into which the Sentry build plugin injects the release and tunnel values) only queues uncaught
+// errors and schedules the SDK for when the page is idle; the init itself is src/lib/sentry-init.ts.
+startSentry();
 
-  tracesSampleRate: 0.2,
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 0.1,
-  profilesSampleRate: 0.5,
-  // tracePropagationTargets: ['localhost', /^https:\/\/yourserver\.io\/api/],
+// A chunk the HTML listed whose download failed reaches the route's error page every time, not only when the failure
+// lands after the runtime starts waiting for it (src/lib/server-chunk-retry.ts). Before hydration, so before any chunk
+// is asked for.
+retryFailedServerChunks(typeof __webpack_require__ === 'undefined' ? undefined : __webpack_require__, document, performance);
 
-  debug: false,
-  enabled: process.env.NODE_ENV !== 'development',
-});
-
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export const onRouterTransitionStart = forwardRouterTransition;
