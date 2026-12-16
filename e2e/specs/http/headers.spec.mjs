@@ -69,7 +69,8 @@ test.describe('response headers', () => {
   });
 
   test('[PERF] the music-player list is served compressed', { tag: '@target', annotation: finding('EVIDENCE.md: id-platform.id.life serves the 1.35 MB /music-player/list uncompressed') }, async ({ request }) => {
-    const res = await request.head(MUSIC_LIST, { headers: { 'accept-encoding': 'gzip, br' }, failOnStatusCode: false });
+    // GET, not HEAD: id-platform's compression middleware never encodes a HEAD response (it answers with the plain length).
+    const res = await request.get(MUSIC_LIST, { headers: { 'accept-encoding': 'gzip, br' }, failOnStatusCode: false });
     const enc = res.headers()['content-encoding'];
     const len = res.headers()['content-length'];
     expect(enc ?? '', measured(enc ? `content-encoding ${enc}` : `uncompressed, content-length ${len}`, 'gzip or br')).toMatch(/gzip|br|zstd/);
