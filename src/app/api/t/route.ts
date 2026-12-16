@@ -6,9 +6,10 @@ const STAGES = ['html', 'hydrated', 'assets'];
 
 /**
  * Cookieless load_abandon beacon (DATA-06), sent by the head script when a visitor leaves before the 3D experience
- * is ready and analytics is allowed. Validated, then logged as one structured line with no identifier. When the owner
- * sets GA4_MP_API_SECRET it is also forwarded to GA4 through the Measurement Protocol under a throw-away client id,
- * so abandonment by stage can sit on the same dashboard as experience_ready.
+ * is ready and analytics is allowed. Validated, then logged as one structured line with no identifier. When
+ * GA_MP_API_SECRET is set (the same secret src/proxy.ts uses for AI-crawler visits; Vercel Production has it) it is
+ * also forwarded to GA4 through the Measurement Protocol under a throw-away client id, so abandonment by stage can sit
+ * on the same dashboard as experience_ready.
  */
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
     conn: typeof body.conn === 'string' ? body.conn.slice(0, 8) : '',
   };
   console.info(JSON.stringify({ route: 't', e: 'load_abandon', ...event }));
-  const secret = process.env.GA4_MP_API_SECRET;
+  const secret = process.env.GA_MP_API_SECRET;
   const id = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID;
   if (secret && id) {
     const url = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(id)}&api_secret=${encodeURIComponent(secret)}`;
