@@ -103,7 +103,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   the suite reads their opacity as "ready"). Exactly one item has aria-current. Keep jotai, tailwind-merge and
   prefetching links out of the content pages' header and footer (PERF-10: <= 180 kB first-party JS).
 - **Loader gate.** `src/components/gl/ProgressLoader.tsx` gates on the hero assets only and sets `globalLoadedAtom`
-  (`src/atoms/geo.ts`); later-section 3D mounts on approach. A 15 s fail-open reveals the UI if loading stalls.
+  (`src/atoms/geo.ts`); later-section 3D mounts on approach. A fail-open after 15 s of visible time reveals the UI
+  if loading stalls (`setVisibleTimeout`, `src/utils/visible-timeout.ts`): a tab opened in the background draws no
+  frame, so the hero cannot report itself ready there, and the loader waits until the tab is shown instead of skipping
+  the loader and intro (`experience_ready` carries `hidden_ms`).
   `HeroPreloads` (in each section layout) preloads the hero model and wordmark textures.
 - **Later sections' files.** Images and lists of a section more than one past the landing section wait for
   `useSectionAssets` (`src/hooks/useDeferredAssets.ts`): the visitor approaching it, or `revealIdle.ts` (the intro has

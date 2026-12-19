@@ -19,8 +19,15 @@ export function contractTypeTest() {
   track('contact_intent', { method: 'phone', placement: 'footer' });
   // @ts-expect-error undeclared parameter (no event_label anywhere)
   track('newsletter_submit', { placement: 'nav', event_label: 'x' });
-  // @ts-expect-error a number parameter given as a string
-  track('experience_ready', { load_ms: '1200', assets_ms: 1, layout: 'desktop', cache_state: 'cold', fail_open: 0 });
+  track('experience_ready', {
+    // @ts-expect-error a number parameter given as a string
+    load_ms: '1200',
+    assets_ms: 1,
+    hidden_ms: 0,
+    layout: 'desktop',
+    cache_state: 'cold',
+    fail_open: 0,
+  });
   // @ts-expect-error parameters are required for events that declare them
   track('outbound_click');
 }

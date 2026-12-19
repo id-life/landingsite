@@ -20,6 +20,10 @@ export type IdlRuntime = {
   region?: string;
   /** The /api/geo request started by the head script. */
   geo?: Promise<string>;
+  /** Milliseconds the page was hidden in stretches that have ended, counted by the head script. */
+  ht?: number;
+  /** performance.now() when the current hidden stretch began (0: hidden from the start), or null while visible. */
+  hs?: number | null;
 };
 
 declare global {

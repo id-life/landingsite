@@ -237,12 +237,22 @@ export const EVENTS = {
   relation_submit: ev('The influence-network API accepted a submission', {}),
 
   // Experience health.
-  experience_ready: ev('The 3D experience loader hides (once per document)', {
-    load_ms: num('Time from navigation start to the loader hiding', { unit: 'ms' }),
-    assets_ms: num('Time the loader waited for the hero assets', { unit: 'ms' }),
+  experience_ready: ev('The hero is ready and the 3D experience loader starts to leave, or fails open (once per document)', {
+    load_ms: num('Time from navigation start to this moment, including any time hidden (load_ms - hidden_ms: visible wait)', {
+      unit: 'ms',
+    }),
+    assets_ms: num('Time the loader waited for the hero assets, including any time hidden', { unit: 'ms' }),
+    hidden_ms: num(
+      'Time the page was hidden from navigation start to this moment (a tab opened in the background draws nothing)',
+      {
+        unit: 'ms',
+      },
+    ),
     layout: oneOf(LAYOUTS, 'Tree that was shown'),
     cache_state: oneOf(['warm', 'cold', 'unknown'], 'Hero model came from the HTTP cache (warm) or the network'),
-    fail_open: flag('The loader gave up waiting (15 s or an asset error) and revealed the UI'),
+    fail_open: flag(
+      'The loader gave up waiting (15 s of visible time, an asset error or a scene that cannot show) and revealed the UI',
+    ),
     gpu_tier: oneOf(['low', 'mid', 'high', 'none'], 'GPU quality tier the 3D ran at (MOT-06); none: no WebGL', {
       optional: true,
     }),
