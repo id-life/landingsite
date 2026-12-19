@@ -19,6 +19,7 @@ import { EASE } from '@/motion/tokens';
 import { INTRO } from '@/components/gl/model/vision/intro';
 import { PHONE_TREE_QUERY } from '@/styles/device-classes';
 import { LOADER_CREEP, loaderStepSeconds } from '@/motion/original';
+import { setVisibleTimeout } from '@/utils/visible-timeout';
 
 const LOADER_TIMEOUT_MS = 15000;
 // While the hero is still loading the bar stops short of full; it fills when the scene is ready.
@@ -77,10 +78,11 @@ export const OuterLoader = memo(function OuterLoader() {
     failReasonRef.current = reason;
     setFailOpen((n) => n + 1);
   }, []);
-  useEffect(() => {
-    const timer = setTimeout(() => requestFailOpen('timeout'), LOADER_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [requestFailOpen]);
+  // Counted in visible time only: in a tab opened in the background the hero cannot report itself ready (HeroReady
+  // waits for a drawn frame), so a wall-clock deadline there failed open after 15 s and the visitor who came to the tab
+  // later found the page without his loader and intro, while the load was reported as a 15 s timeout. Now the loader
+  // waits, and a tab that is shown fills, fades and plays the intro as any other visit does.
+  useEffect(() => setVisibleTimeout(() => requestFailOpen('timeout'), LOADER_TIMEOUT_MS), [requestFailOpen]);
   const sceneDown = mode !== 'full';
   useEffect(() => {
     if (!failOpen && !sceneDown) return;
