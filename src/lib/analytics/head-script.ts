@@ -11,8 +11,10 @@ import { PHONE_TREE_QUERY } from '@/styles/device-classes';
  *  3. flags automation (navigator.webdriver, headless user agents), Global Privacy Control and the unmeasured draft
  *     review page (/content-review, see consent.ts);
  *  4. starts the /api/geo lookup the consent module needs;
- *  5. tracks the load stage and, if the visitor leaves before the experience is ready and analytics is allowed,
- *     sends one cookieless load_abandon beacon to /api/t.
+ *  5. tracks the load stage and the time the page has been hidden (__idl.ht, plus __idl.hs while it is hidden; read
+ *     for experience_ready's hidden_ms where the browser keeps no visibility entries) and, if a visitor who has seen
+ *     the page leaves before the experience is ready and analytics is allowed, sends one cookieless load_abandon
+ *     beacon to /api/t. A tab opened in the background and closed without being looked at sends nothing.
  * No identifier is read or written here.
  *
  * With COUNT_EVERY_VISITOR (the owner's decision, question 26, B) analytics storage is granted from the start for
@@ -40,10 +42,10 @@ var OPT=${optIn};
 try{var r=sessionStorage.getItem('idl_region');if(r!==null)I.region=r;}catch(e){}
 if(!I.everyone&&I.region===undefined&&w.fetch){I.geo=fetch('/api/geo',{credentials:'same-origin',cache:'no-store'}).then(function(res){return res.ok?res.json():{};}).then(function(j){I.region=typeof j.country==='string'?j.country.toUpperCase():'';try{sessionStorage.setItem('idl_region',I.region);}catch(e){}return I.region;},function(){I.region='';return '';});}
 function allowed(){if(I.bot||I.off)return false;if(I.everyone)return true;if(I.gpc)return false;if(I.choice)return I.choice==='granted';return typeof I.region==='string'&&I.region!==''&&OPT.indexOf(I.region)<0;}
-var sent=false;function abandon(){if(sent||I.stage==='ready')return;sent=true;if(!allowed()||!n.sendBeacon)return;
+var sent=false,seen=d.visibilityState!=='hidden';I.hs=seen?null:0;I.ht=0;function abandon(){if(sent||I.stage==='ready'||!seen)return;sent=true;if(!allowed()||!n.sendBeacon)return;
 var b=JSON.stringify({e:'load_abandon',stage:I.stage,ms:Math.round(performance.now()),layout:w.matchMedia&&w.matchMedia(${JSON.stringify(PHONE_TREE_QUERY)}).matches?'mobile':'desktop',conn:(n.connection&&n.connection.effectiveType)||''});
 try{n.sendBeacon('/api/t',new Blob([b],{type:'application/json'}));}catch(e){}}
-w.addEventListener('pagehide',abandon);d.addEventListener('visibilitychange',function(){if(d.visibilityState==='hidden')abandon();});
+w.addEventListener('pagehide',abandon);d.addEventListener('visibilitychange',function(){var t=performance.now();if(d.visibilityState==='hidden'){if(I.hs==null)I.hs=t;abandon();}else{seen=true;if(I.hs!=null){I.ht+=t-I.hs;I.hs=null;}}});
 w.addEventListener('load',function(){if(!I.experience)I.stage='ready';});
 })();`;
 }

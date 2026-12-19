@@ -12,6 +12,47 @@ import { detectGpuTier, gpuReportTags } from '@/motion/gpuTier';
  */
 type Kind = (typeof EXPERIENCE_ERROR_KINDS)[number];
 
+/**
+ * Time the page has spent hidden since navigation. Chromium lists every visibility change since the start
+ * ('visibility-state' entries); elsewhere the head script's count from the start of parsing (__idl.ht / hs, analytics
+ * builds) or, without it, this module's own watch from when it loaded, which takes a page that is hidden then as
+ * hidden from the start (a tab opened in the background).
+ */
+let hiddenSince: number | null = typeof document !== 'undefined' && document.visibilityState === 'hidden' ? 0 : null;
+let hiddenTotal = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    const now = performance.now();
+    if (document.visibilityState === 'hidden') hiddenSince ??= now;
+    else if (hiddenSince !== null) {
+      hiddenTotal += now - hiddenSince;
+      hiddenSince = null;
+    }
+  });
+}
+export function hiddenMsSinceNavigation(now = performance.now()): number {
+  try {
+    const entries = performance.getEntriesByType('visibility-state');
+    if (entries.length) {
+      let total = 0;
+      let since: number | null = null;
+      for (const entry of entries) {
+        if (entry.name === 'hidden') since ??= entry.startTime;
+        else if (since !== null) {
+          total += entry.startTime - since;
+          since = null;
+        }
+      }
+      return Math.round(total + (since !== null ? now - since : 0));
+    }
+  } catch {
+    // No such entry type: use the watch below.
+  }
+  const head = typeof window !== 'undefined' ? window.__idl : undefined;
+  if (typeof head?.ht === 'number') return Math.round(head.ht + (typeof head.hs === 'number' ? now - head.hs : 0));
+  return Math.round(hiddenTotal + (hiddenSince !== null ? now - hiddenSince : 0));
+}
+
 /** warm: the hero model came from the HTTP cache (transferSize 0); cold: from the network. */
 function heroCacheState(): 'warm' | 'cold' | 'unknown' {
   try {
@@ -32,6 +73,7 @@ export function reportExperienceReady({ failOpen, mountedAt }: { failOpen: boole
     {
       load_ms: loadMs,
       assets_ms: Math.max(0, Math.round(loadMs - mountedAt)),
+      hidden_ms: hiddenMsSinceNavigation(loadMs),
       layout: window.matchMedia(PHONE_TREE_QUERY).matches ? 'mobile' : 'desktop',
       cache_state: heroCacheState(),
       fail_open: failOpen ? 1 : 0,
