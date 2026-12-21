@@ -602,6 +602,11 @@
           "doc": "Time the page was hidden from navigation start to this moment (a tab opened in the background draws nothing)",
           "unit": "ms"
         },
+        "hidden_at_start": {
+          "type": "number",
+          "required": true,
+          "doc": "The page was hidden from navigation start (opened in a background tab) (1 = yes, 0 = no)"
+        },
         "layout": {
           "type": "string",
           "required": true,
@@ -636,6 +641,49 @@
             "high",
             "none"
           ]
+        }
+      }
+    },
+    "loader_exit": {
+      "when": "The 3D experience loader has left the screen: after experience_ready, its fill and fade, and any wait of the landing section (once per document)",
+      "key": false,
+      "params": {
+        "load_ms": {
+          "type": "number",
+          "required": true,
+          "doc": "Time from navigation start to this moment, including any time hidden",
+          "unit": "ms"
+        },
+        "wait_ms": {
+          "type": "number",
+          "required": true,
+          "doc": "Time since experience_ready (fill, fade, landing section)",
+          "unit": "ms"
+        },
+        "hidden_ms": {
+          "type": "number",
+          "required": true,
+          "doc": "Time the page was hidden from navigation start to this moment",
+          "unit": "ms"
+        },
+        "hidden_at_start": {
+          "type": "number",
+          "required": true,
+          "doc": "The page was hidden from navigation start (opened in a background tab) (1 = yes, 0 = no)"
+        },
+        "layout": {
+          "type": "string",
+          "required": true,
+          "doc": "Tree that was shown",
+          "values": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        "fail_open": {
+          "type": "number",
+          "required": true,
+          "doc": "The loader gave up waiting and revealed the UI (1 = yes, 0 = no)"
         }
       }
     },

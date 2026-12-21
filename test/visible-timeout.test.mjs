@@ -106,3 +106,39 @@ describe('hiddenMsSinceNavigation (experience_ready hidden_ms)', () => {
     expect(hiddenMsSinceNavigation(8000)).toBe(0);
   });
 });
+
+describe('hiddenAtStart (opened in the background, not switched away part way)', () => {
+  afterEach(() => vi.restoreAllMocks());
+  const entries = (list) =>
+    vi.spyOn(performance, 'getEntriesByType').mockImplementation((type) => (type === 'visibility-state' ? list : []));
+
+  it('is true for a tab whose first state, at time 0, is hidden', async () => {
+    const { hiddenAtStart } = await import('../src/lib/analytics/experience');
+    entries([
+      { name: 'hidden', startTime: 0 },
+      { name: 'visible', startTime: 20000 },
+    ]);
+    expect(hiddenAtStart()).toBe(true);
+  });
+
+  it('is false for a visitor who switched away part way through the load', async () => {
+    const { hiddenAtStart } = await import('../src/lib/analytics/experience');
+    entries([
+      { name: 'visible', startTime: 0 },
+      { name: 'hidden', startTime: 1500 },
+      { name: 'visible', startTime: 9000 },
+    ]);
+    expect(hiddenAtStart()).toBe(false);
+  });
+
+  it("falls back to the head script's note where the browser keeps no visibility entries", async () => {
+    const { hiddenAtStart } = await import('../src/lib/analytics/experience');
+    entries([]);
+    vi.stubGlobal('window', { __idl: { stage: 'html', h0: true } });
+    try {
+      expect(hiddenAtStart()).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
