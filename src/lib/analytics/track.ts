@@ -41,7 +41,8 @@ const randomId = () => {
     return Math.random().toString(36).slice(2);
   }
 };
-const PAGE_LOAD_ID = typeof window === 'undefined' ? '' : randomId();
+// The head script's id when there is one, so its load_abandon beacon and these events name the same page load.
+const PAGE_LOAD_ID = typeof window === 'undefined' ? '' : (window.__idl?.lid ?? randomId());
 
 export const setTrackLayout = (value: Layout) => void (layout = value);
 export const getTrackLayout = () => layout;

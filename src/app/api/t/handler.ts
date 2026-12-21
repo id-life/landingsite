@@ -1,4 +1,5 @@
-const STAGES = ['html', 'hydrated', 'assets'];
+const STAGES = ['html', 'hydrated', 'assets', 'exit'];
+const LOAD_ID = /^[A-Za-z0-9-]{8,64}$/;
 const SIGNALS = ['webdriver', 'headless', 'both'];
 
 type BeaconEnv = { secret?: string; measurementId?: string; deployEnv?: string };
@@ -41,6 +42,9 @@ function parse(body: Record<string, unknown>, request: Request): Parsed | null {
         conn: typeof body.conn === 'string' ? body.conn.slice(0, 8) : '',
         // Which page was left: the weekly report counts the 3D pages apart from news and podcast pages.
         ...(typeof body.path === 'string' && body.path.startsWith('/') ? { page_path: body.path.slice(0, 200) } : {}),
+        // The page load's anonymous id, also on its tracked events: a visitor who switched away (this beacon) and came
+        // back to a finished load is counted once, by the load's last event.
+        ...(typeof body.lid === 'string' && LOAD_ID.test(body.lid) ? { page_load_id: body.lid } : {}),
       },
     };
   }
@@ -68,7 +72,8 @@ function parse(body: Record<string, unknown>, request: Request): Parsed | null {
  * Cookieless beacons from the head script (src/lib/analytics/head-script.ts), validated, logged as one structured
  * line with no identifier and, when GA_MP_API_SECRET is set (the secret src/proxy.ts uses for crawler visits; Vercel
  * Production has it), forwarded to GA4 through the Measurement Protocol:
- * - load_abandon (DATA-06): a visitor left before the 3D experience was ready. A throw-away client id each time.
+ * - load_abandon (DATA-06): a visitor hid or left the page before it was shown. A throw-away client id each time; the
+ *   page load's own id (page_load_id) when the beacon carries one.
  * - automation_visit: a browser driven by a script (navigator.webdriver or a headless user agent) opened a page. It
  *   gets no tag, so it is never a visitor; this counts it apart, with the browser and OS from its User-Agent and the
  *   country from Vercel's header. One fixed client id per signal, as for crawlers, so scripts never add "users".

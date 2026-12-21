@@ -108,7 +108,8 @@ export function reportExperienceReady({ failOpen, mountedAt }: { failOpen: boole
   } catch {
     // User Timing unavailable: the event above still carries the timing.
   }
-  advanceStage('ready');
+  // Not ready yet: a visitor who leaves while the loader fills and fades is still one who left before the page showed.
+  advanceStage('exit');
   window.dispatchEvent(new Event('idl:experience_ready'));
 }
 
@@ -132,6 +133,7 @@ export function reportLoaderExit({ failOpen }: { failOpen: boolean }) {
     },
     { once: 'loader_exit' },
   );
+  advanceStage('ready');
 }
 
 const WEBGL_KINDS: Kind[] = ['webgl_unavailable', 'webgl_context_lost', 'webgl_render'];

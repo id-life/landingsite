@@ -107,7 +107,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   if loading stalls (`setVisibleTimeout`, `src/utils/visible-timeout.ts`): a tab opened in the background draws no
   frame, so the hero cannot report itself ready there, and the loader waits until the tab is shown instead of skipping
   the loader and intro (`experience_ready`, sent when the hero's resources are ready, carries `hidden_ms` and
-  `hidden_at_start`; `loader_exit` is sent when the loader has actually left the screen, after its fill and fade).
+  `hidden_at_start`; `loader_exit` is sent when the loader has actually left the screen, after its fill and fade; only then is the load
+  stage `ready`, so a visitor who leaves in between still sends `load_abandon`, which carries the page load's id).
   `HeroPreloads` (in each section layout) preloads the hero model and wordmark textures.
 - **Later sections' files.** Images and lists of a section more than one past the landing section wait for
   `useSectionAssets` (`src/hooks/useDeferredAssets.ts`): the visitor approaching it, or `revealIdle.ts` (the intro has

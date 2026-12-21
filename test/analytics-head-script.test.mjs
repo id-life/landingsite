@@ -34,7 +34,7 @@ function run(pathname, { visibility = 'visible', before, nav = {} } = {}) {
       }
     },
   );
-  before?.({ d, fire: (type) => docListeners[type]?.() });
+  before?.({ d, w, fire: (type) => docListeners[type]?.() });
   listeners.pagehide?.();
   const payloads = n.sendBeacon.mock.calls.map(([, blob]) => JSON.parse(blob.p[0]));
   return { idl: w.__idl, beacons: n.sendBeacon.mock.calls.length, payloads };
@@ -45,6 +45,30 @@ describe('analytics head script', () => {
     const r = run('/portfolio');
     expect(r.beacons).toBe(1);
     expect(r.payloads[0]).toMatchObject({ e: 'load_abandon', path: '/portfolio' });
+  });
+  test('the beacon names the page load with the anonymous id its tracked events carry', () => {
+    const r = run('/');
+    expect(r.idl.lid).toMatch(/^[A-Za-z0-9-]{8,64}$/);
+    expect(r.payloads[0].lid).toBe(r.idl.lid);
+    expect(run('/').idl.lid).not.toBe(r.idl.lid);
+  });
+  test('switching away and back, then leaving, sends one beacon, sent on the first hide', () => {
+    const r = run('/', {
+      before: ({ d, fire }) => {
+        d.visibilityState = 'hidden';
+        fire('visibilitychange');
+        d.visibilityState = 'visible';
+        fire('visibilitychange');
+      },
+    });
+    expect(r.beacons).toBe(1);
+  });
+  test('leaving while the loader fills and fades (stage exit) still counts as leaving before the page showed', () => {
+    const r = run('/', { before: ({ w }) => (w.__idl.stage = 'exit') });
+    expect(r.payloads).toEqual([expect.objectContaining({ e: 'load_abandon', stage: 'exit' })]);
+  });
+  test('leaving once the loader has left the screen (stage ready) sends nothing', () => {
+    expect(run('/', { before: ({ w }) => (w.__idl.stage = 'ready') }).beacons).toBe(0);
   });
   test('a tab opened in the background and closed without being looked at sends nothing', () => {
     expect(run('/', { visibility: 'hidden' }).beacons).toBe(0);

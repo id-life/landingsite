@@ -85,6 +85,14 @@ describe('POST /api/t', () => {
     const bad = await run({ e: 'load_abandon', stage: 'html', ms: 900, path: 'https://x' });
     expect(bad.sent[0].events[0].params).not.toHaveProperty('page_path');
   });
+  test('load_abandon carries the page load id, so a load that finished after a switch-away is counted once', async () => {
+    const lid = '0b9c1c62-6a52-4b0e-9a55-0d2f7b1f0c11';
+    const r = await run({ e: 'load_abandon', lid, stage: 'exit', ms: 2100, layout: 'desktop', conn: '4g', path: '/' });
+    expect(r.sent[0].events[0].params).toMatchObject({ stage: 'exit', page_load_id: lid });
+    const bad = await run({ e: 'load_abandon', lid: 'x"; drop', stage: 'html', ms: 1 });
+    expect(bad.sent[0].events[0].params).not.toHaveProperty('page_load_id');
+    expect((await run({ e: 'load_abandon', stage: 'ready', ms: 1 })).status).toBe(400);
+  });
   test('anything else is a 400 and nothing is sent', async () => {
     for (const body of [
       { e: 'automation_visit', sig: 'bogus', path: '/' },

@@ -5,7 +5,7 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 import { GA_DEBUG_MODE, GA_ID, INTERNAL_FLAG_KEY, TRACKING_PARAMS, VERCEL_INSIGHTS_ENABLED } from './config';
 import { getConsentState, startConsent, subscribeConsent } from './consent';
 import ConsentBanner from '@/components/consent/ConsentBanner';
-import { advanceStage } from './stage';
+import { advanceStage, resourcesReady } from './stage';
 import { startStream } from './stream';
 import { isInternalTraffic, setTrackLayout, setTrackMode, track } from './track';
 
@@ -56,7 +56,7 @@ function waitForGate(): Promise<void> {
       minTimer = window.setTimeout(resolve, wait);
     };
     void minTimer;
-    if (window.__idl?.stage === 'ready') return finish();
+    if (resourcesReady()) return finish();
     capTimer = window.setTimeout(finish, GATE_CAP_MS);
     window.addEventListener('idl:experience_ready', finish, { once: true });
     inputs.forEach((type) => window.addEventListener(type, finish, { capture: true, passive: true, once: true }));

@@ -267,6 +267,8 @@ export function StaticReveal() {
   useEffect(() => {
     markExperiencePage();
     reportExperienceReady({ failOpen: true, mountedAt: performance.now() });
+    // No loader is drawn without WebGL: the page is shown now.
+    reportLoaderExit({ failOpen: true });
     setIsLoadingUI(true);
     revealUI();
   }, [revealUI, setIsLoadingUI]);
