@@ -50,10 +50,6 @@ export const SECTIONS = reducible({
   connectCameraEase: 'power1.out',
   /** Connect entered by a native scroll (a key, a swipe): the camera glides its whole path in 3 s, at an even speed. */
   connectGlide: 3,
-  /** An arrow click, as until 2025-04: the smoother's own glide to the next section, then 1 s (smooth: 1) on expo.out. */
-  arrowGlide: { duration: 1, ease: 'expo.out' },
-  /** An arrow click, damped: the scroll leaves at once and eases out; the smoother's lag softens both ends. */
-  arrowDamped: { duration: 1.2, ease: 'power2.out' },
   /** Connect: the contact footer rising and the scroll title fading as the visitor arrives, and back. */
   connectFooter: { duration: 0.5, ease: 'power2.out' },
   /** Connect: each glyph's fade when the Chinese turns back into English. */
