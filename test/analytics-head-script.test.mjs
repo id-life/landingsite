@@ -1,9 +1,9 @@
 // DATA-01, DATA-15: the inline head script parses, and it marks the unmeasured draft review page (CON-10) so the
-// load_abandon beacon stays off there, like automated browsers and Global Privacy Control.
+// load_abandon beacon stays off there; automated browsers send automation_visit instead of load_abandon.
 import { describe, expect, test, vi } from 'vitest';
 import { analyticsHeadScript } from '@/lib/analytics/head-script';
 
-function run(pathname, { visibility = 'visible', before } = {}) {
+function run(pathname, { visibility = 'visible', before, nav = {} } = {}) {
   const listeners = {};
   const docListeners = {};
   const w = {
@@ -18,7 +18,7 @@ function run(pathname, { visibility = 'visible', before } = {}) {
     visibilityState: visibility,
     addEventListener: (type, fn) => (docListeners[type] = fn),
   };
-  const n = { userAgent: 'Mozilla/5.0', webdriver: false, sendBeacon: vi.fn(() => true) };
+  const n = { userAgent: 'Mozilla/5.0', webdriver: false, sendBeacon: vi.fn(() => true), ...nav };
   const body = analyticsHeadScript().replace('var w=window,d=document,n=navigator;', '');
 
   new Function('w', 'd', 'n', 'location', 'performance', 'sessionStorage', 'Blob', body)(
@@ -36,7 +36,8 @@ function run(pathname, { visibility = 'visible', before } = {}) {
   );
   before?.({ d, fire: (type) => docListeners[type]?.() });
   listeners.pagehide?.();
-  return { idl: w.__idl, beacons: n.sendBeacon.mock.calls.length };
+  const payloads = n.sendBeacon.mock.calls.map(([, blob]) => JSON.parse(blob.p[0]));
+  return { idl: w.__idl, beacons: n.sendBeacon.mock.calls.length, payloads };
 }
 
 describe('analytics head script', () => {
@@ -57,6 +58,19 @@ describe('analytics head script', () => {
     expect(r.beacons).toBe(1);
     expect(r.idl.hs).toBe(null);
     expect(r.idl.ht).toBe(1);
+  });
+  test('a browser driven by a script sends one automation_visit beacon and no load_abandon', () => {
+    const r = run('/portfolio', { nav: { webdriver: true } });
+    expect(r.idl.bot).toBe(true);
+    expect(r.payloads).toEqual([{ e: 'automation_visit', sig: 'webdriver', path: '/portfolio' }]);
+  });
+  test('a headless user agent is reported as headless, both signals as both', () => {
+    const ua = 'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/131.0.0.0 Safari/537.36';
+    expect(run('/', { nav: { userAgent: ua } }).payloads).toEqual([{ e: 'automation_visit', sig: 'headless', path: '/' }]);
+    expect(run('/', { nav: { userAgent: ua, webdriver: true } }).payloads[0].sig).toBe('both');
+  });
+  test('/content-review sends nothing, even from a script', () => {
+    expect(run('/content-review', { nav: { webdriver: true } }).beacons).toBe(0);
   });
   test('/content-review is marked off and sends nothing', () => {
     const r = run('/content-review');

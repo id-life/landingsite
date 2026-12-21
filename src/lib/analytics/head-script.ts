@@ -9,7 +9,8 @@ import { PHONE_TREE_QUERY } from '@/styles/device-classes';
  *  2. records the landing URL, referrer and title (window.__landing), so a deferred tag still reports the right
  *     landing page and campaign;
  *  3. flags automation (navigator.webdriver, headless user agents), Global Privacy Control and the unmeasured draft
- *     review page (/content-review, see consent.ts);
+ *     review page (/content-review, see consent.ts). An automated browser gets no tag and is never a visitor; it
+ *     sends one cookieless automation_visit beacon to /api/t instead, so scripts are counted apart from people;
  *  4. starts the /api/geo lookup the consent module needs;
  *  5. tracks the load stage and the time the page has been hidden (__idl.ht, plus __idl.hs while it is hidden; read
  *     for experience_ready's hidden_ms where the browser keeps no visibility entries) and, if a visitor who has seen
@@ -32,8 +33,9 @@ gtag('set','allow_google_signals',false);gtag('set','allow_ad_personalization_si
 w.__landing={href:location.href,referrer:d.referrer,title:d.title,t0:Math.round(performance.now())};
 var I=w.__idl=w.__idl||{stage:'html'};
 I.experience=/^\\/(portfolio|insights|spectrum|presence|digitaltwin|connect)?\\/?$/.test(location.pathname);
-I.bot=n.webdriver===true||/Headless/i.test(n.userAgent||'');
+var wd=n.webdriver===true,hl=/Headless/i.test(n.userAgent||'');I.bot=wd||hl;
 I.off=/^\\/content-review(\\/|$)/.test(location.pathname);
+if(I.bot&&!I.off&&n.sendBeacon){try{n.sendBeacon('/api/t',new Blob([JSON.stringify({e:'automation_visit',sig:wd&&hl?'both':wd?'webdriver':'headless',path:location.pathname.slice(0,200)})],{type:'application/json'}));}catch(e){}}
 I.gpc=n.globalPrivacyControl===true;
 I.everyone=${everyone};
 I.choice=null;try{var m=d.cookie.match(new RegExp('(?:^|; )'+${cookie}+'=([^;]*)'));if(m){var c=JSON.parse(decodeURIComponent(m[1]));I.choice=c.a==='g'?'granted':c.a==='d'?'denied':null;}}catch(e){}

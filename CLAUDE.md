@@ -297,7 +297,11 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   page-specific (config values stick to every hit). GA4 queues hits after the first and sends them in batches
   (about 5 s, or at once when the page is hidden): a test reading the wire must hide the page first. Consent (`consent.ts`): the owner's decision of 2026-11-20 (question 26, B,
   `COUNT_EVERY_VISITOR` in `config.ts`) counts every visitor without asking, as on his site, whatever the region;
-  automated browsers (navigator.webdriver, headless UA) are still left out. With the switch off, the regional consent
+  automated browsers (navigator.webdriver, headless UA) are still never visitors: they get no tag and send one
+  cookieless `automation_visit` to `/api/t` instead (`api/t/handler.ts`; forwarded to GA from production only, one fixed
+  client id per signal). Crawlers are counted apart the same way, by `src/proxy.ts` on production:
+  `ai_crawler_visit` (AI crawlers, and ChatGPT agent by its Signature-Agent header) and `search_crawler_visit`
+  (Googlebot, bingbot, Baiduspider ...), lists in `src/constants/ai-crawlers.ts`. With the switch off, the regional consent
   comes back: opt-in in the EEA, UK, CH, CN and unknown regions, opt-out elsewhere, GPC a refusal; `/api/geo` gives the
   country (`idl_region` cookie overrides it outside production). Banner text is a draft in `consent-copy.ts` and is
   not rendered by production builds until approved. The banner itself is `src/components/consent/ConsentBanner.tsx`: Tailwind scans
