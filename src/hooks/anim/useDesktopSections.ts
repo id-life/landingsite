@@ -21,6 +21,7 @@ import { sweepStops } from '@/motion/sweepStops';
 import { themeSource } from '@/motion/theme';
 import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
 import { SECTIONS } from '@/motion/original';
+import { arrowFeel } from '@/motion/arrowFeel';
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { getRestScroll } from '@/utils/section-step';
@@ -227,7 +228,11 @@ const desktopDriver: SectionDriver = {
       // destination's new rest. (A tween of scrollTop to y kept the old layout's y and ended there: at 125 % zoom
       // during a step from Spectrum, about 2,800 px below Presence's rest.) The start is read when the tween first
       // renders, as GSAP read scrollTop's own start: for the wheel the scroll position, not the view still gliding.
-      const trails = source === 'wheel';
+      // An arrow click (and SCROLL) moves by the owner's chosen feel (src/motion/arrowFeel.ts): 'damped' and 'wheel'
+      // move the scroll position like the wheel, 'coast' the view itself.
+      const feel = source === 'arrow' ? arrowFeel() : null;
+      const wheelStep = source === 'wheel' || feel === 'wheel';
+      const trails = wheelStep || feel === 'damped';
       const place = (at: number) => {
         if (trails) window.scrollTo(0, at);
         else smoother.scrollTop(at);
@@ -240,23 +245,24 @@ const desktopDriver: SectionDriver = {
       // camera path in its own time and ease, then glides the path in those 3 s. The wheel (its own 3 s step) and the
       // arrows never glided on the original.
       const glides = !trails && to === CONNECT && from === TWIN && (source === 'key' || source === 'touch');
-      // The arrows (and SCROLL) move as they did until 2025-04 (owner, 2026-12-22): his click set the scroll to the next
-      // section at once (smoother.scrollTo(id, true)) and the smoother, then at smooth: 1, glided the view there: off
-      // at once, most of the way in the first third of a second, then a long soft stop. That glide is the smoother's
-      // own scrub, 1 s on GSAP's expo.out, played here on the view. (From 2025-04 his arrows cut straight to the
-      // section; a 0.8 s ease-in-out scroll, and then the wheel's 2 s step, were not the feel he remembered.)
-      const coasts = source === 'arrow';
+      // 'coast': his arrows until 2025-04. His click set the scroll to the next section at once
+      // (smoother.scrollTo(id, true)) and the smoother, then at smooth: 1, glided the view there. That glide is the
+      // smoother's own scrub, 1 s on GSAP's expo.out, played here on the view. On today's deck (sections 2,300 to
+      // 5,250 px apart) it reads as a cut: 90 % of the way in 0.34 s.
+      const coasts = feel === 'coast';
       const tween = gsap.to(step, {
         progress: 1,
-        duration: trails
+        duration: wheelStep
           ? Math.max(to, from) >= TWIN
             ? 3
             : 2
-          : glides
-            ? DURATION.section + SECTIONS.connectGlide
-            : coasts
-              ? SECTIONS.arrowGlide.duration
-              : DURATION.section,
+          : feel === 'damped'
+            ? SECTIONS.arrowDamped.duration
+            : glides
+              ? DURATION.section + SECTIONS.connectGlide
+              : coasts
+                ? SECTIONS.arrowGlide.duration
+                : DURATION.section,
         // Presence → Digital Twin by wheel plays the original's ease for that step (it named none: GSAP's own
         // power1.out, which starts moving at once). Ease-in-out over 3 s moved only ~3 % in the first 0.6 s, so the
         // wheel seemed to do nothing and the step felt 0.5–1 s slower than the others.
@@ -266,11 +272,13 @@ const desktopDriver: SectionDriver = {
               if (!camera || path.start === null || path.end === path.start) return 0;
               return Math.min(1, Math.max(0, (camera.start - path.start) / (path.end - path.start)));
             })
-          : trails && from === PRESENCE && to === TWIN
+          : wheelStep && from === PRESENCE && to === TWIN
             ? GSAP_DEFAULT.ease
-            : coasts
-              ? SECTIONS.arrowGlide.ease
-              : EASE.inOut,
+            : feel === 'damped'
+              ? SECTIONS.arrowDamped.ease
+              : coasts
+                ? SECTIONS.arrowGlide.ease
+                : EASE.inOut,
         paused: true,
         onStart: () => {
           path.start = trails ? window.scrollY : smoother.scrollTop();
