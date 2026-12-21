@@ -14,3 +14,6 @@ export function playMenuItems(selector: string, open: boolean) {
     gsap.to(selector, { y: MENU_ITEMS.travel, opacity: 0, stagger: MENU_ITEMS.stagger, ...CHROME.menuClose });
   }
 }
+
+/** A section chosen from the experience's phone menu changes 600 ms after the tap, as the sheet closes (his order). */
+export const MENU_SECTION_DELAY_MS = 600;

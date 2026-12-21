@@ -7,10 +7,10 @@ import Dialog from '@/components/dialog';
 import { NAV_LIST } from '@/components/nav/nav';
 import { STORAGE_KEY } from '@/constants/storage';
 import { track } from '@/lib/analytics/track';
-import { playMenuItems } from '@/motion/menu';
+import { MENU_SECTION_DELAY_MS, playMenuItems } from '@/motion/menu';
 import { getSectionState, goToSection } from '@/motion/sectionController';
 import { useRouter } from 'next/navigation';
-import { useEffect, type MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { isPlainClick, isSection, SITE_NAV } from './site-nav';
 import SubscribeTrigger from './SubscribeTrigger';
 
@@ -40,17 +40,23 @@ export default function SiteMenu({
     return () => clearTimeout(id);
   }, [open]);
 
-  // The phone driver lets the menu close for 600 ms before switching sections.
+  // A section tap plays the original's order: the items drop out first, and 600 ms later the sheet closes as the
+  // section changes (the phone driver holds a 'menu' move for the same 600 ms). Closing the sheet on the tap had it
+  // gone about 0.6 s early, with the old section showing under it for about 0.35 s.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   const onItem = (event: MouseEvent<HTMLAnchorElement>, item: (typeof SITE_NAV)[number]) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();
     playMenuItems('.mobile-nav-item', false);
-    setOpen(false);
     if (isSection(item)) track('nav_click', { target_section: item.id, source: 'mobile_menu' });
     if (inExperience && isSection(item)) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = setTimeout(() => setOpen(false), MENU_SECTION_DELAY_MS);
       goToSection(item.id, 'menu');
       return;
     }
+    setOpen(false);
     // Leaving the experience for a content page: Back returns to the section the visitor left.
     if (inExperience) sessionStorage.setItem(STORAGE_KEY.MOBILE_RETURN_PAGE, NAV_LIST[getSectionState().index].id);
     router.push(item.href);

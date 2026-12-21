@@ -17,13 +17,20 @@ export type TwinAvatar = 'canvas' | 'media';
 export const TWIN_AVATAR: Record<TwinDeck, TwinAvatar> = { desktop: 'canvas', phone: 'media' };
 
 /**
- * Where hidden title items wait, off the left edge. It was -80 layout units (513 px at a 769 px laptop window), less
- * than the width of the widest title image (720 px), so on narrow laptop windows the end of "title-clone-03" showed at
- * the left edge (the original's too).
+ * Where hidden title items wait, off the left edge: the original's -80 layout units (960 px at 1440 px), so a title
+ * slides in over his distance in his 0.5 s. Only where that is less than the widest title (the 720 px of
+ * "title-clone-03" below 1280 px: 80 units are 513 px at a 769 px laptop window) it waits that title's width plus
+ * 16 px out, so the end of the title never shows at the left edge (it did on the original). (From 2026-11 to
+ * 2026-12-22 it waited a window's width plus 80 px out, 1520 px at 1440 px: the same 0.5 s over 1.6 times the
+ * distance made every title arrive faster than his.)
  */
-export const twinOffstage = () => `${-Math.max(80 * layoutUnitPx(), window.innerWidth + 80)}px`;
-/** The same in CSS, for the resting class of a hidden title item. */
-export const TWIN_OFFSTAGE_CLASS = 'left-[min(-80rem,calc(-100vw_-_80px))]';
+const OFFSTAGE_MARGIN = 16;
+export const twinOffstage = () => {
+  const widest = Math.max(0, ...gsap.utils.toArray<HTMLElement>('.twin-title-item').map((el) => el.offsetWidth));
+  return `${-Math.max(80 * layoutUnitPx(), widest + OFFSTAGE_MARGIN)}px`;
+};
+/** The same in CSS, for the resting class of a hidden title item (the widest title per breakpoint: 720, 810, 900 px). */
+export const TWIN_OFFSTAGE_CLASS = 'left-[min(-80rem,-736px)] xl:left-[min(-80rem,-826px)] 2xl:left-[min(-80rem,-916px)]';
 
 /** Desktop: the skin switch's resting distance from the bottom, the original's 15 units. */
 export const skinRestBottom = () => `${15 * layoutUnitPx()}px`;

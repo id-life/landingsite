@@ -83,21 +83,26 @@ function resolveStep(
 }
 
 /**
- * Minimum time between two steps; a step asked for sooner is ignored, as on the original, unless it is a second tap on
- * the arrow of the same direction (NAV-06). Shared by every arrow and the swipe (module scope): on Connect a tap on the
- * one arrow brings in a second arrow under the finger, and a second quick tap must not be taken by a control that was
- * not there when it began (it points the other way, so it is still ignored).
+ * Minimum time between two steps: the original's 1 s (his arrows were throttled to one step a second, so a section's
+ * entrance and an inner page's turn always played out). Shared by every arrow and the swipe (module scope): on Connect
+ * a tap on the one arrow brings in a second arrow under the finger, and a second quick tap must not be taken by a
+ * control that was not there when it began (it points the other way, so it is still ignored).
  */
-const STEP_SPACING_MS = 500;
-let lastStepAt = 0;
+const STEP_SPACING_MS = 1000;
+let lastStepAt = -Infinity;
 /** The last step's direction and input: within the spacing, a second tap on the same arrow is a second step. */
 let lastStep: { up: boolean; source: SectionSource } | null = null;
 /**
- * A step asked for while a section change is still running: kept, one at most (the latest wins),
- * and taken once the running step has landed and the section reached knows its inner pages (NAV-06: a second tap
- * during a transition is not lost; on the original it was dropped).
+ * A step asked for too soon, kept, one at most (the latest wins), and taken once the step before it has played: the
+ * spacing has passed, the section change (if any) has landed and the section reached knows its inner pages (NAV-06:
+ * two quick taps move two steps, where the original dropped the second; 2026-12-22: the second waits for the first
+ * to play out instead of cutting into it).
  */
 let queuedStep: { up: boolean } | null = null;
+let queuedTimer: ReturnType<typeof setTimeout> | undefined;
+/** Each mounted step hook's way to take the waiting step if it can be taken now. */
+const takers = new Set<() => void>();
+const takeQueued = () => takers.values().next().value?.();
 
 /** One step through the phone experience, shared by the arrow buttons and the swipe gesture. */
 export function useSectionStep() {
@@ -118,48 +123,68 @@ export function useSectionStep() {
   });
   stateRef.current = { currentPage, currentPageIndex, innerPageIndex, innerPageTotal, mobileNavChange, setInnerPageNavigateTo };
 
-  const runRef = useRef<((up: boolean) => void) | null>(null);
-  const step = useCallback((isUp: boolean, source: SectionSource = 'arrow') => {
-    const run = (up: boolean) => {
-      const s = stateRef.current;
-      lastStepAt = performance.now();
-      lastStep = { up, source };
-      const step = resolveStep(up, {
-        pageId: s.currentPage.id,
-        pageIndex: s.currentPageIndex,
-        innerIndex: s.innerPageIndex,
-        innerTotal: s.innerPageTotal,
-      });
-      if (!step) return;
-      if (step.kind === 'inner') s.setInnerPageNavigateTo(step.index);
-      else s.mobileNavChange(NAV_LIST[step.index], source);
-    };
-    runRef.current = run;
-    // A tap while a section change is still running waits for it (queuedStep) instead of being dropped as on the
-    // original, so two quick taps move two steps.
-    if (getSectionState().phase === 'moving') {
+  // Every arrow and the swipe have this hook; any of them can take a waiting step, with the state it reads.
+  const run = useCallback((up: boolean, from: SectionSource) => {
+    const s = stateRef.current;
+    lastStepAt = performance.now();
+    lastStep = { up, source: from };
+    const next = resolveStep(up, {
+      pageId: s.currentPage.id,
+      pageIndex: s.currentPageIndex,
+      innerIndex: s.innerPageIndex,
+      innerTotal: s.innerPageTotal,
+    });
+    if (!next) return;
+    if (next.kind === 'inner') s.setInnerPageNavigateTo(next.index);
+    else s.mobileNavChange(NAV_LIST[next.index], from);
+  }, []);
+  const step = useCallback(
+    (isUp: boolean, source: SectionSource = 'arrow') => {
+      const wait = STEP_SPACING_MS - (performance.now() - lastStepAt);
+      const moving = getSectionState().phase === 'moving';
+      if (!moving && wait <= 0) {
+        run(isUp, source);
+        return;
+      }
+      // Too soon: a second tap on the arrow of the same direction (or a second swipe the same way), or any step while a
+      // section change is still running, waits for the step before it to play out. Any other input within the spacing
+      // is ignored: the tap of a control that came under the finger as the step ended (Connect's up arrow, where the
+      // down arrow was).
+      const repeat = lastStep?.source === source && lastStep.up === isUp && (source === 'arrow' || source === 'swipe');
+      if (!moving && !repeat) return;
       queuedStep = { up: isUp };
+      clearTimeout(queuedTimer);
+      if (wait > 0) queuedTimer = setTimeout(takeQueued, wait + 1);
+    },
+    [run],
+  );
+
+  // The waiting step is taken when the step before it has played (the spacing has passed and the controller is idle)
+  // and the section reached knows its inner pages (a paged section sets their count as it is entered): that is when
+  // one step from it can be resolved. Every arrow and the swipe run this; the first to see the step ready takes it.
+  const phase = useAtomValue(sectionStateAtom).phase;
+  const take = useCallback(() => {
+    if (!queuedStep || getSectionState().phase !== 'idle') return;
+    // A timer can fire a fraction of a millisecond before performance.now() shows the spacing passed: ask again then.
+    const wait = STEP_SPACING_MS - (performance.now() - lastStepAt);
+    if (wait > 0) {
+      clearTimeout(queuedTimer);
+      queuedTimer = setTimeout(takeQueued, wait + 1);
       return;
     }
-    // Within the spacing after a step a tap is still ignored when it is the tap of a control that came under the finger
-    // as the step ended (Connect's up arrow, where the down arrow was) or a swipe; a second tap on the arrow of the
-    // same direction is a second step (NAV-06: two taps, two steps).
-    const sameArrow = source === 'arrow' && lastStep?.source === 'arrow' && lastStep.up === isUp;
-    if (performance.now() - lastStepAt < STEP_SPACING_MS && !sameArrow) return;
-    run(isUp);
-  }, []);
-
-  // The waiting step is taken when the step before it has landed (the controller is idle) and the section reached
-  // knows its inner pages (a paged section sets their count as it is entered): that is when one step from it can be
-  // resolved. Every arrow and the swipe run this; the first to see the step ready takes it.
-  const phase = useAtomValue(sectionStateAtom).phase;
-  useEffect(() => {
-    if (!queuedStep || phase !== 'idle') return;
-    if (hasInnerPage(currentPage.id) && innerPageTotal === 0) return;
+    const s = stateRef.current;
+    if (hasInnerPage(s.currentPage.id) && s.innerPageTotal === 0) return;
     const { up } = queuedStep;
     queuedStep = null;
-    runRef.current?.(up);
-  }, [phase, currentPage, innerPageIndex, innerPageTotal]);
+    run(up, lastStep?.source ?? 'arrow');
+  }, [run]);
+  useEffect(() => {
+    takers.add(take);
+    return () => {
+      takers.delete(take);
+    };
+  }, [take]);
+  useEffect(take, [take, phase, currentPage, innerPageIndex, innerPageTotal]);
 
   return step;
 }

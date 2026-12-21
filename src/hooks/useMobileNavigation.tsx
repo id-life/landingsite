@@ -10,7 +10,8 @@ import {
   type SectionSource,
   type SectionTransition,
 } from '@/motion/sectionController';
-import { DURATION } from '@/motion/tokens';
+import { PHONE } from '@/motion/original';
+import { MENU_SECTION_DELAY_MS } from '@/motion/menu';
 import gsap from 'gsap';
 import { useCallback, useEffect } from 'react';
 import { noteLeftInnerPage } from '@/motion/phoneHandover';
@@ -24,7 +25,7 @@ function show(item: NavItem) {
   jotaiStore.set(innerPageIndexAtom, 0); // 切换页面时重置内页索引
   if (item.id !== NAV.connect_page.id) {
     // Connect is the one section that scrolls: leaving it returns the page to the top.
-    gsap.to(window, { scrollTo: 0, duration: DURATION.base });
+    gsap.to(window, { scrollTo: 0, ...PHONE.connectLeave });
     jotaiStore.set(innerPageTotalAtom, 0);
   }
 }
@@ -87,7 +88,7 @@ const phoneDriver: SectionDriver = {
     return next >= 0 && next < NAV_LIST.length ? next : null;
   },
   move(to, { source }) {
-    const delayMs = source === 'menu' ? 600 : 0;
+    const delayMs = source === 'menu' ? MENU_SECTION_DELAY_MS : 0;
     const item = NAV_LIST[to];
     if (!delayMs && isSectionMounted(item.id) && !jotaiStore.get(mobileThemeTransitioningAtom)) {
       show(item);

@@ -8,7 +8,7 @@ import gsap from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { beats, STAGGER } from '@/motion/tokens';
 import { COARSE_POINTER_QUERY, PHONE_TREE_QUERY } from '@/styles/device-classes';
-import { u } from '@/utils/layout-unit';
+import { layoutUnitPx, u } from '@/utils/layout-unit';
 import { SECTIONS, TILT } from '@/motion/original';
 
 // The camera's flight to the jellyfish (createPage1CrossAnim) is the only motion path in the site, so its plugin is
@@ -23,6 +23,14 @@ const GLYPH_TURN = 0.05;
 
 /** The hold after Connect's rest label (see restAndHold). */
 export const CONNECT_REST_HOLD = beats(0.25);
+
+/**
+ * Where the contact band waits below the edge: the original's 20 units (240 px at 1440 px), or its own height and
+ * 16 px where it is taller than that (RWD-01: with the 12 px text floor it peeked over the hero on tablets).
+ */
+function footerHiddenBottom(el: HTMLElement) {
+  return -Math.max(20 * layoutUnitPx(), el.offsetHeight + 16);
+}
 
 export const useConnectCrossAnimations = ({ modelRef }: { modelRef: React.RefObject<Group | null> }) => {
   const { camera } = useThree();
@@ -112,6 +120,12 @@ export const useConnectCrossAnimations = ({ modelRef }: { modelRef: React.RefObj
     // the phone deck, and a touch screen on the laptop deck (a tablet on its side, where his band sits 5 units higher
     // than at the same window with a mouse). Read from the deck and the pointer (RWD-02), not the user agent.
     const raised = window.matchMedia(PHONE_TREE_QUERY).matches || window.matchMedia(COARSE_POINTER_QUERY).matches;
+    // Its first rise starts where it waits between visits, just below the edge, as on the original (his class put it
+    // 20 units down). The band's own class keeps it a window's height down until then, so that it never shows before
+    // it has been measured; rising from there, it spent the first half of its 0.5 s out of sight.
+    for (const el of gsap.utils.toArray<HTMLElement>('.page-footer-contact')) {
+      if (!el.style.bottom) gsap.set(el, { bottom: footerHiddenBottom(el) });
+    }
     gsap.to('.page-footer-contact', {
       bottom: raised ? u(5) : u(0),
       duration: SECTIONS.connectFooter.duration,
@@ -125,10 +139,8 @@ export const useConnectCrossAnimations = ({ modelRef }: { modelRef: React.RefObj
     gsap.killTweensOf('.page-footer-contact');
     gsap.killTweensOf('.scroll-title');
 
-    // Hidden by its own height (RWD-01: with the 12 px text floor the panel is taller than the old fixed offset, and
-    // peeked over the hero on tablets).
     gsap.to('.page-footer-contact', {
-      bottom: (_: number, el: HTMLElement) => -(el.offsetHeight + 16),
+      bottom: (_: number, el: HTMLElement) => footerHiddenBottom(el),
       duration: SECTIONS.connectFooter.duration,
       ease: SECTIONS.connectFooter.ease,
     });

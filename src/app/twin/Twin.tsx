@@ -99,8 +99,12 @@ function DesktopTwin() {
     tl.to(imageContainerRef.current, { height: '100svh', duration: beats(0.5), ease: TWIN.entranceGrowEase });
     tl.to('#twin-three-wrapper', { opacity: 1, duration: beats(1), ease: TWIN.entranceStageInEase });
     tl.to('#twin-three-wrapper', { opacity: 0, duration: beats(1), ease: TWIN.entranceStageOutEase }, 'twin-show');
-    // Every arrival lands where the model is fully shown (MOT-01).
-    tl.addLabel('rest', 'twin-show');
+    // Every arrival lands halfway through the section's scroll (MOT-01), where the original's wheel landed (his
+    // step to the Twin went to 0.5 of this trigger): the stage is all but fully shown there (opacity 0.98, its fade-in
+    // ending at 'twin-show', 0.6), and the scrubbed fades into and out of the section keep his pace. (Resting at
+    // 'twin-show', 270 px further at 1440x900, the wheel crossed the fade-in in 0.7 s where his took 1.2 s, and the
+    // step on to Connect began inside the fade-out, which then took 1.3 s instead of his 0.6 s.)
+    tl.addLabel('rest', tl.duration() / 2);
   }, []);
 
   // Leaving the section puts the demo back: the headline, the original avatar, its skin.

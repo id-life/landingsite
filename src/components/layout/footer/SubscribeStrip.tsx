@@ -29,16 +29,10 @@ const QUAD_IN = 'cubic-bezier(0.55, 0.085, 0.68, 0.53)';
  * does a scroll of the page, as the original's desktop popup did (its nav and the news and podcast footers closed it on
  * the window's scroll).
  */
-export default function SubscribeStrip({
-  ease = 'quad',
-}: {
-  /**
-   * The curve of the GSAP timeline this replaces, fitted to its frames on both kinds of page: on the experience the
-   * motion token 'out' that src/motion/gsap.ts makes GSAP's default (0.3 s; reversed, its mirror 'in'); on the content
-   * pages, where those defaults are not loaded, GSAP's own power1.out (a quadratic ease-out) and its mirror.
-   */
-  ease?: 'token' | 'quad';
-} = {}) {
+// The curve of the GSAP timeline this replaces: his tweens named no ease, so GSAP's own power1.out (a quadratic
+// ease-out), and reversed its mirror; on the experience as on the content pages (the experience had played the motion
+// token 'out', a quint, until 2026-12-22: the strip shot open faster than his).
+export default function SubscribeStrip() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const placement = useAtomValue(subscribeTypeAtom);
@@ -103,7 +97,7 @@ export default function SubscribeStrip({
   // Up on the timeline's ease, down on the same run backwards (its mirror), as the timeline played and reversed.
   const motionStyle = {
     transitionDuration: `${DURATION.base}s`,
-    transitionTimingFunction: ease === 'token' ? (drawn ? 'var(--ease-out)' : 'var(--ease-in)') : drawn ? QUAD_OUT : QUAD_IN,
+    transitionTimingFunction: drawn ? QUAD_OUT : QUAD_IN,
   };
 
   useEffect(() => {

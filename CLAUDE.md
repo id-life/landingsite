@@ -146,8 +146,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `phase`, `direction`; mirrored as `<html data-section-phase data-section-target>`); `isSectionMoving()`,
   `isLayoutRefreshing()` and `afterSectionSettles()` replace the old window flags. Each tree registers a driver: the
   desktop deck in `src/hooks/anim/useDesktopSections.ts` (wheel, keys, tablet touch; one gesture = one step, re-armed
-  after 200 ms of wheel silence; neighbours tween the smoother's `scrollTop` for `DURATION.section`, far jumps fade a
-  cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
+  after 200 ms of wheel silence; a wheel step moves the page's own scroll in the original's 2 s / 3 s and the smoother
+  follows with its 0.8 s lag, so the view ends in his glide; other neighbour steps tween the smoother's `scrollTop`
+  for `DURATION.section` (a key or swipe into Connect then glides the camera path for his 3 s at an even speed); far
+  jumps fade a cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
   `usePhoneSectionDriver` (`src/hooks/useMobileNavigation.tsx`). When a transition ends the controller writes the URL
   and title (push for explicit navigation, replace for scrolling, nothing for deep links) and calls
   `noteSectionView` exactly once; Back and Forward record one view. `useNavigation` and `useMobileNavigation` are thin
@@ -156,7 +158,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   running is not stopped but re-measured by its move's `relayout`, so it lands on its section's new rest.
 - **Phone.** No document scroll: sections switch through the controller from the arrows (`SectionPager.tsx`,
   which also owns the inner pages), the menu and `useMobileSwipe` (a swipe counts only if nothing scrolled and no
-  `aria-modal` dialog is open).
+  `aria-modal` dialog is open). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
+  arrow (or a second swipe) within that second waits and is taken when it has passed, so it never cuts the step
+  before it. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
 - **URL and history.** `HashRouter` (loaded by `ExperienceRouter` in the root layout on the first experience URL, then
   never unmounted) applies the URL once per mount of the experience
   (`useExperienceLifecycle` bumps `experienceMountIdAtom`); `useSectionUrlSync` replaces the URL and title as the

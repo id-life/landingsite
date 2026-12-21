@@ -40,12 +40,16 @@ export const PHONE = reducible({
   spectrumPage: { duration: 0.2 },
   /** The dragon's return to its swing after a drag. */
   dragonRecovery: 1.5,
+  /** Leaving Connect (the one section that scrolls): the page back to the top, GSAP's own 0.5 s and power1.out. */
+  connectLeave: { duration: 0.5, ease: 'power1.out' },
 } as const);
 
 /** The laptop's sections (and what both decks share). */
 export const SECTIONS = reducible({
   /** Connect: the camera's long glide in, on the scroll. */
   connectCameraEase: 'power1.out',
+  /** Connect entered by a native scroll (a key, a swipe): the camera glides its whole path in 3 s, at an even speed. */
+  connectGlide: 3,
   /** Connect: the contact footer rising and the scroll title fading as the visitor arrives, and back. */
   connectFooter: { duration: 0.5, ease: 'power2.out' },
   /** Connect: each glyph's fade when the Chinese turns back into English. */
