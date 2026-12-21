@@ -205,8 +205,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   controls) run on `playOnVisibleTime` (`src/motion/visibleClock.ts`): a paused animation moved by GSAP's own step on
   ordinary ticks (a normal device sees exactly GSAP's motion), and by real elapsed time only where every tick is slower
   than GSAP's 500 ms lag threshold, which otherwise counts each as 33 ms (the 0.8 s exit took ~14 s and hit the 15 s
-  limit; the nav took a minute). Hidden and paused time never counts. GSAP's global lagSmoothing stays as it is; do
-  not turn it off. The intro's ends are User Timing marks (`intro_fly_in_end`, `intro_ui_shown`).
+  limit; the nav took a minute). Hidden and paused time is taken out of the next tick's gap, however short. All clocks
+  are moved by one ticker listener, at most once per frame (GSAP dispatches from a live list). GSAP's global
+  lagSmoothing stays as it is; do not turn it off. The intro's ends are User Timing marks (`intro_fly_in_end`, `intro_ui_shown`).
 - **Motion tokens** (MOT-08, `src/motion/tokens.ts`): every duration, ease, stagger and distance. GSAP gets the eases
   under their token names and `gsap.defaults` from `src/motion/gsap.ts` (imported by `gsap-plugins.ts`); CSS gets
   `--dur-*` / `--ease-*` (Tailwind `duration-<token>`, `ease-token-<name>`); motion gets `MOTION.*` (`presets.ts`).

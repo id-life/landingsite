@@ -7,38 +7,58 @@ import { GSAP_LAG_THRESHOLD_MS, playOnVisibleTime } from '../src/motion/visibleC
 import { INTRO } from '../src/components/gl/model/vision/intro';
 import { EASE } from '../src/motion/tokens';
 
-/** A ticker that behaves as GSAP's: each tick reports the real gap, or 33 ms when the gap is over 500 ms. */
+/**
+ * A ticker that behaves as GSAP's: each tick reports the real gap, or 33 ms when the gap is over 500 ms, and its
+ * listeners are dispatched from the live list (a listener added in front while it runs shifts the others), with
+ * GSAP's index fix for removals. Stops (hidden page, paused experience) are reported to every subscriber.
+ */
 let clockOrigin = 0;
 function fakeTicker() {
   // Each test's clock starts far from the last one's: the clocks share their latest reading (for 3 s).
   clockOrigin += 10_000_000;
   let wall = clockOrigin;
+  let lastTick = wall;
+  let frameNo = 0;
+  let index = 0;
   const listeners = [];
-  let interrupt = () => {};
+  const subscribers = new Set();
   const ticker = {
     add: (cb, _once, prioritize) => (prioritize ? listeners.unshift(cb) : listeners.push(cb)),
     remove: (cb) => {
       const i = listeners.indexOf(cb);
-      if (i >= 0) listeners.splice(i, 1);
+      if (i >= 0) {
+        listeners.splice(i, 1);
+        if (index >= i) index -= 1;
+      }
     },
   };
+  const report = (stopped) => [...subscribers].forEach((fn) => fn(stopped));
   return {
-    deps: { ticker, now: () => wall, subscribeInterrupts: (fn) => ((interrupt = fn), () => (interrupt = () => {})) },
+    deps: { ticker, now: () => wall, subscribeStops: (fn) => (subscribers.add(fn), () => subscribers.delete(fn)) },
     listeners,
+    subscribers,
     get wall() {
       return wall;
     },
     /** Advance the wall clock by `gap` ms and dispatch one tick. */
     frame(gap) {
       wall += gap;
-      const delta = gap > GSAP_LAG_THRESHOLD_MS ? 33 : gap;
-      [...listeners].forEach((cb) => cb(0, delta, 0));
+      frameNo += 1;
+      // GSAP's step: the time since its last tick (including any time without ticks), or 33 ms past 500 ms.
+      const elapsed = wall - lastTick;
+      lastTick = wall;
+      const delta = elapsed > GSAP_LAG_THRESHOLD_MS ? 33 : elapsed;
+      for (index = 0; index < listeners.length; index += 1) listeners[index](0, delta, frameNo);
     },
-    /** The page is hidden (or the experience paused) for `gap` ms; GSAP's first tick after it is smoothed. */
-    hiddenFor(gap) {
-      interrupt();
-      wall += gap;
-      interrupt();
+    /** Time passes with no tick (between switches). */
+    pass(ms) {
+      wall += ms;
+    },
+    /** The page is hidden (or the experience paused) for `ms`, with no tick in between. */
+    hiddenFor(ms) {
+      report(true);
+      wall += ms;
+      report(false);
     },
   };
 }
@@ -68,7 +88,7 @@ function runFixed(gap, maxFrames = 200) {
   // What GSAP's ticker alone gives: every tick adds its (smoothed) delta.
   const step = gap > GSAP_LAG_THRESHOLD_MS ? 33 : gap;
   const nativeFrames = Math.ceil(800 / step);
-  return { ms: t.wall - start, frames, native: nativeFrames * gap, listeners: t.listeners.length };
+  return { ms: t.wall - start, frames, native: nativeFrames * gap, subscribers: t.subscribers.size };
 }
 
 describe('visible-time clock', () => {
@@ -80,7 +100,7 @@ describe('visible-time clock', () => {
     const r = runFixed(gap);
     expect(r.ms).toBe(expected);
     expect(r.ms).toBe(r.native);
-    expect(r.listeners).toBe(0);
+    expect(r.subscribers).toBe(0);
   });
 
   test.each([501, 580, 600, 1000])('frames %i ms apart: real time, not GSAP smoothing', (gap) => {
@@ -128,19 +148,50 @@ describe('visible-time clock', () => {
     }
   });
 
-  test('time the page was hidden never counts, on a normal device or a slow one', () => {
+  test.each([100, 300, 400, 499, 500, 501, 30_000])('a %i ms hidden stretch adds none of its time', (ms) => {
     for (const gap of [16, 600]) {
       const t = fakeTicker();
-      const exit = loaderExit();
-      playOnVisibleTime(exit.timeline, t.deps);
+      const tween = gsap.to({ v: 0 }, { v: 1, duration: INTRO.flyInSeconds * 10, ease: EASE.linear });
+      playOnVisibleTime(tween, t.deps);
       t.frame(gap);
-      const before = exit.timeline.totalTime();
-      t.hiddenFor(30_000);
-      t.frame(30_000 + gap);
-      // The tick after the hidden stretch takes GSAP's smoothed step only.
-      expect(exit.timeline.totalTime() - before).toBeCloseTo(0.033, 6);
-      expect(exit.done()).toBe(false);
+      const before = tween.totalTime();
+      t.hiddenFor(ms);
+      t.frame(gap);
+      // Only the visible part of the gap, never more than GSAP's own step (33 ms after a gap over 500 ms).
+      const delta = ms + gap > GSAP_LAG_THRESHOLD_MS ? 33 : ms + gap;
+      expect((tween.totalTime() - before) * 1000).toBeCloseTo(Math.min(gap, delta), 6);
     }
+  });
+
+  test('a stop still reported when the ticker wakes is counted up to that tick', () => {
+    const t = fakeTicker();
+    const exit = loaderExit();
+    playOnVisibleTime(exit.timeline, t.deps);
+    t.frame(16);
+    const before = exit.timeline.totalTime();
+    [...t.subscribers].forEach((fn) => fn(true));
+    // The ticker wakes and ticks 400 ms later before the end of the stop is reported.
+    t.frame(400);
+    [...t.subscribers].forEach((fn) => fn(false));
+    expect(exit.timeline.totalTime()).toBe(before);
+    t.frame(16);
+    expect((exit.timeline.totalTime() - before) * 1000).toBeCloseTo(16, 6);
+  });
+
+  test('many quick hide-and-show switches between ticks add none of their time', () => {
+    const t = fakeTicker();
+    const exit = loaderExit();
+    playOnVisibleTime(exit.timeline, t.deps);
+    t.frame(16);
+    const before = exit.timeline.totalTime();
+    for (const ms of [40, 120, 7, 60, 30]) {
+      t.hiddenFor(ms);
+      // 5 ms shown between the switches, with no tick.
+      t.pass(5);
+    }
+    t.frame(16);
+    // The 25 ms shown between the switches and the 16 ms before the tick; none of the 257 ms hidden.
+    expect((exit.timeline.totalTime() - before) * 1000).toBeCloseTo(41, 6);
   });
 
   test('stopping (a fail-open, an unmount) leaves the animation where it was and removes the listener', () => {
@@ -152,7 +203,7 @@ describe('visible-time clock', () => {
     const at = exit.timeline.totalTime();
     t.frame(100);
     expect(exit.timeline.totalTime()).toBe(at);
-    expect(t.listeners.length).toBe(0);
+    expect(t.subscribers.size).toBe(0);
     expect(exit.done()).toBe(false);
   });
 
@@ -163,7 +214,7 @@ describe('visible-time clock', () => {
     t.frame(100);
     exit.timeline.kill();
     t.frame(100);
-    expect(t.listeners.length).toBe(0);
+    expect(t.subscribers.size).toBe(0);
     expect(exit.done()).toBe(false);
   });
 
@@ -195,11 +246,40 @@ describe('visible-time clock', () => {
     t.frame(900);
     t.frame(900);
     t.hiddenFor(10_000);
-    t.frame(10_016);
+    t.frame(16);
     const nav = { opacity: 0 };
     playOnVisibleTime(gsap.to(nav, { opacity: 1, duration: INTRO.uiFadeSeconds.laptop, ease: EASE.linear }), t.deps);
     t.frame(16);
     expect(nav.opacity).toBeCloseTo(16 / 500, 6);
+  });
+
+  test('a clock started from another clock in the middle of a frame moves no clock twice in that frame', () => {
+    const t = fakeTicker();
+    const position = { z: 10 };
+    const rotation = { x: 3 };
+    let navStarted = false;
+    const positionTween = gsap.to(position, {
+      z: 0,
+      duration: INTRO.flyInSeconds,
+      ease: INTRO.flyInEase,
+      onUpdate() {
+        if (this.progress() >= 0.5 && !navStarted) {
+          navStarted = true;
+          const nav = gsap.to({ o: 0 }, { o: 1, duration: INTRO.uiFadeSeconds.laptop, ease: INTRO.defaultEase });
+          playOnVisibleTime(nav, t.deps);
+          // A listener added in front of the live list while it runs, as any code may do.
+          t.deps.ticker.add(() => {}, false, true);
+        }
+      },
+    });
+    const rotationTween = gsap.to(rotation, { x: 0, duration: INTRO.flyInSeconds, ease: INTRO.flyInEase });
+    playOnVisibleTime(positionTween, t.deps);
+    playOnVisibleTime(rotationTween, t.deps);
+    for (let i = 0; i < 30; i += 1) {
+      t.frame(100);
+      expect(positionTween.totalTime()).toBe(rotationTween.totalTime());
+    }
+    expect(navStarted).toBe(true);
   });
 
   test("keeps a tween's delay, and runs before the ticker's other listeners (the canvases draw after it)", () => {

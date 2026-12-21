@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { onMotionPause } from './runtime';
+import { isMotionPaused, onMotionPause } from './runtime';
 
 /**
  * A local clock for the few animations a visitor must get through to enter the site: the loader's fill and fade and
@@ -11,13 +11,21 @@ import { onMotionPause } from './runtime';
  * (software rendering, a very weak GPU at a large canvas), the 0.8 s loader exit took about 14 s and hit the loader's
  * 15 s limit, and the 2.3 s fly-in took a minute or more before the navigation showed: the site could not be entered.
  *
- * How: the animation is paused and moved by hand from the same ticker (one listener, run before the canvases draw), by
- * GSAP's own step on every ordinary tick, so a normal device sees exactly what GSAP would have shown. A tick over the
- * lag threshold is counted in real elapsed time only on a device that is slow throughout: when the tick before it
- * was slow too (over SLOW_FRAME_MS), or, for the first of a run, once the tick after it confirms it. A single long
- * frame among ordinary ones (a shader compiling on a normal device) is smoothed as GSAP smooths it. Time the page was
- * hidden or the experience was paused (src/motion/runtime.ts: the ticker sleeps) never counts: the first tick after
- * either takes GSAP's step.
+ * How: the animation is paused and moved by hand, by GSAP's own step on every ordinary tick, so a normal device sees
+ * exactly what GSAP would have shown. A tick over the lag threshold is counted in real elapsed time only on a device
+ * that is slow throughout: when the tick before it was slow too (over SLOW_FRAME_MS), or, for the first of a run, once
+ * the tick after it confirms it. A single long frame among ordinary ones (a shader compiling on a normal device) is
+ * smoothed as GSAP smooths it.
+ *
+ * Stops: time the page was hidden or the experience paused (src/motion/runtime.ts puts the ticker to sleep) is
+ * measured from the moment the stop is reported to the moment it ends and taken out of the next tick's gap, however
+ * short; that tick advances by the rest only, never by more than GSAP's own step, and slowness is judged afresh.
+ *
+ * Every clock on a ticker is moved by one listener, added once before the ticker's others (GSAP's own update, the
+ * canvases) and never removed. It moves each clock at most once per ticker frame, from a copy of the clocks taken at
+ * the frame's start: GSAP dispatches its listeners from a live list, and a listener added in front of it while it
+ * runs (a clock started from another clock's callback, as the navigation's fade is from the fly-in's) made the
+ * running one run again in the same frame.
  */
 
 /** GSAP's default lag threshold (gsap.ticker.lagSmoothing(500, 33)): a longer gap between ticks is smoothed. */
@@ -32,6 +40,7 @@ export const SLOW_FRAME_MS = 250;
 let shared = { raw: 0, at: Number.NEGATIVE_INFINITY };
 /** How recent the shared gap must be to count. */
 const SHARED_FRESH_MS = 3000;
+const forgetShared = () => void (shared = { raw: 0, at: Number.NEGATIVE_INFINITY });
 
 type TickerCallback = (time: number, deltaTime: number, frame: number) => void;
 export type ClockTicker = {
@@ -42,18 +51,60 @@ export type ClockDeps = {
   ticker?: ClockTicker;
   /** The clock GSAP's ticker reads (Date.now in GSAP 3). */
   now?: () => number;
-  /** Calls `interrupt` whenever ticks stop for a reason other than slowness (hidden page, paused experience). */
-  subscribeInterrupts?: (interrupt: () => void) => () => void;
+  /**
+   * Calls `onChange(true)` when the page stops being drawn for a reason other than slowness (hidden, experience
+   * paused) and `onChange(false)` when it is drawn again; returns an unsubscribe function.
+   */
+  subscribeStops?: (onChange: (stopped: boolean) => void) => () => void;
 };
 
-function defaultInterrupts(interrupt: () => void) {
-  const offPause = onMotionPause(() => interrupt());
+function defaultStops(onChange: (stopped: boolean) => void) {
+  let paused = isMotionPaused();
+  let hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  let stopped = paused || hidden;
+  if (stopped) onChange(true);
+  const update = () => {
+    const next = paused || hidden;
+    if (next === stopped) return;
+    stopped = next;
+    onChange(next);
+  };
+  const offPause = onMotionPause((next) => {
+    paused = next;
+    update();
+  });
   if (typeof document === 'undefined') return offPause;
-  document.addEventListener('visibilitychange', interrupt);
+  const onVisibility = () => {
+    hidden = document.visibilityState === 'hidden';
+    update();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
   return () => {
     offPause();
-    document.removeEventListener('visibilitychange', interrupt);
+    document.removeEventListener('visibilitychange', onVisibility);
   };
+}
+
+type Clock = (deltaTime: number) => void;
+type Driver = { clocks: Set<Clock>; frame: number };
+const drivers = new WeakMap<ClockTicker, Driver>();
+
+function driverFor(ticker: ClockTicker): Driver {
+  const known = drivers.get(ticker);
+  if (known) return known;
+  const driver: Driver = { clocks: new Set(), frame: Number.NaN };
+  drivers.set(ticker, driver);
+  // In front of GSAP's own update and of the canvases (FrameDriver draws from a later listener), as GSAP's root is.
+  ticker.add(
+    (_time, deltaTime, frame) => {
+      if (frame === driver.frame) return;
+      driver.frame = frame;
+      for (const clock of [...driver.clocks]) clock(deltaTime);
+    },
+    false,
+    true,
+  );
+  return driver;
 }
 
 /**
@@ -62,8 +113,8 @@ function defaultInterrupts(interrupt: () => void) {
  * revert kills it).
  */
 export function playOnVisibleTime(animation: gsap.core.Animation, deps: ClockDeps = {}): () => void {
-  const ticker = deps.ticker ?? (gsap.ticker as unknown as ClockTicker);
   const now = deps.now ?? Date.now;
+  const driver = driverFor(deps.ticker ?? (gsap.ticker as unknown as ClockTicker));
   const delay = animation.delay();
   const end = animation.totalDuration();
   animation.pause();
@@ -75,53 +126,60 @@ export function playOnVisibleTime(animation: gsap.core.Animation, deps: ClockDep
   let lastRaw = sinceShared >= 0 && sinceShared <= SHARED_FRESH_MS ? shared.raw : 0;
   /** Real time of a smoothed tick beyond GSAP's step, credited if the next tick shows the device is slow throughout. */
   let pendingCredit = 0;
-  let interrupted = false;
-  let stopped = false;
+  /** Stopped time inside the current gap, and the start of a stop still running. */
+  let stoppedMs = 0;
+  let stoppedSince: number | null = null;
+  let done = false;
 
-  const tick: TickerCallback = (_time, deltaTime) => {
+  const clock: Clock = (deltaTime) => {
     if (!animation.parent) return stop();
     const wall = now();
     const raw = wall - lastWall;
     lastWall = wall;
+    if (stoppedSince !== null) {
+      // Ticked while still reported stopped (the ticker woke before the stop's end was reported): stopped until now.
+      stoppedMs += wall - stoppedSince;
+      stoppedSince = wall;
+    }
     let step = deltaTime;
-    if (interrupted) {
-      // The gap includes hidden or paused time: take GSAP's step, and judge slowness afresh from the next tick.
-      interrupted = false;
+    if (stoppedMs > 0) {
+      step = Math.min(Math.max(0, raw - stoppedMs), deltaTime);
+      stoppedMs = 0;
       pendingCredit = 0;
       lastRaw = 0;
-      shared = { raw: 0, at: Number.NEGATIVE_INFINITY };
-      elapsedMs += step;
-      return render();
-    }
-    const slowBefore = lastRaw > SLOW_FRAME_MS;
-    if (raw > GSAP_LAG_THRESHOLD_MS) {
-      if (slowBefore) step = raw + pendingCredit;
-      pendingCredit = slowBefore ? 0 : Math.max(0, raw - deltaTime);
+      forgetShared();
     } else {
-      if (raw > SLOW_FRAME_MS) step = deltaTime + pendingCredit;
-      pendingCredit = 0;
+      const slowBefore = lastRaw > SLOW_FRAME_MS;
+      if (raw > GSAP_LAG_THRESHOLD_MS) {
+        if (slowBefore) step = raw + pendingCredit;
+        pendingCredit = slowBefore ? 0 : Math.max(0, raw - deltaTime);
+      } else {
+        if (raw > SLOW_FRAME_MS) step = deltaTime + pendingCredit;
+        pendingCredit = 0;
+      }
+      lastRaw = raw;
+      shared = { raw, at: wall };
     }
-    lastRaw = raw;
-    shared = { raw, at: wall };
     elapsedMs += step;
-    render();
-  };
-  function render() {
     const time = elapsedMs / 1000 - delay;
     if (time < 0) return;
     animation.totalTime(Math.min(time, end));
     if (time >= end) stop();
-  }
-  const offInterrupts = (deps.subscribeInterrupts ?? defaultInterrupts)(() => {
-    interrupted = true;
+  };
+  const offStops = (deps.subscribeStops ?? defaultStops)((stopped) => {
+    const at = now();
+    if (stopped) stoppedSince ??= at;
+    else if (stoppedSince !== null) {
+      stoppedMs += at - stoppedSince;
+      stoppedSince = null;
+    }
   });
   function stop() {
-    if (stopped) return;
-    stopped = true;
-    ticker.remove(tick);
-    offInterrupts();
+    if (done) return;
+    done = true;
+    driver.clocks.delete(clock);
+    offStops();
   }
-  // Before GSAP's own update and the canvases (FrameDriver draws from a later listener), as GSAP's root would be.
-  ticker.add(tick, false, true);
+  driver.clocks.add(clock);
   return stop;
 }
