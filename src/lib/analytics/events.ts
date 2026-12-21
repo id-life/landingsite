@@ -248,6 +248,7 @@ export const EVENTS = {
         unit: 'ms',
       },
     ),
+    hidden_at_start: flag('The page was hidden from navigation start (opened in a background tab)'),
     layout: oneOf(LAYOUTS, 'Tree that was shown'),
     cache_state: oneOf(['warm', 'cold', 'unknown'], 'Hero model came from the HTTP cache (warm) or the network'),
     fail_open: flag(
@@ -257,6 +258,17 @@ export const EVENTS = {
       optional: true,
     }),
   }),
+  loader_exit: ev(
+    'The 3D experience loader has left the screen: after experience_ready, its fill and fade, and any wait of the landing section (once per document)',
+    {
+      load_ms: num('Time from navigation start to this moment, including any time hidden', { unit: 'ms' }),
+      wait_ms: num('Time since experience_ready (fill, fade, landing section)', { unit: 'ms' }),
+      hidden_ms: num('Time the page was hidden from navigation start to this moment', { unit: 'ms' }),
+      hidden_at_start: flag('The page was hidden from navigation start (opened in a background tab)'),
+      layout: oneOf(LAYOUTS, 'Tree that was shown'),
+      fail_open: flag('The loader gave up waiting and revealed the UI'),
+    },
+  ),
   experience_error: ev('A 3D failure, once per kind per document (asset_failed once per file)', {
     kind: oneOf(EXPERIENCE_ERROR_KINDS, 'What failed'),
     detail: str('Canvas name or file name', { optional: true }),

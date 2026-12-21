@@ -39,6 +39,8 @@ function parse(body: Record<string, unknown>, request: Request): Parsed | null {
         load_ms: typeof body.ms === 'number' && Number.isFinite(body.ms) ? Math.max(0, Math.round(body.ms)) : 0,
         layout: body.layout === 'mobile' ? 'mobile' : 'desktop',
         conn: typeof body.conn === 'string' ? body.conn.slice(0, 8) : '',
+        // Which page was left: the weekly report counts the 3D pages apart from news and podcast pages.
+        ...(typeof body.path === 'string' && body.path.startsWith('/') ? { page_path: body.path.slice(0, 200) } : {}),
       },
     };
   }

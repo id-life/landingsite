@@ -24,6 +24,8 @@ export type IdlRuntime = {
   ht?: number;
   /** performance.now() when the current hidden stretch began (0: hidden from the start), or null while visible. */
   hs?: number | null;
+  /** The page was hidden when the head script ran: a tab opened in the background. */
+  h0?: boolean;
 };
 
 declare global {

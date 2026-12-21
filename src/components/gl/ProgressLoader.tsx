@@ -6,7 +6,7 @@ import { ensureDesktopUIVisible, ensureMobileUIVisible } from '@/utils/ui';
 import Background from '@/components/common/Background';
 import { LoaderMark } from '@/components/gl/LoaderMark';
 import { heroLoadingManager } from '@/components/gl/heroAssets';
-import { reportAssetFailed, reportExperienceError, reportExperienceReady } from '@/lib/analytics/experience';
+import { reportAssetFailed, reportExperienceError, reportExperienceReady, reportLoaderExit } from '@/lib/analytics/experience';
 import { advanceStage, markExperiencePage } from '@/lib/analytics/stage';
 import { useProgress } from '@react-three/drei';
 import gsap from 'gsap';
@@ -90,6 +90,7 @@ export const OuterLoader = memo(function OuterLoader() {
     if (showRef.current) {
       if (failReasonRef.current === 'timeout') reportExperienceError('loader_timeout');
       reportExperienceReady({ failOpen: true, mountedAt: mountedAtRef.current });
+      reportLoaderExit({ failOpen: true });
       setIsLoadingUI(true);
       setGlobalLoaded(true);
       setShow(false);
@@ -160,6 +161,9 @@ export const OuterLoader = memo(function OuterLoader() {
     else fill();
     function leave() {
       const finish = () => {
+        // A fail-open while the loader was leaving has already taken it away (and reported it).
+        if (!showRef.current) return;
+        reportLoaderExit({ failOpen: false });
         setIsLoadingUI(true);
         setGlobalLoaded(true);
         setShow(false);

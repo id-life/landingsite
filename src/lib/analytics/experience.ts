@@ -53,6 +53,24 @@ export function hiddenMsSinceNavigation(now = performance.now()): number {
   return Math.round(hiddenTotal + (hiddenSince !== null ? now - hiddenSince : 0));
 }
 
+/**
+ * Whether the page was hidden from navigation start (a tab opened in the background), as against one hidden part way
+ * through its load (the visitor switched away). Chromium's first 'visibility-state' entry is the state at time 0;
+ * elsewhere the head script's note, or this module's own reading when it loaded.
+ */
+const startedHidden = hiddenSince === 0;
+export function hiddenAtStart(): boolean {
+  try {
+    const first = performance.getEntriesByType('visibility-state')[0];
+    if (first) return first.name === 'hidden' && first.startTime === 0;
+  } catch {
+    // No such entry type: use the notes below.
+  }
+  const head = typeof window !== 'undefined' ? window.__idl : undefined;
+  if (typeof head?.h0 === 'boolean') return head.h0;
+  return startedHidden;
+}
+
 /** warm: the hero model came from the HTTP cache (transferSize 0); cold: from the network. */
 function heroCacheState(): 'warm' | 'cold' | 'unknown' {
   try {
@@ -66,14 +84,18 @@ function heroCacheState(): 'warm' | 'cold' | 'unknown' {
   }
 }
 
+let readyAt: number | null = null;
+
 export function reportExperienceReady({ failOpen, mountedAt }: { failOpen: boolean; mountedAt: number }) {
   const loadMs = Math.round(performance.now());
+  readyAt ??= loadMs;
   track(
     'experience_ready',
     {
       load_ms: loadMs,
       assets_ms: Math.max(0, Math.round(loadMs - mountedAt)),
       hidden_ms: hiddenMsSinceNavigation(loadMs),
+      hidden_at_start: hiddenAtStart() ? 1 : 0,
       layout: window.matchMedia(PHONE_TREE_QUERY).matches ? 'mobile' : 'desktop',
       cache_state: heroCacheState(),
       fail_open: failOpen ? 1 : 0,
@@ -88,6 +110,28 @@ export function reportExperienceReady({ failOpen, mountedAt }: { failOpen: boole
   }
   advanceStage('ready');
   window.dispatchEvent(new Event('idl:experience_ready'));
+}
+
+/**
+ * The loader has left the screen (once per document). experience_ready is sent when the hero is ready, before the bar
+ * fills (INTRO.loaderFillSeconds), the logo fades (INTRO.loaderFadeSeconds) and, on a landing that has its own
+ * readiness (the Digital Twin), before that section is ready; wait_ms is that whole stretch. On a fail-open both are
+ * sent in the same moment, or this one later if the loader failed open while it was already leaving.
+ */
+export function reportLoaderExit({ failOpen }: { failOpen: boolean }) {
+  const loadMs = Math.round(performance.now());
+  track(
+    'loader_exit',
+    {
+      load_ms: loadMs,
+      wait_ms: readyAt === null ? 0 : Math.max(0, loadMs - readyAt),
+      hidden_ms: hiddenMsSinceNavigation(loadMs),
+      hidden_at_start: hiddenAtStart() ? 1 : 0,
+      layout: window.matchMedia(PHONE_TREE_QUERY).matches ? 'mobile' : 'desktop',
+      fail_open: failOpen ? 1 : 0,
+    },
+    { once: 'loader_exit' },
+  );
 }
 
 const WEBGL_KINDS: Kind[] = ['webgl_unavailable', 'webgl_context_lost', 'webgl_render'];

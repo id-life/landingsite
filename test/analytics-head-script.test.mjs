@@ -42,7 +42,9 @@ function run(pathname, { visibility = 'visible', before, nav = {} } = {}) {
 
 describe('analytics head script', () => {
   test('a page left before the experience is ready sends one load_abandon beacon (opt-out region)', () => {
-    expect(run('/').beacons).toBe(1);
+    const r = run('/portfolio');
+    expect(r.beacons).toBe(1);
+    expect(r.payloads[0]).toMatchObject({ e: 'load_abandon', path: '/portfolio' });
   });
   test('a tab opened in the background and closed without being looked at sends nothing', () => {
     expect(run('/', { visibility: 'hidden' }).beacons).toBe(0);

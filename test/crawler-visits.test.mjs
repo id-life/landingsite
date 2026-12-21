@@ -79,6 +79,12 @@ describe('POST /api/t', () => {
     });
     expect(r.sent[0].client_id).toMatch(/^\d+\.\d+$/);
   });
+  test('load_abandon carries the page left, when the beacon names one', async () => {
+    const r = await run({ e: 'load_abandon', stage: 'html', ms: 900, layout: 'desktop', conn: '4g', path: '/portfolio' });
+    expect(r.sent[0].events[0].params.page_path).toBe('/portfolio');
+    const bad = await run({ e: 'load_abandon', stage: 'html', ms: 900, path: 'https://x' });
+    expect(bad.sent[0].events[0].params).not.toHaveProperty('page_path');
+  });
   test('anything else is a 400 and nothing is sent', async () => {
     for (const body of [
       { e: 'automation_visit', sig: 'bogus', path: '/' },

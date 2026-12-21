@@ -272,10 +272,24 @@ The hero is ready and the 3D experience loader starts to leave, or fails open (o
 | `load_ms` | number (ms) | yes | Time from navigation start to this moment, including any time hidden (load_ms - hidden_ms: visible wait) |
 | `assets_ms` | number (ms) | yes | Time the loader waited for the hero assets, including any time hidden |
 | `hidden_ms` | number (ms) | yes | Time the page was hidden from navigation start to this moment (a tab opened in the background draws nothing) |
+| `hidden_at_start` | number | yes | The page was hidden from navigation start (opened in a background tab) (1 = yes, 0 = no) |
 | `layout` | `desktop` \| `mobile` | yes | Tree that was shown |
 | `cache_state` | `warm` \| `cold` \| `unknown` | yes | Hero model came from the HTTP cache (warm) or the network |
 | `fail_open` | number | yes | The loader gave up waiting (15 s of visible time, an asset error or a scene that cannot show) and revealed the UI (1 = yes, 0 = no) |
 | `gpu_tier` | `low` \| `mid` \| `high` \| `none` | no | GPU quality tier the 3D ran at (MOT-06); none: no WebGL |
+
+### `loader_exit`
+
+The 3D experience loader has left the screen: after experience_ready, its fill and fade, and any wait of the landing section (once per document)
+
+| parameter | type | required | meaning |
+|---|---|---|---|
+| `load_ms` | number (ms) | yes | Time from navigation start to this moment, including any time hidden |
+| `wait_ms` | number (ms) | yes | Time since experience_ready (fill, fade, landing section) |
+| `hidden_ms` | number (ms) | yes | Time the page was hidden from navigation start to this moment |
+| `hidden_at_start` | number | yes | The page was hidden from navigation start (opened in a background tab) (1 = yes, 0 = no) |
+| `layout` | `desktop` \| `mobile` | yes | Tree that was shown |
+| `fail_open` | number | yes | The loader gave up waiting and revealed the UI (1 = yes, 0 = no) |
 
 ### `experience_error`
 
