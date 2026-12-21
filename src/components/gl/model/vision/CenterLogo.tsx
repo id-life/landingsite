@@ -6,6 +6,7 @@ import { globalLoadedAtom } from '@/atoms/geo';
 import { Center } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { gsap } from 'gsap';
+import { playOnVisibleTime } from '@/motion/visibleClock';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { useAtom } from 'jotai';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -153,11 +154,14 @@ function DesktopCenterLogo() {
         descMaterial.opacity = 0;
 
         // Animate fade in
-        gsap.to([logoMaterial, descMaterial], {
-          opacity: 1,
-          duration: shouldSkipIntro() ? INTRO.skippedFadeSeconds : INTRO.wordmarkFadeSeconds,
-          ease: INTRO.wordmarkFadeEase,
-        });
+        // On the visible-time clock, with the rest of the intro (src/motion/visibleClock.ts).
+        playOnVisibleTime(
+          gsap.to([logoMaterial, descMaterial], {
+            opacity: 1,
+            duration: shouldSkipIntro() ? INTRO.skippedFadeSeconds : INTRO.wordmarkFadeSeconds,
+            ease: INTRO.wordmarkFadeEase,
+          }),
+        );
       }
     }
   }, [globalLoaded]);
