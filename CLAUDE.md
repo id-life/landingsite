@@ -118,6 +118,14 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`InsightsListStart` in its layout, `src/hooks/insights/early.ts`) and is handed to the list's query, so its covers
   are not chained behind the deck's code; the covers are not preloaded in the head (they would share the phone's link
   with the hero).
+- **Files an interaction needs are fetched before it** (the loading plan of 2026-12-21: never move a wait to after
+  the visitor's hover, tap or click). `src/lib/prefetch-queue.ts` is the background queue (two pictures or one clip
+  at a time, pictures decoded and held; `promotePrefetch` puts what is being opened first). The Presence map cards use
+  it (`src/hooks/engagement/mapPrefetchStart.ts`, started by HomeEntry once the hero is in, and `mapMedia.ts`): the
+  photo, cover and logo each card opens with (about 1.4 MB) after the intro on the laptop and on the first move off the
+  hero on the phone, the strips' other photos at Insights, the clips at Spectrum; later on a 3G link, less with
+  Save-Data. A section change holds the queue for 1 s, so the section being entered gets the link first. Card photos are not `loading="lazy"` (a cached photo waited for layout, so a second
+  hover drew a blank card). A visit that never nears the map pays only the first stage; keep it that way.
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
   tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
   `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).

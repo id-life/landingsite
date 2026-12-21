@@ -98,6 +98,18 @@ export default function HomeEntry() {
     const unsubscribe = [heroReadyAtom, globalLoadedAtom].map((atom) => jotaiStore.sub(atom, request));
     return () => unsubscribe.forEach((stop) => stop());
   }, []);
+  // The Presence map cards' pictures are fetched ahead of the visitor (mapPrefetchStart.ts decides when): its code is
+  // asked for once the hero is in, so neither the first screen nor the first scripts carry it.
+  useEffect(() => {
+    const start = () => {
+      if (!jotaiStore.get(globalLoadedAtom)) return;
+      stop();
+      void import('@/hooks/engagement/mapPrefetchStart').then((m) => m.startMapPrefetch(windowDeck)).catch(() => {});
+    };
+    const stop = jotaiStore.sub(globalLoadedAtom, start);
+    start();
+    return stop;
+  }, [windowDeck]);
 
   return (
     <>
