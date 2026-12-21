@@ -34,6 +34,19 @@ export const INTRO = {
   skippedFadeSeconds: 0.3,
 } as const;
 
+/**
+ * User Timing marks for the intro's two ends (once per document): the dragon has landed (intro_fly_in_end) and the
+ * navigation and fixed controls are shown (intro_ui_shown). Nothing reads them in the page; they let a measurement
+ * see when a visitor could actually use the site.
+ */
+export function markIntro(name: 'intro_fly_in_end' | 'intro_ui_shown') {
+  try {
+    if (!performance.getEntriesByName(name).length) performance.mark(name);
+  } catch {
+    // User Timing unavailable: nothing to mark.
+  }
+}
+
 /** True for a visitor whose system asks for reduced motion: no fly-in, the settled hero. Every other visit plays it. */
 export function shouldSkipIntro(): boolean {
   return isReducedMotion();

@@ -7,7 +7,8 @@ import { TRANSMISSION_RESOLUTION, useGpuTier } from '@/motion/gpuTier';
 import { useHeroGLTF } from '@/components/gl/heroAssets';
 import { NAV_LIST } from '@/components/nav/nav';
 import { getElementOffsetTop } from '@/utils';
-import { FLY_IN_FROM, flyInHoldPose, INTRO, shouldSkipIntro, whenElementMounted } from './intro';
+import { FLY_IN_FROM, flyInHoldPose, INTRO, markIntro, shouldSkipIntro, whenElementMounted } from './intro';
+import { playOnVisibleTime } from '@/motion/visibleClock';
 import { useTransmissionBuffer } from './transmissionBuffer';
 import { useGSAP } from '@gsap/react';
 import { MeshTransmissionMaterial } from '@react-three/drei';
@@ -86,6 +87,7 @@ function DesktopDragonModel() {
     const tl = gsap.timeline({
       defaults: { duration: shouldSkipIntro() ? DURATION.instant : INTRO.uiFadeSeconds.laptop, ease: INTRO.defaultEase },
       onComplete: () => {
+        markIntro('intro_ui_shown');
         setFadeInAnimCompleted(true);
       },
     });
@@ -101,7 +103,8 @@ function DesktopDragonModel() {
         { opacity: 1, onStart: FIXED_UI_REVEAL.onStart, onComplete: () => FIXED_UI_REVEAL.clear(element) },
         nav ? '>' : offset,
       );
-    tl.play();
+    // On the visible-time clock, as the fly-in that triggers it (src/motion/visibleClock.ts).
+    playOnVisibleTime(tl);
   });
 
   // Frame update loop
@@ -198,34 +201,39 @@ function DesktopDragonModel() {
         return;
       }
 
-      gsap.fromTo(modelRef.current.position, FLY_IN_FROM.position, {
-        x: 0,
-        y: 0,
-        z: 0,
-        ease: INTRO.flyInEase,
-        duration: INTRO.flyInSeconds,
-        delay: INTRO.flyInDelaySeconds,
-        onUpdate: function () {
-          const progress = this.progress();
-          if (progress >= 0.5 && !fixedUIHasTriggered.current) {
-            fixedUIHasTriggered.current = true;
-            // Trigger FixedUI fade-in
-            triggerFadeInAnimation();
-          }
-        },
-      });
+      playOnVisibleTime(
+        gsap.fromTo(modelRef.current.position, FLY_IN_FROM.position, {
+          x: 0,
+          y: 0,
+          z: 0,
+          ease: INTRO.flyInEase,
+          duration: INTRO.flyInSeconds,
+          delay: INTRO.flyInDelaySeconds,
+          onUpdate: function () {
+            const progress = this.progress();
+            if (progress >= 0.5 && !fixedUIHasTriggered.current) {
+              fixedUIHasTriggered.current = true;
+              // Trigger FixedUI fade-in
+              triggerFadeInAnimation();
+            }
+          },
+        }),
+      );
 
-      gsap.fromTo(modelRef.current.rotation, FLY_IN_FROM.rotation, {
-        x: 0,
-        y: INIT_ROTATION,
-        z: 0,
-        ease: INTRO.flyInEase,
-        duration: INTRO.flyInSeconds,
-        delay: INTRO.flyInDelaySeconds,
-        onComplete: () => {
-          autoSwingRef.current = true;
-        },
-      });
+      playOnVisibleTime(
+        gsap.fromTo(modelRef.current.rotation, FLY_IN_FROM.rotation, {
+          x: 0,
+          y: INIT_ROTATION,
+          z: 0,
+          ease: INTRO.flyInEase,
+          duration: INTRO.flyInSeconds,
+          delay: INTRO.flyInDelaySeconds,
+          onComplete: () => {
+            markIntro('intro_fly_in_end');
+            autoSwingRef.current = true;
+          },
+        }),
+      );
     },
     { scope: modelRef, dependencies: [globalLoaded] },
   );
@@ -293,22 +301,26 @@ function PhoneDragonModel(props: {}) {
     const nav = document.querySelector('#mobile-nav');
     // As on the original: both fade in together, each INTRO.uiFadeSeconds.phone with GSAP's default ease.
     const uiFade = shouldSkipIntro() ? DURATION.instant : INTRO.uiFadeSeconds.phone;
-    if (nav) gsap.fromTo(nav, { opacity: 0 }, { opacity: 1, duration: uiFade, ease: INTRO.defaultEase });
+    // On the visible-time clock, as the fly-in that triggers them (src/motion/visibleClock.ts).
+    if (nav) playOnVisibleTime(gsap.fromTo(nav, { opacity: 0 }, { opacity: 1, duration: uiFade, ease: INTRO.defaultEase }));
     if (element)
-      gsap.fromTo(
-        element,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: uiFade,
-          ease: INTRO.defaultEase,
-          // Above the canvas while it fades, so START takes a press from its first frame (FIXED_UI_REVEAL).
-          onStart: FIXED_UI_REVEAL.onStart,
-          onComplete: () => {
-            FIXED_UI_REVEAL.clear(element);
-            setFadeInAnimCompleted(true);
+      playOnVisibleTime(
+        gsap.fromTo(
+          element,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: uiFade,
+            ease: INTRO.defaultEase,
+            // Above the canvas while it fades, so START takes a press from its first frame (FIXED_UI_REVEAL).
+            onStart: FIXED_UI_REVEAL.onStart,
+            onComplete: () => {
+              FIXED_UI_REVEAL.clear(element);
+              markIntro('intro_ui_shown');
+              setFadeInAnimCompleted(true);
+            },
           },
-        },
+        ),
       );
   });
 
@@ -372,34 +384,39 @@ function PhoneDragonModel(props: {}) {
         return;
       }
 
-      gsap.fromTo(modelRef.current.position, FLY_IN_FROM.position, {
-        x: 0,
-        y: 0,
-        z: 0,
-        ease: INTRO.flyInEase,
-        duration: INTRO.flyInSeconds,
-        delay: INTRO.flyInDelaySeconds,
-        onUpdate: function () {
-          const progress = this.progress();
-          if (progress >= 0.85 && !fixedUIHasTriggered.current) {
-            fixedUIHasTriggered.current = true;
-            // Trigger FixedUI fade-in
-            triggerFadeInAnimation();
-          }
-        },
-      });
+      playOnVisibleTime(
+        gsap.fromTo(modelRef.current.position, FLY_IN_FROM.position, {
+          x: 0,
+          y: 0,
+          z: 0,
+          ease: INTRO.flyInEase,
+          duration: INTRO.flyInSeconds,
+          delay: INTRO.flyInDelaySeconds,
+          onUpdate: function () {
+            const progress = this.progress();
+            if (progress >= 0.85 && !fixedUIHasTriggered.current) {
+              fixedUIHasTriggered.current = true;
+              // Trigger FixedUI fade-in
+              triggerFadeInAnimation();
+            }
+          },
+        }),
+      );
 
-      gsap.fromTo(modelRef.current.rotation, FLY_IN_FROM.rotation, {
-        x: 0,
-        y: InitRotation,
-        z: 0,
-        ease: INTRO.flyInEase,
-        duration: INTRO.flyInSeconds,
-        delay: INTRO.flyInDelaySeconds,
-        onComplete: () => {
-          autoSwingRef.current = true;
-        },
-      });
+      playOnVisibleTime(
+        gsap.fromTo(modelRef.current.rotation, FLY_IN_FROM.rotation, {
+          x: 0,
+          y: InitRotation,
+          z: 0,
+          ease: INTRO.flyInEase,
+          duration: INTRO.flyInSeconds,
+          delay: INTRO.flyInDelaySeconds,
+          onComplete: () => {
+            markIntro('intro_fly_in_end');
+            autoSwingRef.current = true;
+          },
+        }),
+      );
     },
     { scope: modelRef, dependencies: [globalLoaded] },
   );

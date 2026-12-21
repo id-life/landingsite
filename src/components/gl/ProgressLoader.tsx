@@ -20,6 +20,7 @@ import { INTRO } from '@/components/gl/model/vision/intro';
 import { PHONE_TREE_QUERY } from '@/styles/device-classes';
 import { LOADER_CREEP, loaderStepSeconds } from '@/motion/original';
 import { setVisibleTimeout } from '@/utils/visible-timeout';
+import { playOnVisibleTime } from '@/motion/visibleClock';
 
 const LOADER_TIMEOUT_MS = 15000;
 // While the hero is still loading the bar stops short of full; it fills when the scene is ready.
@@ -155,25 +156,19 @@ export const OuterLoader = memo(function OuterLoader() {
     // that has its own readiness (the Digital Twin: its avatar's first frames, drawn behind the loader), the hero's AND
     // that section's. Then his fill, fade and intro run exactly as on every other address. No limit here: the loader's
     // own fail-open (LOADER_TIMEOUT_MS) covers a load that never ends.
+    // The fill and fade run on the visible-time clock (src/motion/visibleClock.ts), counted from here: once the landing
+    // section is ready too, when the bar actually starts to fill.
     const landing = landingReadiness();
-    const fill = () => loaderRef.current?.animateTo(100, INTRO.loaderFillSeconds, leave);
+    const fill = () => loaderRef.current?.exit(finish);
     if (landing) void landing.then(fill);
     else fill();
-    function leave() {
-      const finish = () => {
-        // A fail-open while the loader was leaving has already taken it away (and reported it).
-        if (!showRef.current) return;
-        reportLoaderExit({ failOpen: false });
-        setIsLoadingUI(true);
-        setGlobalLoaded(true);
-        setShow(false);
-      };
-      const logo = loaderRef.current?.logo;
-      if (!logo) {
-        finish();
-        return;
-      }
-      gsap.to(logo, { opacity: 0, duration: INTRO.loaderFadeSeconds, ease: INTRO.defaultEase, onComplete: finish });
+    function finish() {
+      // A fail-open while the loader was leaving has already taken it away (and reported it).
+      if (!showRef.current) return;
+      reportLoaderExit({ failOpen: false });
+      setIsLoadingUI(true);
+      setGlobalLoaded(true);
+      setShow(false);
     }
   }, [heroReady, setGlobalLoaded, setIsLoadingUI, show]);
 
@@ -197,6 +192,12 @@ type ProgressLoaderHandle = {
   logo: SVGSVGElement | null;
   /** Move the bar to `value` percent; never backwards. */
   animateTo: (value: number, duration: number, onComplete?: () => void) => void;
+  /**
+   * The exit, as on the original: the bar fills to the end (INTRO.loaderFillSeconds, linear), then the logo fades out
+   * (INTRO.loaderFadeSeconds) over the still opaque background; then `onDone`. Played on the visible-time clock, so a
+   * device whose every frame is slow still leaves the loader in about 0.8 s of the time it is looked at.
+   */
+  exit: (onDone: () => void) => void;
 };
 
 /**
@@ -209,6 +210,7 @@ const ProgressLoader = forwardRef<ProgressLoaderHandle>((_, ref) => {
   const greyStopRef = useRef<SVGStopElement>(null);
   const shown = useRef({ value: 0 });
   const tween = useRef<gsap.core.Tween | null>(null);
+  const exitRef = useRef<{ timeline: gsap.core.Timeline; stop: () => void } | null>(null);
 
   useImperativeHandle(ref, () => ({
     get logo() {
@@ -228,9 +230,36 @@ const ProgressLoader = forwardRef<ProgressLoaderHandle>((_, ref) => {
         onComplete,
       });
     },
+    exit(onDone) {
+      if (exitRef.current) return;
+      tween.current?.kill();
+      const paint = () => {
+        const offset = `${shown.current.value.toFixed(2)}%`;
+        redStopRef.current?.setAttribute('offset', offset);
+        greyStopRef.current?.setAttribute('offset', offset);
+      };
+      const timeline = gsap.timeline({ paused: true, onComplete: onDone });
+      timeline.to(shown.current, {
+        value: Math.max(shown.current.value, 100),
+        duration: INTRO.loaderFillSeconds,
+        ease: EASE.linear,
+        onUpdate: paint,
+      });
+      if (logoRef.current)
+        timeline.to(logoRef.current, { opacity: 0, duration: INTRO.loaderFadeSeconds, ease: INTRO.defaultEase });
+      exitRef.current = { timeline, stop: playOnVisibleTime(timeline) };
+    },
   }));
 
-  useEffect(() => () => void tween.current?.kill(), []);
+  useEffect(
+    () => () => {
+      tween.current?.kill();
+      // Unmounted while leaving (a fail-open took the loader away): nothing of the exit may run on.
+      exitRef.current?.stop();
+      exitRef.current?.timeline.kill();
+    },
+    [],
+  );
   // The server's copy of this loader (ServerLoader) stands until this one is in the document; it leaves in the same
   // commit, before the browser paints, so the screen never shows neither and the two are the same picture.
   const handOver = useSetAtom(serverLoaderHandedOverAtom);

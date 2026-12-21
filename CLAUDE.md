@@ -201,6 +201,12 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`useLogoTextures`). Spectrum's institution logos are lossless WebP at their PNG's own pixel size (drawn in the layout
   unit, they grow with the window), made from the PNGs beside them by `scripts/build-sponsor-logos.mjs`; add or change
   a logo there, not by hand.
+- **Entering on a slow device.** The loader's fill and fade and the intro after it (fly-in, wordmark, nav and fixed
+  controls) run on `playOnVisibleTime` (`src/motion/visibleClock.ts`): a paused animation moved by GSAP's own step on
+  ordinary ticks (a normal device sees exactly GSAP's motion), and by real elapsed time only where every tick is slower
+  than GSAP's 500 ms lag threshold, which otherwise counts each as 33 ms (the 0.8 s exit took ~14 s and hit the 15 s
+  limit; the nav took a minute). Hidden and paused time never counts. GSAP's global lagSmoothing stays as it is; do
+  not turn it off. The intro's ends are User Timing marks (`intro_fly_in_end`, `intro_ui_shown`).
 - **Motion tokens** (MOT-08, `src/motion/tokens.ts`): every duration, ease, stagger and distance. GSAP gets the eases
   under their token names and `gsap.defaults` from `src/motion/gsap.ts` (imported by `gsap-plugins.ts`); CSS gets
   `--dur-*` / `--ease-*` (Tailwind `duration-<token>`, `ease-token-<name>`); motion gets `MOTION.*` (`presets.ts`).
