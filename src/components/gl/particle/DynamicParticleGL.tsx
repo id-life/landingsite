@@ -1,6 +1,6 @@
 import { ParticleCanvas } from './ParticleCanvas';
 import { useMemo } from 'react';
-import { BLACK, Particle } from './particle-stuct';
+import { BLACK, Particle, type ParticleConfig } from './particle-stuct';
 import { loadParticlePoints, loadStencilPixels, ParticlePoints, samplePixels } from './particle-points';
 import { isReducedMotion } from '@/motion/preference';
 import { particlePhoneBudget } from './particle-device';
@@ -71,6 +71,14 @@ const DynamicParticleGL = ({
       // is now scaled down to fit it, about its own middle. The dots keep their size, so a logo scaled by k keeps one
       // point in 1/k² of its points: the same density of dots as the logos that fit.
       const TILE_MARGIN = 6;
+      // A wordmark (RenewalBio, DOMAYN, EONARK: one line of letters, 20 to 25 px high in a tile) cannot be read in
+      // the usual dots: 4 px each, wandering several px about their places, they are as large as the letters' strokes
+      // (owner, 2026-12-22: the particles' letters cannot be made out; they could not on the original either, at
+      // twice the size). A logo drawn under FINE_BELOW px in either direction is drawn fine: every point kept, dots
+      // of 2 px, held close to their places.
+      const FINE_BELOW = 60;
+      const USUAL: ParticleConfig = { closeEnoughTarget: 100, speed: 3, particleSize: 4, mouseSize: 50, scaleRatio: 1 };
+      const FINE: ParticleConfig = { ...USUAL, closeEnoughTarget: 40, particleSize: 2, wander: 0.1 };
       const boxes = new WeakMap<ParticlePoints, { x: number; y: number; width: number; height: number }>();
       const boxOf = (points: ParticlePoints) => {
         let box = boxes.get(points);
@@ -159,7 +167,8 @@ const DynamicParticleGL = ({
         // Phone: the logo fitted to its tile (above). The laptop's one logo is laid out as it always was.
         const fit = IS_MOBILE ? tileFit(points) : null;
         const box = fit ? boxOf(points) : null;
-        const kept = fit && fit.scale < 1 ? fit.scale * fit.scale : 1;
+        const fine = !!fit && !!box && Math.min(box.width, box.height) * fit.scale < FINE_BELOW;
+        const kept = fit && fit.scale < 1 && !fine ? fit.scale * fit.scale : 1;
         shown = fit ? { idx, ...fit } : null;
 
         // Create an array of indexes from particle array.
@@ -187,6 +196,7 @@ const DynamicParticleGL = ({
             allParticles.push(newParticle);
           }
           if (fit && box) {
+            newParticle.config = fine ? FINE : USUAL;
             newParticle.targetX = instance.width / 2 + (x - box.x) * fit.scale;
             newParticle.targetY = instance.height / 2 + (y - box.y) * fit.scale;
           } else {
