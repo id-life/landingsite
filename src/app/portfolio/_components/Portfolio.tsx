@@ -429,9 +429,10 @@ function PhonePortfolio() {
             </div>
           ))}
         </div>
-        {/* Under 360 px wide the chip sits 12 px from the edge (and is 6.375 units wide, Contact), so it never meets the
-            centred section arrows, which begin 114 px from the left at 320 px (RWD-11). */}
-        <div className="page2-contact fixed bottom-6 left-5 z-10 [@media(max-width:359.98px)]:left-3">
+        {/* Under 390 px wide the chip sits 12 px from the edge (and under 360 px is 6.375 units wide, Contact), so it
+            never meets the centred section arrows, which begin 114 px from the left at 320 px (RWD-11) and 134 px at
+            360 px, where the chip at 20 px ended on the arrow's edge. */}
+        <div className="page2-contact fixed bottom-6 left-5 z-10 [@media(max-width:389.98px)]:left-3">
           <Contact onCopy={handleCopy} />
         </div>
       </div>
