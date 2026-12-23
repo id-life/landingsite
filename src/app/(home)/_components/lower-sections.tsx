@@ -25,7 +25,7 @@ export const lowerSections = () => loaded;
  * requests it again, as HomeEntry's chunks do.
  */
 export function loadLowerSections(): Promise<Lower> {
-  return (pending ??= retryImport(() => import('./LowerSections')).then(
+  return (pending ??= retryImport(() => import(/* webpackChunkName: "deck-lower" */ './LowerSections')).then(
     (chunk) => {
       loaded = chunk.LOWER_SECTIONS;
       emit();
@@ -96,7 +96,16 @@ function firstCommitHoldsLower(deck: Deck) {
 
 /** Requests the lower sections with the deck's other chunks when the deck's first commit holds them (HomeEntry). */
 export function loadFirstCommitCode(deck: Deck) {
-  if (firstCommitHoldsLower(deck)) void loadLowerSections().catch(() => {});
+  void firstCommitCode(deck)?.catch(() => {});
+}
+
+/**
+ * The lower sections' request when the deck's first commit holds them and they have not arrived yet; null when the
+ * commit needs nothing more from here.
+ */
+export function firstCommitCode(deck: Deck): Promise<unknown> | null {
+  if (loaded || !firstCommitHoldsLower(deck)) return null;
+  return loadLowerSections();
 }
 
 /**

@@ -82,6 +82,15 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   static. Never let a part suspend HomeEntry's boundary after its first commit (the fallback would take the canvas
   away); a part that only a turned window can miss waits in its own boundary, so it must be fixed or a portal, never
   part of `#content`'s layout.
+  **Deck code from the head (PERF, phase 2).** On a laptop screen the laptop deck's code (the `deck-canvas`, `deck-home`,
+  `deck-desktop-parts`, `deck-lower` chunk groups, named by webpackChunkName comments) is preloaded from the HTML's head
+  with the laptop tree's media query, at low priority: `scripts/deck-chunks-plugin.mjs` writes the build's file list to
+  `.next/deck-chunks.json` and `HeroPreloads` reads it (shipped with the experience routes by
+  `outputFileTracingIncludes`; no list, as under `next dev`, means no such preloads). HomeEntry also asks for the same
+  code when its module runs, and renders its Suspense boundary only once the first commit's code has all arrived, so
+  the boundary never shows its fallback and React 19's 300 ms reveal hold never applies. The two belong together: the
+  preloads alone made a 10 Mbps first visit 0.12 s slower (they took bandwidth from React's own scripts, which then met
+  the hold). Phones request none of it.
   **Hero-first phone deck.** The lower sections (Insights to Connect, with Connect's `ContactPanel`) are one chunk,
   `(home)/_components/LowerSections.tsx`, drawn in place through `DeckSection` (`deck-sections.tsx`; when each mounts:
   `src/motion/deckSections.ts`); Mission, Portfolio and the `SubscribeSheet` (5c) stay in Home. `DeckSectionsGate`
