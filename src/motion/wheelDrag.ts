@@ -22,8 +22,9 @@
  * - Every gesture is a step. A second swipe while the first step was still settling was taken for more of the same
  *   step and did nothing. A gesture begins after a pause, on a turn, or when the stream's sizes rise again after having
  *   faded (readPush: fingers pushing again while the last swipe's momentum still runs). A new gesture in the step's
- *   direction ends that step where it is and begins the next from there (a chained step: its progress starts below 0,
- *   at the way still to go to the section it starts from); one against it takes the step back with the fingers.
+ *   direction, once that step has got chainFrom of its way, ends it where it is and begins the next from there (a
+ *   chained step: its progress starts below 0, at the way still to go to the section it starts from); earlier, it takes
+ *   the same step up, as does one against it, which takes the step back with the fingers.
  * - A light touch that went back can be taken up again by the same gesture.
  *
  * This file is the arithmetic (unit-tested); src/hooks/anim/useDesktopSections.ts feeds it the wheel.
@@ -63,6 +64,16 @@ export const WHEEL_DRAG = {
    * its first 200 ms: taken to the end by the fingers, the view shot through the section in 0.6 s.
    */
   followMax: 0.8,
+  /**
+   * How far a step must have got for a new gesture in its direction to begin the next one. Before that the gesture
+   * takes the same step up: a swipe that starts with a small move and a pause, or slows and pushes again in one touch,
+   * reads as two gestures and went two sections (owner, 2026-12-23: "now and then one swipe turns two pages").
+   */
+  chainFrom: 0.6,
+  /** ... and how long it must have been under way (ms): two swipes of a hand are further apart than this. */
+  chainAfterMs: 450,
+  /** Travel against the stream before it counts as a turn: a stray event the other way is not a gesture. */
+  turnPx: 8,
   /** A new push inside a stream: its sizes have faded to pushFaded of their peak, then rise for pushEvents events. */
   pushFaded: 0.4,
   pushRise: 2,

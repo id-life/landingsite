@@ -197,6 +197,10 @@ type WheelDrag = {
   to: number;
   /** Following the fingers, or let go and on its way: to the section it goes to ('arriving') or back ('returning'). */
   state: () => 'following' | 'arriving' | 'returning';
+  /** How far it has got: 0 at the section it leaves, 1 at the one it goes to. */
+  progress: () => number;
+  /** When its first wheel event came (the events' own clock), or null before it. */
+  began: () => number | null;
   /** One wheel event of gesture `gesture`. */
   feed: (delta: number, at: number, gesture: number) => void;
   /** The step ends here and now, as arrived, wherever the view is: a chained step begins from there. */
@@ -255,6 +259,7 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
   /** The travel when the fingers took the step up, the gesture that did, and the fastest it has been since. */
   let grabTravel = 0;
   let grabGesture: number | null = null;
+  let beganAt: number | null = null;
   let peak = 0;
   let speedSign = 0;
   /** A light touch went back: the gesture that made it may take the step up again. */
@@ -318,6 +323,8 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
     direction: to >= from ? 1 : -1,
     to,
     state: () => (following ? 'following' : heading ? 'arriving' : 'returning'),
+    progress: () => step.progress,
+    began: () => beganAt,
     feed(delta, at, gesture) {
       if (ended) return;
       if (!following) {
@@ -327,6 +334,7 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
         grab(at, gesture);
       }
       grabGesture ??= gesture;
+      beganAt ??= at;
       travel = Math.max(Math.min(0, lead) * WHEEL_DRAG.full, travel + delta);
       // Taken back to where the step starts: it ends there, on the section's rest (never past it, between two sections).
       const back = delta < 0 && grabTravel > 0 && travel <= 0;
@@ -594,6 +602,7 @@ export function useDesktopSections(enabled = true) {
     // Gestures are counted: a step knows the one that began it, and the one that last took it up.
     let gesture = 0;
     let stepGesture = -1;
+    let turned = 0;
     const pushes = newPushReader();
     const onWheel = (event: WheelEvent) => {
       if (event.defaultPrevented || event.ctrlKey) return; // ctrl + wheel is a trackpad pinch (zoom)
@@ -605,9 +614,20 @@ export function useDesktopSections(enabled = true) {
       // reach the handler in bursts with long gaps that are not in the gesture.
       const now = event.timeStamp;
       const pixels = wheelPixels(event.deltaY, event.deltaMode, window.innerHeight);
+      // A stray event against a running stream (fingers lifting, the end of a momentum) is not a turn: a turn has
+      // WHEEL_DRAG.turnPx of travel.
+      const paused = now - lastWheelAt >= GESTURE_GAP_MS;
+      if (!paused && gestureSign !== 0 && sign !== gestureSign) {
+        turned += Math.abs(pixels);
+        if (turned < WHEEL_DRAG.turnPx) {
+          if (activeDrag || consumed) event.preventDefault();
+          return;
+        }
+      }
+      turned = 0;
       // A gesture begins after a pause, on a turn, or when fingers push again inside a stream that never paused
       // (the last swipe's momentum still running).
-      const fresh = now - lastWheelAt >= GESTURE_GAP_MS || sign !== gestureSign;
+      const fresh = paused || sign !== gestureSign;
       const begins = readPush(pushes, Math.abs(pixels), fresh) || fresh;
       if (begins) {
         gesture += 1;
@@ -618,11 +638,14 @@ export function useDesktopSections(enabled = true) {
       lastWheelAt = now;
       gestureSign = sign;
       const drag = activeDrag;
-      // A new gesture in the direction of a step that has been let go and is arriving: that step ends where it is and
-      // this gesture begins the next one from there (below). Anything else belongs to the step under way.
+      // A new gesture in the direction of a step that has been let go and has nearly arrived: that step ends where it
+      // is and this gesture begins the next one from there (below). Anything else belongs to the step under way: a
+      // gesture that comes earlier takes the same step up (a swipe begun with a small move and a pause is one swipe).
       const chains =
         drag !== null &&
         drag.state() === 'arriving' &&
+        drag.progress() >= WHEEL_DRAG.chainFrom &&
+        now - (drag.began() ?? now) >= WHEEL_DRAG.chainAfterMs &&
         gesture !== stepGesture &&
         sign === drag.direction &&
         drag.to + sign >= 0 &&

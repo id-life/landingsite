@@ -161,8 +161,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   during the last swipe's momentum; a wheel step follows the fingers (owner, 2026-12-23): the gesture's travel is the
   step's progress, 900 px from one rest to the next, put through the page's own scroll so the smoother trails it with
   its 0.8 s lag, and once the swipe slows it settles on the next section from the speed it has, not following the
-  momentum to a stand (`src/motion/wheelDrag.ts`); a new gesture during a step's settle ends that step where it is and
-  begins the next from there (a chained step, `standingOn`), one against it takes the step back with the fingers; a
+  momentum to a stand (`src/motion/wheelDrag.ts`); a new gesture in the direction of a step that is settling and has nearly
+  arrived (`chainFrom`, `chainAfterMs`) ends that step where it is and begins the next from there (a chained step,
+  `standingOn`); earlier it takes the same step up, so a hesitant swipe is one step; one against it takes the step back
+  with the fingers; a
   stretch of the way with nothing on screen, between Spectrum and Presence, takes a tenth of its length of the travel
   (`BLANK_BELOW`, `pathShare`); other
   neighbour steps tween the smoother's `scrollTop`
