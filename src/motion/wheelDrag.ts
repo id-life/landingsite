@@ -34,6 +34,8 @@ export const WHEEL_DRAG = {
   settleEase: 'power2.out',
   /** Wheel events at or under this count before the gesture ends are a mouse wheel's notch, not a swipe. */
   notchEvents: 2,
+  /** The share of its scroll length that a stretch with nothing on screen takes of the step (pathShare). */
+  blankPace: 0.1,
 } as const;
 
 /** A wheel event's travel in px, whatever unit the browser reports it in (Firefox reports lines for a mouse wheel). */
@@ -46,6 +48,34 @@ export function wheelPixels(deltaY: number, deltaMode: number, pageHeight: numbe
 /** The step's progress (0 at the section left, 1 at the one entered) for the travel so far. */
 export function dragProgress(travel: number) {
   return Math.min(1, Math.max(0, travel / WHEEL_DRAG.full));
+}
+
+/**
+ * A stretch of the step's path, as shares of its scroll distance (0 at the start, 1 at the end), on which the screen
+ * shows nothing: between Spectrum and Presence the first has scrolled off and the map has not begun to fade in, over
+ * about a quarter of the way (650 px at 1440x900). The original's wheel step crossed it at the middle of its
+ * ease-in-out, in about a quarter of a second; a swipe that follows the fingers ended on it, and the visitor looked at
+ * an empty screen until the settle moved on ("a black screen, then the map": owner, 2026-12-23).
+ */
+export type BlankStretch = { from: number; to: number };
+
+/**
+ * Where on its path (a share of the scroll distance) the step is for its progress. Without a blank stretch that is the
+ * progress itself. With one, the stretch takes only WHEEL_DRAG.blankPace of its length of the progress, and the rest
+ * of the path takes the progress it gives up, evenly: the fingers' travel goes to what can be seen, and the empty
+ * stretch is crossed between two wheel events (the smoother's glide still carries the view over it).
+ */
+export function pathShare(progress: number, blank: BlankStretch | null) {
+  const p = Math.min(1, Math.max(0, progress));
+  if (!blank) return p;
+  const from = Math.min(1, Math.max(0, Math.min(blank.from, blank.to)));
+  const to = Math.min(1, Math.max(0, Math.max(blank.from, blank.to)));
+  const crossing = (to - from) * WHEEL_DRAG.blankPace;
+  if (to <= from) return p;
+  const at = p * (1 - (to - from) + crossing);
+  if (at <= from) return at;
+  if (at <= from + crossing) return from + (at - from) / WHEEL_DRAG.blankPace;
+  return to + (at - from - crossing);
 }
 
 /** One wheel event as the drag kept it: when it came (ms) and the travel after it. */

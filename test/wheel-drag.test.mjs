@@ -1,7 +1,7 @@
 // The laptop deck's wheel step follows the fingers (src/motion/wheelDrag.ts): travel is progress, a released swipe
 // carries on from the fingers' speed, a light touch goes back, a mouse wheel's notch takes most of the original length.
 import { describe, expect, test } from 'vitest';
-import { commits, dragProgress, releaseVelocity, settleSeconds, WHEEL_DRAG, wheelPixels } from '@/motion/wheelDrag';
+import { commits, dragProgress, pathShare, releaseVelocity, settleSeconds, WHEEL_DRAG, wheelPixels } from '@/motion/wheelDrag';
 
 describe('the wheel step as a drag', () => {
   test('travel is progress, whatever the scroll distance between two sections', () => {
@@ -54,5 +54,45 @@ describe('the wheel step as a drag', () => {
 
   test('nearly there still settles, never in less than the shortest', () => {
     expect(settleSeconds(0.98, 0.5, 2, 40)).toBe(WHEEL_DRAG.settleMin);
+  });
+
+  test('without an empty stretch the path is the progress', () => {
+    for (const p of [0, 0.25, 0.5, 1]) expect(pathShare(p, null)).toBe(p);
+    expect(pathShare(-1, null)).toBe(0);
+    expect(pathShare(2, null)).toBe(1);
+    // A stretch with no length changes nothing.
+    expect(pathShare(0.4, { from: 0.5, to: 0.5 })).toBe(0.4);
+  });
+
+  test('an empty stretch takes a tenth of its length of the travel; what can be seen takes the rest, evenly', () => {
+    // Spectrum to Presence at 1440x900: nothing on screen from 0.44 to 0.71 of the way.
+    const blank = { from: 0.44, to: 0.71 };
+    expect(pathShare(0, blank)).toBe(0);
+    expect(pathShare(1, blank)).toBeCloseTo(1, 10);
+    // It never goes back, and has no jump.
+    let last = 0;
+    for (let i = 1; i <= 1000; i += 1) {
+      const at = pathShare(i / 1000, blank);
+      expect(at).toBeGreaterThanOrEqual(last);
+      expect(at - last).toBeLessThan(0.015);
+      last = at;
+    }
+    // The progress spent on the stretch: a tenth of what it took.
+    const spent = (share) => {
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 60; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (pathShare(mid, blank) < share) lo = mid;
+        else hi = mid;
+      }
+      return hi;
+    };
+    const visible = 1 - 0.27 + 0.27 * WHEEL_DRAG.blankPace;
+    expect(spent(0.71) - spent(0.44)).toBeCloseTo((0.27 * WHEEL_DRAG.blankPace) / visible, 6);
+    // A swipe that used to end in the middle of it (0.55 of the way) now ends with Spectrum still leaving.
+    expect(pathShare(0.55, blank)).toBeLessThan(0.44);
+    // The same on the way back, where the stretch is given from its far end.
+    expect(pathShare(0.3, { from: 0.56, to: 0.29 })).toBeCloseTo(pathShare(0.3, { from: 0.29, to: 0.56 }), 10);
   });
 });

@@ -25,10 +25,12 @@ import { SECTIONS } from '@/motion/original';
 import {
   commits,
   dragProgress,
+  pathShare,
   releaseVelocity,
   settleSeconds,
   WHEEL_DRAG,
   wheelPixels,
+  type BlankStretch,
   type DragSample,
 } from '@/motion/wheelDrag';
 import { coverHoldFor } from '@/motion/coverHold';
@@ -188,9 +190,36 @@ let followingDrag: WheelDrag | null = null;
 /** The drag a step has just started (read through a call: the step sets it from inside the controller). */
 const startedDrag = () => followingDrag;
 
+/**
+ * The scroll positions between which the screen shows nothing, on the way from a section to the one below it (the same
+ * stretch on the way back). Only Spectrum has one: its page scrolls off after its pin, and the map below starts to
+ * fade in only once its own page is pinned, so from the moment Spectrum's last band has left the top of the window to
+ * the start of Presence's pin the screen is its background alone. Read from the layout, not as numbers: the band's
+ * place and both pins move with the window.
+ */
+const BLANK_BELOW: Partial<Record<SectionId, () => [number, number] | null>> = {
+  spectrum_page: () => {
+    const leaving = ScrollTrigger.getById('spectrum-trigger');
+    const entering = ScrollTrigger.getById('engagement-scroll-trigger');
+    const page = document.getElementById('spectrum_page');
+    const last = page?.querySelector('.spectrum-fund');
+    if (!leaving || !entering || !page || !last) return null;
+    const gone = leaving.end + (last.getBoundingClientRect().bottom - page.getBoundingClientRect().top);
+    return entering.start > gone ? [gone, entering.start] : null;
+  },
+};
+
+/** That stretch as shares of a step's path from `start` to `end` (wheelDrag's pathShare), or null when there is none. */
+function blankOn(from: number, to: number, start: number, end: number): BlankStretch | null {
+  const span = Math.abs(to - from) === 1 ? BLANK_BELOW[NAV_LIST[Math.min(from, to)].id as SectionId]?.() : null;
+  if (!span || end === start) return null;
+  return { from: (span[0] - start) / (end - start), to: (span[1] - start) / (end - start) };
+}
+
 /** A wheel step that follows the fingers, then settles (src/motion/wheelDrag.ts says why and how). */
 function wheelDragMove(to: number, from: number, end: number): RunningMove {
   let path: StepPath = { start: null, end, leftRest: restOf(from) };
+  let blank: BlankStretch | null = null;
   const step = { progress: 0 };
   const stepSeconds = Math.max(to, from) >= TWIN ? 3 : 2;
   const samples: DragSample[] = [];
@@ -204,8 +233,10 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
     onReverseComplete: null,
   };
   // The page's own scroll, so the smoother trails it with its lag: the damping.
+  const placeOf = () => (path.start === null ? null : path.start + (path.end - path.start) * pathShare(step.progress, blank));
   const place = () => {
-    if (path.start !== null) window.scrollTo(0, path.start + (path.end - path.start) * step.progress);
+    const y = placeOf();
+    if (y !== null) window.scrollTo(0, y);
   };
   const stopFollowing = () => {
     following = false;
@@ -252,6 +283,7 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
     transition: {
       play: () => {
         path.start = window.scrollY;
+        blank = blankOn(from, to, path.start, path.end);
         following = true;
         followingDrag = drag;
         releaseTimer = setTimeout(release, WHEEL_DRAG.releaseMs);
@@ -272,9 +304,9 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
       const left = restOf(from);
       const landing = restOf(to);
       if (left === null || landing === null) return;
-      const relaid = relayStepPath(path, { left, to: landing }, step.progress, AT_REST_PX);
-      path = relaid.path;
-      jumpAfterRefresh(relaid.y);
+      path = relayStepPath(path, { left, to: landing }, step.progress, AT_REST_PX).path;
+      blank = path.start === null ? null : blankOn(from, to, path.start, path.end);
+      jumpAfterRefresh(placeOf() ?? left);
     },
   };
 }

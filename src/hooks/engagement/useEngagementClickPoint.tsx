@@ -11,6 +11,7 @@ import { useThrottle } from '../useThrottle';
 import { useCallback } from 'react';
 import { slugId, track } from '@/lib/analytics/track';
 import { MAP_BOOK_DOTS, MAP_SPONSOR_DOTS, WORLD_MAP_DOTS } from '@/constants/engagement';
+import { hoverByVisitor } from '@/motion/visitorHover';
 
 export type EngagementClickPointType = 'meeting' | 'book' | 'sponsor';
 
@@ -91,22 +92,25 @@ export function useEngagementClickPoint(needTrack = true) {
   const handleMouseEnterCallback = useCallback(
     (e: React.MouseEvent, index: number, type: EngagementClickPointType) => {
       e.stopPropagation();
-      if (type === 'meeting') {
-        setActiveMeetingDot(index);
-        setActiveBookDot(null);
-        setActiveSponsorDot(null);
-        trackEngagementEvent(type, index, 'hover');
-      } else if (type === 'book') {
-        setActiveBookDot(index);
-        setActiveMeetingDot(null);
-        setActiveSponsorDot(null);
-        trackEngagementEvent(type, index, 'hover');
-      } else if (type === 'sponsor') {
-        setActiveSponsorDot(index);
-        setActiveMeetingDot(null);
-        setActiveBookDot(null);
-        trackEngagementEvent(type, index, 'hover');
-      }
+      // Only a hover the visitor made opens a card, not the map sliding in under a resting pointer (visitorHover).
+      hoverByVisitor(e.currentTarget as Element, () => {
+        if (type === 'meeting') {
+          setActiveMeetingDot(index);
+          setActiveBookDot(null);
+          setActiveSponsorDot(null);
+          trackEngagementEvent(type, index, 'hover');
+        } else if (type === 'book') {
+          setActiveBookDot(index);
+          setActiveMeetingDot(null);
+          setActiveSponsorDot(null);
+          trackEngagementEvent(type, index, 'hover');
+        } else if (type === 'sponsor') {
+          setActiveSponsorDot(index);
+          setActiveMeetingDot(null);
+          setActiveBookDot(null);
+          trackEngagementEvent(type, index, 'hover');
+        }
+      });
     },
     [setActiveMeetingDot, setActiveBookDot, setActiveSponsorDot, trackEngagementEvent],
   );

@@ -134,6 +134,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   photo, cover and logo each card opens with (about 1.4 MB) on the visitor's first move off the hero, the strips' other
   photos at Insights; later on a 3G link, less with Save-Data. The cards' clips are not fetched ahead (owner, 2026-12-23, on the site's visit statistics): a card shows its cover at once and its clip when loaded, as on the original. A section change holds the queue for 1 s, so the section being entered gets the link first. Card photos are not `loading="lazy"` (a cached photo waited for layout, so a second
   hover drew a blank card). A visit that stays on the hero pays nothing, and one that never nears the map only the first stage; keep it that way.
+  A map card opens only on a hover the visitor made (`src/motion/visitorHover.ts`): while the view moves, a point that
+  comes to lie under a resting pointer waits for the pointer's own next move (its card's photo strip keeps the wheel, so
+  a card opened by the page itself left the next swipes without effect).
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
   tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
   `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).
@@ -156,7 +159,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   desktop deck in `src/hooks/anim/useDesktopSections.ts` (wheel, keys, tablet touch; one gesture = one step, re-armed
   after 200 ms of wheel silence; a wheel step follows the fingers (owner, 2026-12-23): the gesture's travel is the
   step's progress, 900 px from one rest to the next, put through the page's own scroll so the smoother trails it with
-  its 0.8 s lag, and on release it settles on the next section from the speed it had (`src/motion/wheelDrag.ts`); other
+  its 0.8 s lag, and on release it settles on the next section from the speed it had (`src/motion/wheelDrag.ts`); a
+  stretch of the way with nothing on screen, between Spectrum and Presence, takes a tenth of its length of the travel
+  (`BLANK_BELOW`, `pathShare`); other
   neighbour steps tween the smoother's `scrollTop`
   for `DURATION.section` (a key or swipe into Connect then glides the camera path for his 3 s at an even speed); far
   jumps fade a cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
