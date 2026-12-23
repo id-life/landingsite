@@ -20,6 +20,7 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 import type { AudioDataItem } from '@/apis/types';
 import { firstClickStarts, isOnMedia, otherSoundInPage, startAtLoad } from '@/hooks/audio/firstClick';
 import { NAV_LIST } from '@/components/nav/nav';
+import { isSectionMoving } from '@/motion/sectionController';
 import { controlShowsPause } from '@/hooks/audio/controlState';
 
 // Created on first use, not at import: an AudioContext made before any user gesture starts
@@ -38,6 +39,8 @@ function getAnalyser() {
   return sharedAnalyser;
 }
 const approxVisualisationUpdateFrequency = 5;
+/** The next track's download starts this long before the current one ends at the latest, whatever the deck is doing. */
+const NEXT_TRACK_LATEST_S = 8;
 
 // Play pressed before the player list has arrived (it is fetched only on intent). iOS lets a media element play
 // later, outside the gesture, only if play() or load() ran on it inside a gesture, so the element is created and
@@ -302,7 +305,11 @@ export default function useCurrentAudio() {
       const total = audio.duration;
       setProgress(total ? audio.currentTime / total : 0);
 
-      if (audio.duration && audio.currentTime >= audio.duration - 20 && !isPreloadingRef.current) {
+      // The next track is fetched whole and at the link's full speed (3 MB and more): not while a section change is
+      // under way, whose own files it would share the link with (measured at 2 Mbit/s: seconds). It starts once the
+      // deck rests, and 8 s before the end at the latest; a track plays from its first few hundred kB.
+      const left = audio.duration - audio.currentTime;
+      if (audio.duration && left <= 20 && !isPreloadingRef.current && (left <= NEXT_TRACK_LATEST_S || !isSectionMoving())) {
         preloadNextTrack();
       }
 
