@@ -13,14 +13,24 @@ import {
   goToSection,
   isSectionMoving,
   registerSectionDriver,
+  type RunningMove,
   type SectionDriver,
   stepSection,
 } from '@/motion/sectionController';
 import { relayStepPath, type StepPath } from '@/motion/stepPath';
 import { sweepStops } from '@/motion/sweepStops';
 import { themeSource } from '@/motion/theme';
-import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
+import { DURATION, EASE, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
 import { SECTIONS } from '@/motion/original';
+import {
+  commits,
+  dragProgress,
+  releaseVelocity,
+  settleSeconds,
+  WHEEL_DRAG,
+  wheelPixels,
+  type DragSample,
+} from '@/motion/wheelDrag';
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { getRestScroll } from '@/utils/section-step';
@@ -33,9 +43,11 @@ import { getRestScroll } from '@/utils/section-step';
  *   wheel events (GSAP Observer's onStop), or when it turns around, however long its momentum lasts and however
  *   long the transition takes. Input is never dropped: a gesture during a transition either continues it (same
  *   direction) or reverses it.
- * - The desktop wheel uses the original 2 s scroll (3 s around Digital Twin and Connect). Header links
- *   cut directly to the destination, with a cover only while waiting for that section's assets. Other
- *   neighbour moves use DURATION.section; other far jumps fade through a cover.
+ * - The wheel step follows the fingers: the travel of the gesture is the step's progress, put through the page's own
+ *   scroll so the smoother trails it, and when the gesture ends it settles on the next section from the speed it had
+ *   (src/motion/wheelDrag.ts). Header links cut directly to the destination, with a cover only while waiting for that
+ *   section's assets. Other neighbour moves (arrows, keys, touch) use DURATION.section; other far jumps fade through
+ *   a cover.
  * - The nav is never dimmed or disabled.
  */
 const GESTURE_GAP_MS = 200;
@@ -149,7 +161,6 @@ function jumpAfterRefresh(y: number) {
   jumpTo(y);
 }
 
-const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
 const TWIN = NAV_LIST.findIndex((item) => item.id === 'twin_page');
 const CONNECT = NAV_LIST.findIndex((item) => item.id === 'connect_page');
 
@@ -165,6 +176,106 @@ function glideEase(before: () => number) {
     const share = before();
     if (t < lead) return share * inOut(t / lead);
     return share + (1 - share) * ((t - lead) / (1 - lead));
+  };
+}
+
+/**
+ * The wheel step under way while it still follows the fingers (src/motion/wheelDrag.ts): the wheel handler feeds it
+ * the travel of each event, towards the section it goes to.
+ */
+type WheelDrag = { direction: -1 | 1; feed: (delta: number, at: number) => void };
+let followingDrag: WheelDrag | null = null;
+/** The drag a step has just started (read through a call: the step sets it from inside the controller). */
+const startedDrag = () => followingDrag;
+
+/** A wheel step that follows the fingers, then settles (src/motion/wheelDrag.ts says why and how). */
+function wheelDragMove(to: number, from: number, end: number): RunningMove {
+  let path: StepPath = { start: null, end, leftRest: restOf(from) };
+  const step = { progress: 0 };
+  const stepSeconds = Math.max(to, from) >= TWIN ? 3 : 2;
+  const samples: DragSample[] = [];
+  let travel = 0;
+  let events = 0;
+  let following = false;
+  let tween: gsap.core.Tween | null = null;
+  let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  const callbacks: { onComplete: (() => void) | null; onReverseComplete: (() => void) | null } = {
+    onComplete: null,
+    onReverseComplete: null,
+  };
+  // The page's own scroll, so the smoother trails it with its lag: the damping.
+  const place = () => {
+    if (path.start !== null) window.scrollTo(0, path.start + (path.end - path.start) * step.progress);
+  };
+  const stopFollowing = () => {
+    following = false;
+    clearTimeout(releaseTimer);
+    if (followingDrag === drag) followingDrag = null;
+  };
+  const settle = (target: 0 | 1, seconds: number) => {
+    stopFollowing();
+    tween?.kill();
+    tween = gsap.to(step, {
+      progress: target,
+      duration: seconds,
+      ease: WHEEL_DRAG.settleEase,
+      onUpdate: place,
+      onComplete: () => (target ? callbacks.onComplete : callbacks.onReverseComplete)?.(),
+    });
+  };
+  const release = () => {
+    if (!following) return;
+    if (commits(travel)) settle(1, settleSeconds(step.progress, releaseVelocity(samples), stepSeconds, events));
+    else settle(0, WHEEL_DRAG.returnSeconds);
+  };
+  const drag: WheelDrag = {
+    direction: to >= from ? 1 : -1,
+    feed(delta, at) {
+      if (!following) return;
+      travel = Math.min(WHEEL_DRAG.full, Math.max(0, travel + delta));
+      events += 1;
+      samples.push({ at, travel });
+      if (samples.length > 60) samples.shift();
+      step.progress = dragProgress(travel);
+      place();
+      if (step.progress >= 1) {
+        // The fingers took it all the way: the section is reached (the smoother's glide follows).
+        stopFollowing();
+        callbacks.onComplete?.();
+        return;
+      }
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(release, WHEEL_DRAG.releaseMs);
+    },
+  };
+  return {
+    transition: {
+      play: () => {
+        path.start = window.scrollY;
+        following = true;
+        followingDrag = drag;
+        releaseTimer = setTimeout(release, WHEEL_DRAG.releaseMs);
+      },
+      // An opposite gesture once the fingers have let go: back to the section it left.
+      reverse: () => settle(0, Math.max(WHEEL_DRAG.returnSeconds, stepSeconds * WHEEL_DRAG.settleShare * step.progress)),
+      kill: () => {
+        stopFollowing();
+        tween?.kill();
+        tween = null;
+      },
+      eventCallback: (type, callback) => {
+        callbacks[type] = callback;
+      },
+    },
+    reversible: true,
+    relayout: () => {
+      const left = restOf(from);
+      const landing = restOf(to);
+      if (left === null || landing === null) return;
+      const relaid = relayStepPath(path, { left, to: landing }, step.progress, AT_REST_PX);
+      path = relaid.path;
+      jumpAfterRefresh(relaid.y);
+    },
   };
 }
 
@@ -217,55 +328,37 @@ const desktopDriver: SectionDriver = {
         },
       };
     }
+    // The wheel (a trackpad's swipe, a mouse wheel's notch) follows the fingers, then settles.
+    if (!reduced && Math.abs(to - from) <= 1 && source === 'wheel') return wheelDragMove(to, from, y);
     if (!reduced && Math.abs(to - from) <= 1) {
-      // The wheel moves the page's own scroll position, as the original's step did (gsap.to(window, scrollTo)): the
-      // smoother follows it with its 0.8 s lag, so the view and the scrubbed entrances trail the step and come to
-      // rest in a glide about 0.4 s after it (0.3 s around Digital Twin and Connect). Other steps (arrows, keys,
-      // touch) tween the smoother's scrollTop (the arrows stay this quick 0.8 s scroll by the owner's choice of
-      // 2026-12-22, after trying his original cut, the wheel's step and slower glides on the test site): its setter renders the content at once, so the section rests when the
-      // tween ends. Either way the tween runs the step's eased progress and sets the position from it, so that a
-      // resize can move both ends of the path (relayout below) and the step carries on, with its own timing, to the
-      // destination's new rest. (A tween of scrollTop to y kept the old layout's y and ended there: at 125 % zoom
-      // during a step from Spectrum, about 2,800 px below Presence's rest.) The start is read when the tween first
-      // renders, as GSAP read scrollTop's own start: for the wheel the scroll position, not the view still gliding.
-      const trails = source === 'wheel';
-      const place = (at: number) => {
-        if (trails) window.scrollTo(0, at);
-        else smoother.scrollTop(at);
-      };
+      // The other steps (arrows, keys, touch) tween the smoother's scrollTop (the arrows stay this quick 0.8 s scroll
+      // by the owner's choice of 2026-12-22, after trying his original cut, the wheel's step and slower glides on the
+      // test site): its setter renders the content at once, so the section rests when the tween ends. The tween runs
+      // the step's eased progress and sets the position from it, so that a resize can move both ends of the path
+      // (relayout below) and the step carries on, with its own timing, to the destination's new rest. (A tween of
+      // scrollTop to y kept the old layout's y and ended there: at 125 % zoom during a step from Spectrum, about
+      // 2,800 px below Presence's rest.) The start is read when the tween first renders, as GSAP read scrollTop's own.
+      const place = (at: number) => smoother.scrollTop(at);
       let path: StepPath = { start: null, end: y, leftRest: restOf(from) };
       const step = { progress: 0 };
       // Into Connect by a key or a swipe: on the original these scrolled the page natively, and Connect, entered
       // without a scripted move, glided its camera along the whole path itself: 3 s at an even speed (ConnectGL's
       // onEnter, gsap.to(smoother, { scrollTop: end, duration: 3, ease: 'none' })). The step reaches the start of the
-      // camera path in its own time and ease, then glides the path in those 3 s. The wheel (its own 3 s step) and the
-      // arrows never glided on the original.
-      const glides = !trails && to === CONNECT && from === TWIN && (source === 'key' || source === 'touch');
+      // camera path in its own time and ease, then glides the path in those 3 s. The arrows never glided on the original.
+      const glides = to === CONNECT && from === TWIN && (source === 'key' || source === 'touch');
       const tween = gsap.to(step, {
         progress: 1,
-        duration:
-          source === 'wheel'
-            ? Math.max(to, from) >= TWIN
-              ? 3
-              : 2
-            : glides
-              ? DURATION.section + SECTIONS.connectGlide
-              : DURATION.section,
-        // Presence → Digital Twin by wheel plays the original's ease for that step (it named none: GSAP's own
-        // power1.out, which starts moving at once). Ease-in-out over 3 s moved only ~3 % in the first 0.6 s, so the
-        // wheel seemed to do nothing and the step felt 0.5–1 s slower than the others.
+        duration: glides ? DURATION.section + SECTIONS.connectGlide : DURATION.section,
         ease: glides
           ? glideEase(() => {
               const camera = ScrollTrigger.getById('connect-page1-scroll-trigger');
               if (!camera || path.start === null || path.end === path.start) return 0;
               return Math.min(1, Math.max(0, (camera.start - path.start) / (path.end - path.start)));
             })
-          : source === 'wheel' && from === PRESENCE && to === TWIN
-            ? GSAP_DEFAULT.ease
-            : EASE.inOut,
+          : EASE.inOut,
         paused: true,
         onStart: () => {
-          path.start = trails ? window.scrollY : smoother.scrollTop();
+          path.start = smoother.scrollTop();
         },
         onUpdate: () => {
           if (path.start !== null) place(path.start + (path.end - path.start) * step.progress);
@@ -378,6 +471,14 @@ export function useDesktopSections(enabled = true) {
       // The event's own timestamp, not the time the handler runs: on a busy main thread a continuous stream can
       // reach the handler in bursts with long gaps that are not in the gesture.
       const now = event.timeStamp;
+      const pixels = wheelPixels(event.deltaY, event.deltaMode, window.innerHeight);
+      // A step that still follows the fingers takes every event, back and forth (wheelDragMove).
+      if (followingDrag) {
+        event.preventDefault();
+        lastWheelAt = now;
+        followingDrag.feed(pixels * followingDrag.direction, now);
+        return;
+      }
       if (now - lastWheelAt >= GESTURE_GAP_MS || sign !== gestureSign) {
         armed = true;
         consumed = canStepSection(sign as -1 | 1);
@@ -388,10 +489,12 @@ export function useDesktopSections(enabled = true) {
       if (!consumed) return; // nothing to step to (the footer below Connect): the browser scrolls
       event.preventDefault();
       if (!armed) return;
-      travelled += event.deltaY;
+      travelled += pixels;
       if (Math.abs(travelled) < WHEEL_TOLERANCE) return;
       armed = false;
       stepSection(sign as -1 | 1, 'wheel');
+      // The step has begun: it starts from the travel that began it.
+      startedDrag()?.feed(Math.abs(travelled), now);
     };
 
     // ---- keys ----

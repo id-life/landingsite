@@ -154,8 +154,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `phase`, `direction`; mirrored as `<html data-section-phase data-section-target>`); `isSectionMoving()`,
   `isLayoutRefreshing()` and `afterSectionSettles()` replace the old window flags. Each tree registers a driver: the
   desktop deck in `src/hooks/anim/useDesktopSections.ts` (wheel, keys, tablet touch; one gesture = one step, re-armed
-  after 200 ms of wheel silence; a wheel step moves the page's own scroll in the original's 2 s / 3 s and the smoother
-  follows with its 0.8 s lag, so the view ends in his glide; other neighbour steps tween the smoother's `scrollTop`
+  after 200 ms of wheel silence; a wheel step follows the fingers (owner, 2026-12-23): the gesture's travel is the
+  step's progress, 900 px from one rest to the next, put through the page's own scroll so the smoother trails it with
+  its 0.8 s lag, and on release it settles on the next section from the speed it had (`src/motion/wheelDrag.ts`); other
+  neighbour steps tween the smoother's `scrollTop`
   for `DURATION.section` (a key or swipe into Connect then glides the camera path for his 3 s at an even speed); far
   jumps fade a cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
   `usePhoneSectionDriver` (`src/hooks/useMobileNavigation.tsx`). When a transition ends the controller writes the URL
