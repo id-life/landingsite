@@ -73,7 +73,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     load<PodcastItem>('podcast_id', () => fetchPodcastList(`podcast_${PODCAST_NAV_LIST[0].id}`)),
     load<PodcastItem>('podcast_lt', () => fetchPodcastList(`podcast_${PODCAST_NAV_LIST[1].id}`)),
   ]);
-  reportEmpty('news', news);
+  // The site's own articles (/news/<id>) were all taken down (owner, 2026-12-23): an empty list is their normal state,
+  // not something to report every hour. The news the site shows is the insights list.
   reportEmpty('insights', insights);
   reportEmpty('podcast', mainShow);
   reportEmpty('long talk', longTalk);
