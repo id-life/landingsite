@@ -20,6 +20,7 @@ import { relayStepPath, type StepPath } from '@/motion/stepPath';
 import { sweepStops } from '@/motion/sweepStops';
 import { themeSource } from '@/motion/theme';
 import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
+import { SECTIONS } from '@/motion/original';
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { getRestScroll } from '@/utils/section-step';
@@ -150,6 +151,22 @@ function jumpAfterRefresh(y: number) {
 
 const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
 const TWIN = NAV_LIST.findIndex((item) => item.id === 'twin_page');
+const CONNECT = NAV_LIST.findIndex((item) => item.id === 'connect_page');
+
+/**
+ * The ease of a step into Connect that ends in the camera's glide: the first DURATION.section of the tween brings the
+ * view to the start of the camera path (`before()`, that point as a share of the whole path) with the step's own
+ * ease-in-out, the rest (SECTIONS.connectGlide) moves along the camera path at an even speed.
+ */
+function glideEase(before: () => number) {
+  const inOut = gsap.parseEase(EASE.inOut);
+  const lead = DURATION.section / (DURATION.section + SECTIONS.connectGlide);
+  return (t: number) => {
+    const share = before();
+    if (t < lead) return share * inOut(t / lead);
+    return share + (1 - share) * ((t - lead) / (1 - lead));
+  };
+}
 
 const desktopDriver: SectionDriver = {
   tree: 'desktop',
@@ -201,32 +218,57 @@ const desktopDriver: SectionDriver = {
       };
     }
     if (!reduced && Math.abs(to - from) <= 1) {
-      // Tween the smoother's scrollTop rather than the window: its setter renders the content at once, so the
-      // section rests when the tween ends instead of trailing it by the smoother's 0.5 s lag. The tween runs the
-      // step's eased progress and sets scrollTop from it, so that a resize can move both ends of the path (relayout
-      // below) and the step carries on, with its own timing, to the destination's new rest. (A tween of scrollTop to
-      // y kept the old layout's y and ended there: at 125 % zoom during a step from Spectrum, about 2,800 px below
-      // Presence's rest.) The start is read when the tween first renders, as GSAP read scrollTop's own start.
+      // The wheel moves the page's own scroll position, as the original's step did (gsap.to(window, scrollTo)): the
+      // smoother follows it with its 0.8 s lag, so the view and the scrubbed entrances trail the step and come to
+      // rest in a glide about 0.4 s after it (0.3 s around Digital Twin and Connect). Other steps (arrows, keys,
+      // touch) tween the smoother's scrollTop (the arrows stay this quick 0.8 s scroll by the owner's choice of
+      // 2026-12-22, after trying his original cut, the wheel's step and slower glides on the test site): its setter renders the content at once, so the section rests when the
+      // tween ends. Either way the tween runs the step's eased progress and sets the position from it, so that a
+      // resize can move both ends of the path (relayout below) and the step carries on, with its own timing, to the
+      // destination's new rest. (A tween of scrollTop to y kept the old layout's y and ended there: at 125 % zoom
+      // during a step from Spectrum, about 2,800 px below Presence's rest.) The start is read when the tween first
+      // renders, as GSAP read scrollTop's own start: for the wheel the scroll position, not the view still gliding.
+      const trails = source === 'wheel';
+      const place = (at: number) => {
+        if (trails) window.scrollTo(0, at);
+        else smoother.scrollTop(at);
+      };
       let path: StepPath = { start: null, end: y, leftRest: restOf(from) };
       const step = { progress: 0 };
+      // Into Connect by a key or a swipe: on the original these scrolled the page natively, and Connect, entered
+      // without a scripted move, glided its camera along the whole path itself: 3 s at an even speed (ConnectGL's
+      // onEnter, gsap.to(smoother, { scrollTop: end, duration: 3, ease: 'none' })). The step reaches the start of the
+      // camera path in its own time and ease, then glides the path in those 3 s. The wheel (its own 3 s step) and the
+      // arrows never glided on the original.
+      const glides = !trails && to === CONNECT && from === TWIN && (source === 'key' || source === 'touch');
       const tween = gsap.to(step, {
         progress: 1,
         duration:
           source === 'wheel'
-            ? Math.max(to, from) >= NAV_LIST.findIndex((item) => item.id === 'twin_page')
+            ? Math.max(to, from) >= TWIN
               ? 3
               : 2
-            : DURATION.section,
+            : glides
+              ? DURATION.section + SECTIONS.connectGlide
+              : DURATION.section,
         // Presence → Digital Twin by wheel plays the original's ease for that step (it named none: GSAP's own
         // power1.out, which starts moving at once). Ease-in-out over 3 s moved only ~3 % in the first 0.6 s, so the
         // wheel seemed to do nothing and the step felt 0.5–1 s slower than the others.
-        ease: source === 'wheel' && from === PRESENCE && to === TWIN ? GSAP_DEFAULT.ease : EASE.inOut,
+        ease: glides
+          ? glideEase(() => {
+              const camera = ScrollTrigger.getById('connect-page1-scroll-trigger');
+              if (!camera || path.start === null || path.end === path.start) return 0;
+              return Math.min(1, Math.max(0, (camera.start - path.start) / (path.end - path.start)));
+            })
+          : source === 'wheel' && from === PRESENCE && to === TWIN
+            ? GSAP_DEFAULT.ease
+            : EASE.inOut,
         paused: true,
         onStart: () => {
-          path.start = smoother.scrollTop();
+          path.start = trails ? window.scrollY : smoother.scrollTop();
         },
         onUpdate: () => {
-          if (path.start !== null) smoother.scrollTop(path.start + (path.end - path.start) * step.progress);
+          if (path.start !== null) place(path.start + (path.end - path.start) * step.progress);
         },
       });
       return {

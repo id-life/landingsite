@@ -68,7 +68,9 @@ export function generateRandomPos(x: number, y: number, magnitude: number, sketc
   return { x: fromX + (step.x || 0), y: fromY + (step.y || 0) };
 }
 
-type ParticleConfig = {
+export type ParticleConfig = {
+  /** How far a particle wanders about its target: the noise's strength. p5's sketch had 0.6 (the default). */
+  wander?: number;
   closeEnoughTarget: number;
   speed: number;
   mouseSize: number;
@@ -129,7 +131,7 @@ export class Particle {
 
     // add a little noise to the particle
     const noiseScale = 0.005; // noise scale
-    const noiseStrength = 0.6; // noise strength
+    const noiseStrength = this.config.wander ?? 0.6; // noise strength
     const wanderX = noise2(this.noiseOffsetX + this.x * noiseScale, this.y * noiseScale) * noiseStrength - noiseStrength / 2;
     const wanderY = noise2(this.noiseOffsetY + this.y * noiseScale, this.x * noiseScale) * noiseStrength - noiseStrength / 2;
     this.ax += wanderX || 0;

@@ -169,7 +169,8 @@ export const portfolioGetSourceImgInfos = (isMobile: boolean) => {
       baseScale: 1,
       loadPercentage: 0.005,
       mobileScaleMultiplier: 0.8,
-      mobileLoadPercentage: 0.012,
+      // Dense enough for its letters to read in the phone's fine dots (DynamicParticleGL, FINE).
+      mobileLoadPercentage: 0.03,
       mobileOpacity: 0.35,
     },
     'oisin-biotechnologies': {
@@ -211,7 +212,7 @@ export const portfolioGetSourceImgInfos = (isMobile: boolean) => {
       baseScale: 1,
       mobileScaleMultiplier: 1.1,
       loadPercentage: 0.005,
-      mobileLoadPercentage: 0.008,
+      mobileLoadPercentage: 0.016,
       mobileOpacity: 0.35,
     },
   };

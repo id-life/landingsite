@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { createElement, Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const landing = (pathname, extra = {}) => ({ pathname, hash: '', returnPage: null, ...extra });
 const LOWER = ['insights_page', 'spectrum_page', 'engagement_page', 'twin_page', 'connect_page'];
@@ -205,7 +205,12 @@ describe('a phone move to a section not mounted yet', () => {
   let deck;
   let store;
   let atoms;
+  // A section change leaves timers behind (the inner page's note to the history entry, 120 ms later:
+  // src/motion/innerPages.ts). They run here, on this suite's window: left to real time, one fired during the next
+  // suite, whose window has no history, and the run failed on the unhandled error although every test had passed
+  // (CI, 2026-12-23; whether it happened depended on how fast the machine was).
   beforeEach(async () => {
+    vi.useFakeTimers();
     vi.resetModules();
     vi.doMock('react', async () => ({ ...(await vi.importActual('react')), useEffect: (effect) => effect() }));
     vi.doMock('gsap', () => ({ default: { to: () => undefined } }));
@@ -220,6 +225,10 @@ describe('a phone move to a section not mounted yet', () => {
     atoms = await import('@/atoms');
     const { usePhoneSectionDriver } = await import('@/hooks/useMobileNavigation');
     usePhoneSectionDriver(true);
+  });
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
   });
 
   test('waits for its first commit, then shows it and lands', () => {

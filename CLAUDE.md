@@ -82,6 +82,15 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   static. Never let a part suspend HomeEntry's boundary after its first commit (the fallback would take the canvas
   away); a part that only a turned window can miss waits in its own boundary, so it must be fixed or a portal, never
   part of `#content`'s layout.
+  **Deck code from the head (PERF, phase 2).** On a laptop screen the laptop deck's code (the `deck-canvas`, `deck-home`,
+  `deck-desktop-parts`, `deck-lower` chunk groups, named by webpackChunkName comments) is preloaded from the HTML's head
+  with the laptop tree's media query, at low priority: `scripts/deck-chunks-plugin.mjs` writes the build's file list to
+  `.next/deck-chunks.json` and `HeroPreloads` reads it (shipped with the experience routes by
+  `outputFileTracingIncludes`; no list, as under `next dev`, means no such preloads). HomeEntry also asks for the same
+  code when its module runs, and renders its Suspense boundary only once the first commit's code has all arrived, so
+  the boundary never shows its fallback and React 19's 300 ms reveal hold never applies. The two belong together: the
+  preloads alone made a 10 Mbps first visit 0.12 s slower (they took bandwidth from React's own scripts, which then met
+  the hold). Phones request none of it.
   **Hero-first phone deck.** The lower sections (Insights to Connect, with Connect's `ContactPanel`) are one chunk,
   `(home)/_components/LowerSections.tsx`, drawn in place through `DeckSection` (`deck-sections.tsx`; when each mounts:
   `src/motion/deckSections.ts`); Mission, Portfolio and the `SubscribeSheet` (5c) stay in Home. `DeckSectionsGate`
@@ -118,6 +127,13 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`InsightsListStart` in its layout, `src/hooks/insights/early.ts`) and is handed to the list's query, so its covers
   are not chained behind the deck's code; the covers are not preloaded in the head (they would share the phone's link
   with the hero).
+- **Files an interaction needs are fetched before it** (the loading plan of 2026-12-21: never move a wait to after
+  the visitor's hover, tap or click). `src/lib/prefetch-queue.ts` is the background queue (two pictures or one clip
+  at a time, pictures decoded and held; `promotePrefetch` puts what is being opened first). The Presence map cards use
+  it (`src/hooks/engagement/mapPrefetchStart.ts`, started by HomeEntry once the hero is in, and `mapMedia.ts`): the
+  photo, cover and logo each card opens with (about 1.4 MB) on the visitor's first move off the hero, the strips' other
+  photos at Insights; later on a 3G link, less with Save-Data. The cards' clips are not fetched ahead (owner, 2026-12-23, on the site's visit statistics): a card shows its cover at once and its clip when loaded, as on the original. A section change holds the queue for 1 s, so the section being entered gets the link first. Card photos are not `loading="lazy"` (a cached photo waited for layout, so a second
+  hover drew a blank card). A visit that stays on the hero pays nothing, and one that never nears the map only the first stage; keep it that way.
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
   tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
   `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).
@@ -138,8 +154,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `phase`, `direction`; mirrored as `<html data-section-phase data-section-target>`); `isSectionMoving()`,
   `isLayoutRefreshing()` and `afterSectionSettles()` replace the old window flags. Each tree registers a driver: the
   desktop deck in `src/hooks/anim/useDesktopSections.ts` (wheel, keys, tablet touch; one gesture = one step, re-armed
-  after 200 ms of wheel silence; neighbours tween the smoother's `scrollTop` for `DURATION.section`, far jumps fade a
-  cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
+  after 200 ms of wheel silence; a wheel step moves the page's own scroll in the original's 2 s / 3 s and the smoother
+  follows with its 0.8 s lag, so the view ends in his glide; other neighbour steps tween the smoother's `scrollTop`
+  for `DURATION.section` (a key or swipe into Connect then glides the camera path for his 3 s at an even speed); far
+  jumps fade a cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
   `usePhoneSectionDriver` (`src/hooks/useMobileNavigation.tsx`). When a transition ends the controller writes the URL
   and title (push for explicit navigation, replace for scrolling, nothing for deep links) and calls
   `noteSectionView` exactly once; Back and Forward record one view. `useNavigation` and `useMobileNavigation` are thin
@@ -148,7 +166,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   running is not stopped but re-measured by its move's `relayout`, so it lands on its section's new rest.
 - **Phone.** No document scroll: sections switch through the controller from the arrows (`SectionPager.tsx`,
   which also owns the inner pages), the menu and `useMobileSwipe` (a swipe counts only if nothing scrolled and no
-  `aria-modal` dialog is open).
+  `aria-modal` dialog is open). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
+  arrow (or a second swipe) within that second waits and is taken when it has passed, so it never cuts the step
+  before it. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
 - **URL and history.** `HashRouter` (loaded by `ExperienceRouter` in the root layout on the first experience URL, then
   never unmounted) applies the URL once per mount of the experience
   (`useExperienceLifecycle` bumps `experienceMountIdAtom`); `useSectionUrlSync` replaces the URL and title as the

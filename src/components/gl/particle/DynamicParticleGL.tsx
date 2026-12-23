@@ -1,6 +1,6 @@
 import { ParticleCanvas } from './ParticleCanvas';
 import { useMemo } from 'react';
-import { BLACK, Particle } from './particle-stuct';
+import { BLACK, Particle, type ParticleConfig } from './particle-stuct';
 import { loadParticlePoints, loadStencilPixels, ParticlePoints, samplePixels } from './particle-points';
 import { isReducedMotion } from '@/motion/preference';
 import { particlePhoneBudget } from './particle-device';
@@ -63,6 +63,61 @@ const DynamicParticleGL = ({
       let pointSets: (ParticlePoints | null)[] | null = null;
       let pendingIdx: number | null = null;
 
+      // Phone: each company's logo is drawn in its own tile of the Portfolio grid (the canvas, 800 px wide, is centred
+      // on the tile and far larger than it). The logos were sized by hand in px (MOBILE_PARTICLE_SCALE and each
+      // company's multiplier), several of them larger than a tile: KindBio's 429x338 px and RenewalBio's 339 px of
+      // width over tiles of about 179x138 px, so on a page of six the logos lay over each other (owner, 2026-12-22:
+      // the particles look scattered and the wrong size; it was so on the original too). A logo larger than its tile
+      // is now scaled down to fit it, about its own middle. The dots keep their size, so a logo scaled by k keeps one
+      // point in 1/k² of its points: the same density of dots as the logos that fit.
+      const TILE_MARGIN = 6;
+      // A wordmark (RenewalBio, DOMAYN, EONARK: one line of letters, 20 to 25 px high in a tile) cannot be read in
+      // the usual dots: 4 px each, wandering several px about their places, they are as large as the letters' strokes
+      // (owner, 2026-12-22: the particles' letters cannot be made out; they could not on the original either, at
+      // twice the size). A logo drawn under FINE_BELOW px in either direction is drawn fine: every point kept, dots
+      // of 2 px, held close to their places.
+      const FINE_BELOW = 60;
+      const USUAL: ParticleConfig = { closeEnoughTarget: 100, speed: 3, particleSize: 4, mouseSize: 50, scaleRatio: 1 };
+      const FINE: ParticleConfig = { ...USUAL, closeEnoughTarget: 40, particleSize: 2, wander: 0.1 };
+      const boxes = new WeakMap<ParticlePoints, { x: number; y: number; width: number; height: number }>();
+      const boxOf = (points: ParticlePoints) => {
+        let box = boxes.get(points);
+        if (!box) {
+          let left = Infinity;
+          let right = -Infinity;
+          let top = Infinity;
+          let bottom = -Infinity;
+          for (let i = 0; i < points.count; i++) {
+            left = Math.min(left, points.xy[i * 2]);
+            right = Math.max(right, points.xy[i * 2]);
+            top = Math.min(top, points.xy[i * 2 + 1]);
+            bottom = Math.max(bottom, points.xy[i * 2 + 1]);
+          }
+          box = points.count
+            ? { x: (left + right) / 2, y: (top + bottom) / 2, width: right - left, height: bottom - top }
+            : { x: points.width / 2, y: points.height / 2, width: 0, height: 0 };
+          boxes.set(points, box);
+        }
+        return box;
+      };
+      /** How far a logo is scaled to fit its tile; `known` is false while the tile is not laid out (its page hidden). */
+      const tileFit = (points: ParticlePoints) => {
+        const tile = document.getElementById(id);
+        const width = tile?.clientWidth ?? 0;
+        const height = tile?.clientHeight ?? 0;
+        if (!width || !height) return { scale: 1, known: false };
+        const box = boxOf(points);
+        const scale = Math.min(
+          1,
+          box.width > 0 ? (width - TILE_MARGIN * 2) / box.width : 1,
+          box.height > 0 ? (height - TILE_MARGIN * 2) / box.height : 1,
+        );
+        return { scale: Math.max(scale, 0.1), known: true };
+      };
+      /** The logo now shown and the fit it was laid out with. */
+      let shown: { idx: number; scale: number; known: boolean } | null = null;
+      let frames = 0;
+
       instance.updateWithProps = (props) => {
         activeAnim = props.activeAnim ?? false;
         setImageIdx(props?.imageIdx || 0);
@@ -109,10 +164,19 @@ const DynamicParticleGL = ({
         }
         pendingIdx = null;
 
+        // Phone: the logo fitted to its tile (above). The laptop's one logo is laid out as it always was.
+        const fit = IS_MOBILE ? tileFit(points) : null;
+        const box = fit ? boxOf(points) : null;
+        const fine = !!fit && !!box && Math.min(box.width, box.height) * fit.scale < FINE_BELOW;
+        const kept = fit && fit.scale < 1 && !fine ? fit.scale * fit.scale : 1;
+        shown = fit ? { idx, ...fit } : null;
+
         // Create an array of indexes from particle array.
         const preParticleIndexes = allParticles.map((_, index) => index);
 
         for (let i = 0; i < points.count; i++) {
+          // A scaled-down logo keeps an even share of its points (they are in reading order, so every part keeps some).
+          if (kept < 1 && Math.floor((i + 1) * kept) === Math.floor(i * kept)) continue;
           const x = points.xy[i * 2];
           const y = points.xy[i * 2 + 1];
           const pixelColor = forceColor
@@ -131,8 +195,14 @@ const DynamicParticleGL = ({
             newParticle = new Particle(instance.width / 2, instance.height / 2, instance, IS_MOBILE);
             allParticles.push(newParticle);
           }
-          newParticle.targetX = x + instance.width / 2 - points.width / 2;
-          newParticle.targetY = y + instance.height / 2 - points.height / 2;
+          if (fit && box) {
+            newParticle.config = fine ? FINE : USUAL;
+            newParticle.targetX = instance.width / 2 + (x - box.x) * fit.scale;
+            newParticle.targetY = instance.height / 2 + (y - box.y) * fit.scale;
+          } else {
+            newParticle.targetX = x + instance.width / 2 - points.width / 2;
+            newParticle.targetY = y + instance.height / 2 - points.height / 2;
+          }
           newParticle.endColor = pixelColor;
           if (instantColor) {
             newParticle.currentColor = pixelColor;
@@ -153,6 +223,13 @@ const DynamicParticleGL = ({
       instance.draw = () => {
         if (canvas && canvas.parentElement?.id !== id) moveToContainer();
         if (!activeAnim || !allParticles?.length) return;
+        // Phone: a logo laid out before its tile had a size (its page was hidden), or whose tile has changed size (a
+        // page of four tiles, a turned phone), is laid out again for the tile as it is now. Read a few times a second.
+        if (shown && (frames++ % 15 === 0 || isReducedMotion())) {
+          const points = pointSets?.[shown.idx];
+          const now = points ? tileFit(points) : null;
+          if (now?.known && (!shown.known || Math.abs(now.scale - shown.scale) > 0.02)) setImageIdx(shown.idx);
+        }
         instance.clear();
 
         // Reduced motion (MOT-02): one still frame of the finished logo, no flight, wander or fade.

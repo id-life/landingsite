@@ -13,8 +13,11 @@ let pending: Promise<DesktopParts> | null = null;
  * Requests the desktop deck's own parts (DesktopParts.tsx) once. A failed load is forgotten, so the next call requests
  * it again, as HomeEntry's chunks do.
  */
+/** Whether the parts' chunk has arrived. */
+export const desktopPartsLoaded = () => loaded !== null;
+
 export function loadDesktopParts(): Promise<DesktopParts> {
-  return (pending ??= retryImport(() => import('./DesktopParts')).then(
+  return (pending ??= retryImport(() => import(/* webpackChunkName: "deck-desktop-parts" */ './DesktopParts')).then(
     (parts) => (loaded = parts),
     (error: unknown) => {
       pending = null;

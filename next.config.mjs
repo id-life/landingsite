@@ -1,5 +1,6 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 import { documentSecurityHeaders, securityHeaders } from './security-headers.mjs';
+import { DECK_CHUNKS_FILE, DeckChunksPlugin } from './scripts/deck-chunks-plugin.mjs';
 
 // Which deployment this build is for. Vercel sets VERCEL_ENV (production | preview | development);
 // anything else (a local build, the self-hosted UAT server) is 'local'.
@@ -31,6 +32,14 @@ if (!['off', 'next', 'cdn'].includes(imageOptimizer)) {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // HeroPreloads reads the laptop deck's file list when it renders: at build time for the static section pages, and at
+  // run time where a page is regenerated (/insights). Shipped with those functions (scripts/deck-chunks-plugin.mjs).
+  outputFileTracingIncludes: Object.fromEntries(
+    ['/', '/portfolio', '/insights', '/spectrum', '/presence', '/digitaltwin', '/connect'].map((route) => [
+      route,
+      [`./.next/${DECK_CHUNKS_FILE}`],
+    ]),
+  ),
   // ENG-16: Strict Mode (development only: React mounts, unmounts and remounts every effect once) catches effects
   // that are not idempotent. It once nested the pinned sections' spacers; the ScrollSmoother is now created before
   // any ScrollTrigger (ScrollSmootherRoot in Home.tsx).
@@ -93,7 +102,9 @@ const nextConfig = {
   // Production bundler (`npm run build` = `next build --webpack`, the opt-out in the Next 16 upgrade guide): with
   // Turbopack 16.4 the first screen appeared about 270 ms later on fast 4G (one 1.8 MB lazy chunk holds three, swiper
   // and the GL code). Re-measure with `npm run build:turbopack` before switching.
-  webpack(config) {
+  webpack(config, { isServer, dev }) {
+    // The laptop deck's files, for the experience's HTML to preload on a laptop screen (HeroPreloads).
+    if (!isServer && !dev) config.plugins.push(new DeckChunksPlugin());
     const fileLoaderRule = config.module.rules.find((rule) => rule.test?.test?.('.svg'));
     config.module.rules = [
       ...config.module.rules.filter((rule) => rule !== fileLoaderRule),

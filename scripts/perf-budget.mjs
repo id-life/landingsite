@@ -150,10 +150,15 @@ async function measureJs(site) {
       const src = m[0].match(/\bsrc="([^"]+)"/)?.[1];
       if (src && !/\bnomodule\b/i.test(m[0])) srcs.add(src);
     }
-    for (const m of html.matchAll(
-      /<link\b[^>]*\brel="(?:preload|modulepreload)"[^>]*\bas="script"[^>]*\bhref="([^"]+)"|<link\b[^>]*\bhref="([^"]+)"[^>]*\bas="script"/g,
-    ))
-      srcs.add(m[1] ?? m[2]);
+    // A preload with a media query is for some screens only (HeroPreloads: the laptop deck's code, laptop screens): not
+    // every visit's initial JS. Its bytes are counted where they are downloaded, in the laptop's first visit below, and
+    // listed here apart.
+    const conditional = new Set();
+    for (const [tag] of html.matchAll(/<link\b[^>]*>/g)) {
+      if (!/\brel="(?:preload|modulepreload)"/.test(tag) || !/\bas="script"/.test(tag)) continue;
+      const href = tag.match(/\bhref="([^"]+)"/)?.[1];
+      if (href) (/\bmedia="/.test(tag) ? conditional : srcs).add(href);
+    }
     const files = [...srcs]
       .map((s) => s.replace(/&amp;/g, '&'))
       .filter((s) => s.startsWith('/_next/static/') && /\.js(\?|$)/.test(s));
@@ -165,7 +170,12 @@ async function measureJs(site) {
       else total += s;
     }
     if (missing.length) failures.push(`js ${route}: ${missing.length} referenced chunk(s) not found in .next (${missing[0]})`);
-    report.js[route] = { files: files.length, gzipKB: kB(total) };
+    const conditionalKB = kB([...conditional].reduce((sum, f) => sum + (gzipSize(f.replace(/&amp;/g, '&')) ?? 0), 0));
+    report.js[route] = {
+      files: files.length,
+      gzipKB: kB(total),
+      ...(conditional.size ? { conditionalPreloads: conditional.size, conditionalGzipKB: conditionalKB } : {}),
+    };
     check(`js ${route} initial JS (gzip)`, kB(total), budget.routes[route].jsInitialGzipKB, budget.tolerance.js, 'kB');
   }
 }
