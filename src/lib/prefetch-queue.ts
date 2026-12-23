@@ -63,9 +63,19 @@ export function openQueue() {
 
 export const isQueueOpen = () => open;
 
-/** How many files may load at once: `foreground` while the visitor is where they are needed. */
+/**
+ * How many files may load at once: `foreground` while the visitor is where they are needed. Going to the foreground
+ * ends a hold: the files are now the screen's own. (A hold begun for another section's sake outlived a change of
+ * mind: on a slow link, a visitor who set off for Portfolio and a second later chose Presence from the nav reached
+ * the map with its files still held for 9 s.)
+ */
 export function setQueueForeground(foreground: boolean) {
   maxActive = foreground ? 6 : BACKGROUND_ACTIVE;
+  if (foreground) {
+    heldUntil = 0;
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = null;
+  }
   pump();
 }
 
@@ -75,6 +85,8 @@ export function setQueueForeground(foreground: boolean) {
  * has ended: the hold runs on for `ms` from now).
  */
 export function holdQueue(ms: number, { shorten = false }: { shorten?: boolean } = {}) {
+  // In the foreground nothing is held: the files are what the screen is waiting for.
+  if (maxActive > BACKGROUND_ACTIVE) return;
   const until = Date.now() + ms;
   if (until <= heldUntil && !shorten) return;
   heldUntil = until;

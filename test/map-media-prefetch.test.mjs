@@ -207,6 +207,19 @@ describe('prefetch queue', () => {
     expect(started).toEqual(['a']);
   });
 
+  test('going to the foreground ends a hold, and nothing is held there', () => {
+    // A slow link's hold for another section's sake (10 s), then the visitor turns to where the files are needed.
+    holdQueue(10_000);
+    enqueuePrefetch(['a', 'b', 'c'].map(img));
+    openQueue();
+    expect(started).toEqual([]);
+    setQueueForeground(true);
+    expect(started).toEqual(['a', 'b', 'c']);
+    holdQueue(10_000);
+    enqueuePrefetch([img('d')]);
+    expect(started).toEqual(['a', 'b', 'c', 'd']);
+  });
+
   test('an address is fetched once', () => {
     enqueuePrefetch([img('a'), img('a')]);
     promotePrefetch([img('a')]);
