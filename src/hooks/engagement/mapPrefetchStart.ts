@@ -3,12 +3,9 @@ import { globalLoadedAtom } from '@/atoms/geo';
 import { furthestSectionAtom } from '@/atoms/loading';
 import { jotaiStore } from '@/atoms/store';
 import { NAV_LIST } from '@/components/nav/nav';
-import { whenRevealedAndIdle } from '@/hooks/revealIdle';
-import { alphaClipUrl, detectAlphaClipFormat } from '@/lib/alpha-clips';
 import { enqueuePrefetch, holdQueue, openQueue, promotePrefetch, setQueueForeground } from '@/lib/prefetch-queue';
-import { isReducedMotion } from '@/motion/preference';
 import { sectionStateAtom } from '@/motion/sectionController';
-import { cardPrefetchItems, mapPrefetchStages, type ClipAddress, type MapCard, type MapDeckKind } from './mapMedia';
+import { cardPrefetchItems, mapPrefetchStages, type MapCard, type MapDeckKind } from './mapMedia';
 
 const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
 // As a section change begins, the section being entered asks for its own pictures (Insights' covers, Spectrum's
@@ -70,18 +67,21 @@ function reach() {
 }
 
 /**
- * Fetches the Presence map cards' pictures (and, where they play, clips) ahead of the visitor, so a card opens on its
- * first hover or tap as it does on its second (mapMedia.ts), two pictures or one clip at a time (six at the map) behind what the screen
- * asks for (prefetch-queue.ts). Started once per page load by the experience's shell (HomeEntry, once the hero is in),
- * not by the Presence section: on the phone deck that section mounts only shortly before the visitor reaches it.
- * In stages, so a visit that never goes near the map pays only for what every card opens with (21 files, about
- * 1.4 MB; the strips' other photos are 1.3 MB, the clips 4.8 MB):
+ * Fetches the Presence map cards' pictures ahead of the visitor, so a card opens on its first hover or tap as it does
+ * on its second (mapMedia.ts), two pictures at a time (six at the map) behind what the screen asks for
+ * (prefetch-queue.ts). Started once per page load by the experience's shell (HomeEntry, once the hero is in), not by
+ * the Presence section: on the phone deck that section mounts only shortly before the visitor reaches it.
+ * In stages, by how far the visitor has come, so a visit that stays on the hero pays nothing (what every card opens
+ * with is 21 files, about 1.4 MB; the strips' other photos are 1.3 MB):
  *
  *   stage            ordinary link                                 slow link        Save-Data / 2G
- *   opening photos   laptop: the intro done, page idle             at Insights      at Spectrum
- *                    phone: the visitor's first move off the hero
+ *   opening photos   the visitor's first move off the hero         at Insights      at Spectrum
  *   other photos     at Insights (two sections before Presence)    at Insights      never
- *   clips            at Spectrum (one before Presence)             never            never
+ *
+ * The owner's decision of 2026-12-23, on the site's own visit statistics: most visits never leave the hero, so the
+ * opening photos no longer start with the laptop's intro, and the cards' clips (4.8 MB, fetched at Spectrum until
+ * then) are no longer fetched ahead: a card shows its cover at once and its clip when the clip has loaded, as on the
+ * original.
  *
  * A slow link is one the browser reports as 3G or under 1.5 Mbit/s, or one the page's own first files came down at
  * under 2 Mbit/s (an emulated 10 Mbit/s link reads about 4.4 here, 2 Mbit/s about 1.4); there a stage starts only
@@ -94,8 +94,7 @@ export function startMapPrefetch(deck: MapDeckKind) {
   if (started || typeof window === 'undefined') return;
   started = true;
   const link = linkKind();
-  let clip: ClipAddress = null;
-  const done = { first: false, rest: false, clips: false };
+  const done = { first: false, rest: false };
   let stages: ReturnType<typeof mapPrefetchStages> | null = null;
 
   const release = (stage: keyof typeof done) => {
@@ -129,18 +128,17 @@ export function startMapPrefetch(deck: MapDeckKind) {
       if (r >= PRESENCE - 1) release('first');
       return;
     }
-    // The phone deck: off the hero (its data is often metered; Presence is still three moves away).
-    if (deck === 'phone' && !link.slow && r >= 1) release('first');
+    // Off the hero (Presence is still three moves away); a slow link waits for Insights.
+    if (!link.slow && r >= 1) release('first');
     if (r >= PRESENCE - 2) {
       release('first');
       release('rest');
     }
-    if (!link.slow && r >= PRESENCE - 1) release('clips');
   };
 
   const promote = (card: MapCard | null) => {
     if (!card) return;
-    promotePrefetch(cardPrefetchItems(card, clip));
+    promotePrefetch(cardPrefetchItems(card, null));
     openQueue();
   };
   const watchCard = (atom: typeof activeMeetingDotAtom, type: MapCard['type']) =>
@@ -149,12 +147,8 @@ export function startMapPrefetch(deck: MapDeckKind) {
       if (index !== null) promote({ type, index });
     });
 
-  const begin = async () => {
-    const playsClips = !link.saveData && !link.slow && !isReducedMotion();
-    const format = playsClips ? await detectAlphaClipFormat() : null;
-    clip = format ? (url: string) => alphaClipUrl(url, format) : null;
-    stages = mapPrefetchStages(deck, clip);
-    if (deck === 'desktop' && !link.saveData && !link.slow) whenRevealedAndIdle(() => release('first'));
+  const begin = () => {
+    stages = mapPrefetchStages(deck, null);
     // For the page's life: the experience may unmount and mount again (a content page and back); the queue stays.
     let phase = jotaiStore.get(sectionStateAtom).phase;
     jotaiStore.sub(sectionStateAtom, () => {
@@ -176,5 +170,5 @@ export function startMapPrefetch(deck: MapDeckKind) {
     setQueueForeground(reach() === PRESENCE && jotaiStore.get(sectionStateAtom).index === PRESENCE);
     check();
   };
-  void begin();
+  begin();
 }
