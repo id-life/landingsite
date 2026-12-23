@@ -14,6 +14,18 @@
  * out from the speed the fingers had; a lighter touch goes back. A mouse wheel's notch is one or two events with no
  * travel to follow: it carries on over most of the step's original length, starting at once.
  *
+ * Three rules added the same day, from the owner's first hours with it on the test site:
+ * - A swipe is let go when it slows, not when it stops. A trackpad's momentum fades for a second or more: followed to
+ *   its end, the view crawled to a stand halfway (from Portfolio, on the hero's red wordmark), waited out releaseMs and
+ *   then leapt on as the settle began. Once the speed has fallen to letGoShare of the fastest the swipe had, the settle
+ *   takes over from that speed (letGo), and the rest of the momentum is not followed.
+ * - Every gesture is a step. A second swipe while the first step was still settling was taken for more of the same
+ *   step and did nothing. A gesture begins after a pause, on a turn, or when the stream's sizes rise again after having
+ *   faded (readPush: fingers pushing again while the last swipe's momentum still runs). A new gesture in the step's
+ *   direction ends that step where it is and begins the next from there (a chained step: its progress starts below 0,
+ *   at the way still to go to the section it starts from); one against it takes the step back with the fingers.
+ * - A light touch that went back can be taken up again by the same gesture.
+ *
  * This file is the arithmetic (unit-tested); src/hooks/anim/useDesktopSections.ts feeds it the wheel.
  */
 export const WHEEL_DRAG = {
@@ -36,6 +48,26 @@ export const WHEEL_DRAG = {
   notchEvents: 2,
   /** The share of its scroll length that a stretch with nothing on screen takes of the step (pathShare). */
   blankPace: 0.1,
+  /** The window, ending at the last event, over which the speed is read while the swipe is followed. */
+  speedMs: 48,
+  /** A swipe is let go once its speed is this share of the fastest it had, if it ever was letGoFloor fast (steps/s). */
+  letGoShare: 0.6,
+  letGoFloor: 1,
+  /** Wheel events a swipe must have before it can be let go (a notch or two of a mouse wheel is no swipe). */
+  letGoEvents: 4,
+  /** Under this speed (steps/s) a released swipe stands still: its settle starts gently instead of at full speed. */
+  standstill: 0.25,
+  standstillEase: 'power2.inOut',
+  /**
+   * How far the fingers take a step; the settle always makes the landing. A hard flick has a whole step's travel in
+   * its first 200 ms: taken to the end by the fingers, the view shot through the section in 0.6 s.
+   */
+  followMax: 0.8,
+  /** A new push inside a stream: its sizes have faded to pushFaded of their peak, then rise for pushEvents events. */
+  pushFaded: 0.4,
+  pushRise: 2,
+  pushRisePx: 6,
+  pushEvents: 2,
 } as const;
 
 /** A wheel event's travel in px, whatever unit the browser reports it in (Firefox reports lines for a mouse wheel). */
@@ -45,9 +77,12 @@ export function wheelPixels(deltaY: number, deltaMode: number, pageHeight: numbe
   return deltaY;
 }
 
-/** The step's progress (0 at the section left, 1 at the one entered) for the travel so far. */
-export function dragProgress(travel: number) {
-  return Math.min(1, Math.max(0, travel / WHEEL_DRAG.full));
+/**
+ * The step's progress (0 at the section left, 1 at the one entered) for the travel so far. `from` is where the step
+ * began: 0, or below 0 for a chained step, which starts before the section it leaves.
+ */
+export function dragProgress(travel: number, from = 0) {
+  return Math.min(1, Math.max(Math.min(0, from), travel / WHEEL_DRAG.full));
 }
 
 /**
@@ -66,8 +101,9 @@ export type BlankStretch = { from: number; to: number };
  * stretch is crossed between two wheel events (the smoother's glide still carries the view over it).
  */
 export function pathShare(progress: number, blank: BlankStretch | null) {
-  const p = Math.min(1, Math.max(0, progress));
-  if (!blank) return p;
+  const p = Math.min(1, progress);
+  // Before the start (a chained step on its way to the section it starts from): the way itself.
+  if (p <= 0 || !blank) return p;
   const from = Math.min(1, Math.max(0, Math.min(blank.from, blank.to)));
   const to = Math.min(1, Math.max(0, Math.max(blank.from, blank.to)));
   const crossing = (to - from) * WHEEL_DRAG.blankPace;
@@ -81,19 +117,87 @@ export function pathShare(progress: number, blank: BlankStretch | null) {
 /** One wheel event as the drag kept it: when it came (ms) and the travel after it. */
 export type DragSample = { at: number; travel: number };
 
-/** The fingers' speed as the gesture ended, in progress per second, read over the last WHEEL_DRAG.velocityMs. */
-export function releaseVelocity(samples: DragSample[]) {
+/** The drag's speed in steps per second over the last `ms` of its events: above 0 towards the section it goes to. */
+export function dragSpeed(samples: DragSample[], ms: number = WHEEL_DRAG.speedMs) {
   const last = samples[samples.length - 1];
   if (!last) return 0;
-  const first = samples.find((sample) => last.at - sample.at <= WHEEL_DRAG.velocityMs) ?? last;
-  const ms = last.at - first.at;
-  if (ms <= 0) return 0;
-  return Math.max(0, (dragProgress(last.travel) - dragProgress(first.travel)) / (ms / 1000));
+  const first = samples.find((sample) => last.at - sample.at <= ms) ?? last;
+  const span = last.at - first.at;
+  if (span <= 0) return 0;
+  return (last.travel - first.travel) / WHEEL_DRAG.full / (span / 1000);
+}
+
+/** The fingers' speed as the gesture ended, in progress per second, read over the last WHEEL_DRAG.velocityMs. */
+export function releaseVelocity(samples: DragSample[]) {
+  return Math.max(0, dragSpeed(samples, WHEEL_DRAG.velocityMs));
 }
 
 /** Whether a released gesture carries on to the next section (true) or returns (false). */
 export function commits(travel: number) {
   return travel >= WHEEL_DRAG.commit;
+}
+
+/**
+ * Where a drag goes when it is let go: on to the section it was going to (1) or back to the one it left (0). What the
+ * fingers did since they took it up decides: WHEEL_DRAG.commit px or more either way; less keeps where it was heading
+ * (0 for a step just begun, so a light touch goes back).
+ */
+export function releaseHeading(travelAtGrab: number, travel: number, heading: 0 | 1): 0 | 1 {
+  const moved = travel - travelAtGrab;
+  if (moved >= WHEEL_DRAG.commit) return 1;
+  if (moved <= -WHEEL_DRAG.commit) return 0;
+  return heading;
+}
+
+/** Whether a swipe that was `peak` fast at its fastest and is `speed` fast now (steps/s) has been let go. */
+export function letGo(speed: number, peak: number, events: number) {
+  if (events < WHEEL_DRAG.letGoEvents || peak < WHEEL_DRAG.letGoFloor) return false;
+  return Math.abs(speed) > 0 && Math.abs(speed) <= peak * WHEEL_DRAG.letGoShare;
+}
+
+/** The settle's ease: from a standstill it starts gently; from a moving swipe, or for a notch, at its speed. */
+export function settleEaseFor(velocity: number, events: number) {
+  if (events <= WHEEL_DRAG.notchEvents) return WHEEL_DRAG.settleEase;
+  return Math.abs(velocity) < WHEEL_DRAG.standstill ? WHEEL_DRAG.standstillEase : WHEEL_DRAG.settleEase;
+}
+
+/**
+ * How long the way back to the section the step left takes, from `progress` (its distance from that section, as a
+ * share of the step) at `velocity` steps/s towards it: as settleSeconds, between returnSeconds and the original pace.
+ */
+export function backSeconds(progress: number, velocity: number, stepSeconds: number) {
+  const way = Math.abs(progress);
+  const longest = Math.max(WHEEL_DRAG.returnSeconds, stepSeconds * WHEEL_DRAG.settleShare * way);
+  if (velocity <= 0) return longest;
+  return Math.min(longest, Math.max(WHEEL_DRAG.returnSeconds, (2 * way) / velocity));
+}
+
+/** What readPush keeps of a stream of wheel events: its largest size, the smallest since, and the rise under way. */
+export type PushReader = { peak: number; trough: number; rising: number };
+export const newPushReader = (): PushReader => ({ peak: 0, trough: 0, rising: 0 });
+
+/**
+ * Reads one wheel event's size (px) of a stream; true when the event begins a new push in a stream that never paused.
+ * A trackpad's momentum only fades, and a mouse wheel's notches are all one size: sizes that have faded to
+ * WHEEL_DRAG.pushFaded of their peak and then rise, by more than twice and 6 px over the smallest, for two events
+ * running, are fingers pushing again. `fresh` starts a new stream (after a pause or a turn).
+ */
+export function readPush(reader: PushReader, size: number, fresh: boolean) {
+  if (fresh) {
+    Object.assign(reader, { peak: size, trough: size, rising: 0 });
+    return false;
+  }
+  const faded = reader.trough <= reader.peak * WHEEL_DRAG.pushFaded;
+  const rise = faded && size >= reader.trough * WHEEL_DRAG.pushRise + WHEEL_DRAG.pushRisePx;
+  reader.rising = rise ? reader.rising + 1 : 0;
+  if (reader.rising >= WHEEL_DRAG.pushEvents) {
+    Object.assign(reader, { peak: size, trough: size, rising: 0 });
+    return true;
+  }
+  if (rise) return false;
+  if (size > reader.peak) Object.assign(reader, { peak: size, trough: size });
+  else reader.trough = Math.min(reader.trough, size);
+  return false;
 }
 
 /**

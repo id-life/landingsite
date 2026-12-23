@@ -1,7 +1,22 @@
 // The laptop deck's wheel step follows the fingers (src/motion/wheelDrag.ts): travel is progress, a released swipe
 // carries on from the fingers' speed, a light touch goes back, a mouse wheel's notch takes most of the original length.
 import { describe, expect, test } from 'vitest';
-import { commits, dragProgress, pathShare, releaseVelocity, settleSeconds, WHEEL_DRAG, wheelPixels } from '@/motion/wheelDrag';
+import {
+  backSeconds,
+  commits,
+  dragProgress,
+  dragSpeed,
+  letGo,
+  newPushReader,
+  pathShare,
+  readPush,
+  releaseHeading,
+  releaseVelocity,
+  settleEaseFor,
+  settleSeconds,
+  WHEEL_DRAG,
+  wheelPixels,
+} from '@/motion/wheelDrag';
 
 describe('the wheel step as a drag', () => {
   test('travel is progress, whatever the scroll distance between two sections', () => {
@@ -58,8 +73,10 @@ describe('the wheel step as a drag', () => {
 
   test('without an empty stretch the path is the progress', () => {
     for (const p of [0, 0.25, 0.5, 1]) expect(pathShare(p, null)).toBe(p);
-    expect(pathShare(-1, null)).toBe(0);
     expect(pathShare(2, null)).toBe(1);
+    // Before the start (a chained step still on its way to the section it starts from): the way itself.
+    expect(pathShare(-0.3, null)).toBe(-0.3);
+    expect(pathShare(-0.3, { from: 0.44, to: 0.71 })).toBe(-0.3);
     // A stretch with no length changes nothing.
     expect(pathShare(0.4, { from: 0.5, to: 0.5 })).toBe(0.4);
   });
@@ -94,5 +111,102 @@ describe('the wheel step as a drag', () => {
     expect(pathShare(0.55, blank)).toBeLessThan(0.44);
     // The same on the way back, where the stretch is given from its far end.
     expect(pathShare(0.3, { from: 0.56, to: 0.29 })).toBeCloseTo(pathShare(0.3, { from: 0.29, to: 0.56 }), 10);
+  });
+
+  test('a chained step begins before its start and still ends at 1', () => {
+    expect(dragProgress(-270, -0.4)).toBe(-0.3);
+    expect(dragProgress(-900, -0.4)).toBe(-0.4);
+    expect(dragProgress(450, -0.4)).toBe(0.5);
+    expect(dragProgress(2000, -0.4)).toBe(1);
+    // A step of its own never goes below its start.
+    expect(dragProgress(-50, 0)).toBe(0);
+  });
+
+  test('the speed has a direction, and is read over its own short window', () => {
+    const on = Array.from({ length: 10 }, (_, i) => ({ at: i * 8, travel: i * 9 }));
+    expect(dragSpeed(on)).toBeCloseTo(1.25, 5);
+    const back = Array.from({ length: 10 }, (_, i) => ({ at: i * 8, travel: 400 - i * 9 }));
+    expect(dragSpeed(back)).toBeCloseTo(-1.25, 5);
+    expect(releaseVelocity(back)).toBe(0);
+    expect(dragSpeed([])).toBe(0);
+  });
+
+  test('let go: what the fingers did since they took the step up decides where it goes', () => {
+    // A step just begun: a light touch goes back, more carries on.
+    expect(releaseHeading(0, WHEEL_DRAG.commit - 1, 0)).toBe(0);
+    expect(releaseHeading(0, WHEEL_DRAG.commit, 0)).toBe(1);
+    // Taken up while arriving: a pull back sends it back, a touch leaves it arriving.
+    expect(releaseHeading(600, 500, 1)).toBe(0);
+    expect(releaseHeading(600, 590, 1)).toBe(1);
+    // Taken up while going back: a push sends it on again.
+    expect(releaseHeading(300, 400, 0)).toBe(1);
+    expect(releaseHeading(300, 310, 0)).toBe(0);
+    // A chained step, begun before its start.
+    expect(releaseHeading(-360, -350, 0)).toBe(0);
+    expect(releaseHeading(-360, -200, 0)).toBe(1);
+  });
+
+  test('a swipe is let go when it slows, not when it stops', () => {
+    // Still speeding up, or steady: followed.
+    expect(letGo(2, 2, 20)).toBe(false);
+    expect(letGo(1.5, 2, 20)).toBe(false);
+    // Down to 60 % of its fastest: let go, in either direction.
+    expect(letGo(1.2, 2, 20)).toBe(true);
+    expect(letGo(-1.2, 2, 20)).toBe(true);
+    // A slow, deliberate drag is followed to its end, and so are a mouse wheel's notches.
+    expect(letGo(0.2, 0.5, 40)).toBe(false);
+    expect(letGo(1, 4, 2)).toBe(false);
+    // No speed read (one event in the window) is not slowing.
+    expect(letGo(0, 2, 20)).toBe(false);
+  });
+
+  test('the settle starts gently from a standstill, at its speed otherwise', () => {
+    expect(settleEaseFor(0.1, 30)).toBe(WHEEL_DRAG.standstillEase);
+    expect(settleEaseFor(1.4, 30)).toBe(WHEEL_DRAG.settleEase);
+    expect(settleEaseFor(0, 1)).toBe(WHEEL_DRAG.settleEase);
+  });
+
+  test('the way back takes its own speed, between the shortest return and the original pace', () => {
+    expect(backSeconds(0.02, 0, 2)).toBe(WHEEL_DRAG.returnSeconds);
+    expect(backSeconds(0.5, 0, 2)).toBeCloseTo(0.8, 5);
+    expect(backSeconds(0.5, 4, 2)).toBe(WHEEL_DRAG.returnSeconds);
+    expect(backSeconds(0.5, 1.6, 2)).toBeCloseTo(0.625, 5);
+    // A chained step before its start: the way to that start.
+    expect(backSeconds(-0.5, 0, 2)).toBeCloseTo(0.8, 5);
+  });
+
+  const stream = (sizes) => {
+    const reader = newPushReader();
+    return sizes.map((size, i) => readPush(reader, size, i === 0));
+  };
+  const fingers = (peak, n) =>
+    Array.from({ length: n }, (_, i) => Math.max(1, Math.round(peak * Math.sin((Math.PI / 2) * ((i + 1) / n)))));
+  const momentum = (peak, tau, until) => {
+    const sizes = [];
+    for (let i = 0; peak * Math.exp(-(i * 16) / tau) >= until; i += 1)
+      sizes.push(Math.round(peak * Math.exp(-(i * 16) / tau) * 10) / 10);
+    return sizes;
+  };
+
+  test("one swipe and its momentum are one gesture, as are a mouse wheel's notches", () => {
+    expect(stream([...fingers(24, 25), ...momentum(24, 250, 0.8)]).some(Boolean)).toBe(false);
+    expect(stream([...fingers(60, 20), ...momentum(60, 350, 0.8)]).some(Boolean)).toBe(false);
+    expect(stream(Array(12).fill(100)).some(Boolean)).toBe(false);
+    // Momentum with a pixel of noise.
+    expect(stream(momentum(30, 300, 0.8).map((size, i) => size + (i % 3 === 0 ? 1 : 0))).some(Boolean)).toBe(false);
+  });
+
+  test("fingers pushing again while the last swipe's momentum runs begin a new gesture", () => {
+    // The second swipe cuts the first's momentum at 9 px an event and at 2 px an event.
+    for (const until of [9, 2]) {
+      const first = [...fingers(24, 25), ...momentum(24, 250, until)];
+      const found = stream([...first, ...fingers(24, 25), ...momentum(24, 250, 0.8)]);
+      expect(found.slice(0, first.length).some(Boolean)).toBe(false);
+      const at = found.indexOf(true);
+      // Within the second swipe's first 12 events (about 100 ms), and only once.
+      expect(at).toBeGreaterThanOrEqual(first.length);
+      expect(at).toBeLessThan(first.length + 12);
+      expect(found.filter(Boolean)).toHaveLength(1);
+    }
   });
 });
