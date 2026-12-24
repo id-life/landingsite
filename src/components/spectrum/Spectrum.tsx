@@ -9,7 +9,13 @@ import {
 } from '@/atoms';
 import { NAV_LIST } from '@/components/nav/nav';
 import { useSectionNear } from '@/hooks/useDeferredAssets';
-import { afterSectionSettles, isLayoutRefreshing, isSectionMoving, sectionStateAtom } from '@/motion/sectionController';
+import {
+  afterSectionSettles,
+  isLayoutRefreshing,
+  isSectionMoving,
+  knownTarget,
+  sectionStateAtom,
+} from '@/motion/sectionController';
 import { spectrumGetSourceImgInfos, useSpectrumData } from '@/hooks/spectrum/useSpectrumData';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { cn } from '@/utils';
@@ -38,12 +44,13 @@ const SPECTRUM_INDEX = NAV_LIST.findIndex((item) => item.id === PAGE_ID);
 /**
  * The institutions' logos (about 250 kB of PNG on the desktop deck) load on approach, not with the hero: once the
  * visitor is within one section of Spectrum (useSectionNear: Insights reached, or a deep link to Spectrum or beyond),
- * or as soon as a section change towards it starts (a nav jump from the hero), so they arrive while the previous
+ * or as soon as a section change towards it starts (a nav jump from the hero; a wheel step once it has landed,
+ * knownTarget), so they arrive while the previous
  * section settles. Until then each logo keeps its box (fixed height, no request), so nothing shifts when they come.
  */
 function useLogosWanted() {
   const near = useSectionNear(SPECTRUM_INDEX);
-  const { target } = useAtomValue(sectionStateAtom);
+  const target = knownTarget(useAtomValue(sectionStateAtom));
   return near || target >= SPECTRUM_INDEX - 1;
 }
 

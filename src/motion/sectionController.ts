@@ -99,6 +99,13 @@ export type RunningMove = {
    * layout's). Without it the transition ends where the old layout put that section.
    */
   relayout?: () => void;
+  /**
+   * For a transition that can change where it ends by itself: the section it ends on if nothing else happens, or null
+   * while that is open. A wheel step follows the fingers (open), and one that falls short goes back to the section it
+   * left without the controller's doing: the state still names the section it set out for. Without this, the
+   * transition ends on the state's target.
+   */
+  heading?: () => number | null;
 };
 
 const IDLE: SectionState = { index: 0, target: 0, phase: 'idle', direction: 0, source: null };
@@ -165,6 +172,16 @@ export function isSectionMoving() {
   return read().phase === 'moving';
 }
 
+/**
+ * The section the visitor is known to be going to (the one shown, when idle): what loads ahead of them goes by this,
+ * not by `target`. A wheel step follows the fingers and may go back (a light touch does, and the fingers can take any
+ * step back), so the section it set out for counts only once it has landed: a touch of the wheel on the hero that
+ * returned to it had asked for the map's first pictures and Insights' covers.
+ */
+export function knownTarget(state: SectionState) {
+  return state.phase === 'moving' && state.source === 'wheel' ? state.index : state.target;
+}
+
 /** Set while ScrollTrigger refreshes after a resize: section callbacks must not act on the jumps it causes. */
 export function setLayoutRefreshing(value: boolean) {
   refreshing = value;
@@ -227,7 +244,10 @@ function finish(index: number, source: SectionSource) {
 
 /**
  * Go to the section at `index` (NAV_LIST order). Returns false when no tree is mounted or the index is out of
- * range. During a transition: the same target is a no-op, the origin reverses it, anything else retargets.
+ * range. During a transition: the section it is heading for is a no-op, the origin reverses it, anything else
+ * retargets. A wheel step that is going back by itself, or that the fingers still hold, is not heading for the section
+ * it set out for: asking for that section (a nav link, a key, Back) takes over from where the view is. (It was taken
+ * for "already going there" and dropped: a link clicked just after a light touch of the wheel did nothing.)
  */
 export function goToSection(target: number | string, source: SectionSource): boolean {
   const index = typeof target === 'string' ? sectionIndex(target) : target;
@@ -239,7 +259,8 @@ export function goToSection(target: number | string, source: SectionSource): boo
   focusOnLand = FOCUS_SOURCES.has(source) && takeKeyboardActivation();
   const state = read();
   if (running && state.phase === 'moving') {
-    if (index === state.target) return true;
+    const heading = running.heading ? running.heading() : state.target;
+    if (index === heading) return true;
     if (index === state.index && running.reversible) {
       write({ ...state, target: index, direction: index > state.target ? 1 : -1, source });
       running.transition.reverse();
@@ -277,9 +298,14 @@ export function stepSection(dir: -1 | 1, source: SectionSource): boolean {
   // REDUCED_STEP_GAP_MS between two steps, whatever the gesture rules of the input let through.
   if (isReducedMotion() && performance.now() - lastStepAt < REDUCED_STEP_GAP_MS) return true;
   if (state.phase === 'moving') {
-    // The same direction while moving: the step is already happening. The opposite one turns it around.
-    if (state.direction === dir || state.direction === 0) return true;
-    return goToSection(state.index, source);
+    if (state.direction === 0) return true;
+    // The same direction while moving: the step is already happening. The opposite one turns it around. The direction
+    // is the one the view is moving in: a wheel step may have turned back by itself (the state's direction is then
+    // the other way), or still be in the fingers (neither way yet).
+    const heading = running?.heading ? running.heading() : state.target;
+    const moving = heading === null ? 0 : heading === state.target ? state.direction : -state.direction;
+    if (moving === dir) return true;
+    return goToSection(dir === state.direction ? state.target : state.index, source);
   }
   const target = driver.stepTarget(dir);
   if (target === null) return false;

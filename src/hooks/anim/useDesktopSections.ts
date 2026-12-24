@@ -321,7 +321,9 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
     following = true;
   };
   const drag: WheelDrag = {
-    direction: to >= from ? 1 : -1,
+    // Back to the section's own rest from off it (the footer below Connect): the way the view has to go. (It was
+    // always "down": the events of a swipe up from the footer then cancelled the first one, and the view stayed.)
+    direction: (to === from ? end >= window.scrollY : to > from) ? 1 : -1,
     to,
     state: () => (following ? 'following' : heading ? 'arriving' : 'returning'),
     progress: () => step.progress,
@@ -407,6 +409,8 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
       },
     },
     reversible: true,
+    // In the fingers it is open; let go, it lands on the section it goes to, or goes back to the one it left.
+    heading: () => (following ? null : heading ? to : from),
     relayout: () => {
       const left = restOf(from);
       const landing = restOf(to);

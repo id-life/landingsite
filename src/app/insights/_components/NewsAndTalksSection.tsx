@@ -24,7 +24,7 @@ import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { useWindowResize } from '@/hooks/useWindowResize';
 import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
 import { layoutUnitPx } from '@/utils/layout-unit';
-import { sectionStateAtom } from '@/motion/sectionController';
+import { knownTarget, sectionStateAtom } from '@/motion/sectionController';
 import { safeHref } from '@/utils/safe-href';
 import { trackOutbound } from '@/lib/analytics/outbound';
 import { track } from '@/lib/analytics/track';
@@ -58,13 +58,13 @@ const insightsNearAtom = sectionNearAtom(INSIGHTS_INDEX);
  * laptop's second row, every further card that fits on the phone) load at once too instead of when lazy loading finds
  * them in view: on a deep link to /insights the laptop's LCP was a lazy cover of the second row, requested after the
  * intro. They load from the moment the visitor is within one section of Insights (sectionNearAtom: Portfolio reached,
- * or a deep link to Insights or beyond) or a section change to Portfolio or beyond starts (a nav jump from the hero),
- * as Spectrum's logos do; a visitor who stays on the hero downloads only the first four (EAGER_COVERS).
+ * or a deep link to Insights or beyond) or a section change to Portfolio or beyond starts (a nav jump from the hero;
+ * a wheel step once it has landed, knownTarget), as Spectrum's logos do; a visitor who stays on the hero downloads only the first four (EAGER_COVERS).
  *
  * One value of its own, read with useAtomValue: the row (every card of the list, none of them memoised) re-renders when
  * it turns true, not on every section change (the current section and the controller's state change with each).
  */
-const firstCoversWantedAtom = atom((get) => get(insightsNearAtom) || get(sectionStateAtom).target >= INSIGHTS_INDEX - 1);
+const firstCoversWantedAtom = atom((get) => get(insightsNearAtom) || knownTarget(get(sectionStateAtom)) >= INSIGHTS_INDEX - 1);
 
 function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
   const [isModalOpen, setIsModalOpen] = useState(false);

@@ -221,8 +221,10 @@ export function readPush(reader: PushReader, size: number, fresh: boolean) {
 
 /**
  * How long the settle to the next section takes. `stepSeconds` is the step's original length (2 or 3).
- * A swipe: the time a power2.out needs to cover the way left when it starts at the fingers' speed (its first speed is
- * twice the way over the time), between settleMin and settleMax. A short or slow swipe leaves most of the way to the
+ * A swipe: twice the way left over the fingers' speed, between settleMin and settleMax. (GSAP's power2.out is a cubic:
+ * it sets off at three times the way over the time, so within the limits the settle begins about half again as fast as
+ * the fingers were, and the smoother's lag takes that up. The lengths are the ones tuned on the test site with the
+ * owner; a change of the factor changes them.) A short or slow swipe leaves most of the way to the
  * settle: at settleShare of the original length for that way it took 1.4 to 2.1 s, starting gently, and the view hung
  * between the two sections all that time (owner, 2026-12-24: "it should snap to one page or the other at once").
  * A notch has no speed worth reading: settleShare of the original length for the way left.

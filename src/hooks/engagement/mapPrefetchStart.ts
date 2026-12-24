@@ -4,7 +4,7 @@ import { furthestSectionAtom } from '@/atoms/loading';
 import { jotaiStore } from '@/atoms/store';
 import { NAV_LIST } from '@/components/nav/nav';
 import { enqueuePrefetch, holdQueue, openQueue, promotePrefetch, setQueueForeground } from '@/lib/prefetch-queue';
-import { sectionStateAtom } from '@/motion/sectionController';
+import { knownTarget, sectionStateAtom } from '@/motion/sectionController';
 import { cardPrefetchItems, mapPrefetchStages, type MapCard, type MapDeckKind } from './mapMedia';
 
 const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
@@ -60,10 +60,13 @@ function linkKind(): Link {
   };
 }
 
-/** How near the visitor is to Presence: the furthest of the section shown, the one being moved to and the furthest reached. */
+/**
+ * How near the visitor is to Presence: the furthest of the section shown, the one they are known to be going to (a
+ * wheel step counts once it has landed, knownTarget) and the furthest reached.
+ */
 function reach() {
   const state = jotaiStore.get(sectionStateAtom);
-  return Math.max(state.index, state.target, jotaiStore.get(furthestSectionAtom));
+  return Math.max(state.index, knownTarget(state), jotaiStore.get(furthestSectionAtom));
 }
 
 /**
