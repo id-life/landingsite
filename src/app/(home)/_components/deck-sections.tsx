@@ -74,13 +74,33 @@ export function DeckSection({ part, deck }: { part: DeferredPart; deck: Deck }) 
   );
 }
 
+/**
+ * How long after a section change nothing mounts in the background: the section's entrance is playing. The browser
+ * reports idle time between two frames of an animation, so a section mounted "when idle" a few hundred ms after the
+ * visitor's first swipe: its render (and the two after it) fell into the entrance of the section just entered, which
+ * then stuttered (owner, 2026-12-24: a swipe before the hero's intro has ended). A move to a section not mounted yet
+ * does not wait for this: it asks for it at once (the phone driver).
+ */
+const ENTRANCE_HOLD_MS = 900;
+let sectionChangedAt = -Infinity;
+
 const idle = (callback: () => void) => {
-  if (typeof window.requestIdleCallback !== 'function') {
-    const timer = window.setTimeout(callback, 200);
-    return () => window.clearTimeout(timer);
-  }
-  const handle = window.requestIdleCallback(callback, { timeout: 2000 });
-  return () => window.cancelIdleCallback(handle);
+  let cancel: () => void = () => undefined;
+  const whenIdle = () => {
+    const wait = ENTRANCE_HOLD_MS - (performance.now() - sectionChangedAt);
+    if (wait > 0) {
+      const timer = window.setTimeout(whenIdle, wait);
+      cancel = () => window.clearTimeout(timer);
+    } else if (typeof window.requestIdleCallback !== 'function') {
+      const timer = window.setTimeout(callback, 200);
+      cancel = () => window.clearTimeout(timer);
+    } else {
+      const handle = window.requestIdleCallback(callback, { timeout: 2000 });
+      cancel = () => window.cancelIdleCallback(handle);
+    }
+  };
+  whenIdle();
+  return () => cancel();
 };
 
 const currentIndex = () => getSectionState().index;
@@ -90,8 +110,8 @@ const VISITOR_SOURCES = new Set<SectionSource>(['wheel', 'key', 'touch', 'nav', 
 
 /**
  * The phone deck's lower sections not mounted with its first screen mount after the intro has revealed the UI and the
- * page has been idle, or as soon as the visitor has moved to another section (the intro is over then), one per idle
- * period, the nearest to the section on screen first. Their code is asked for then, not with the hero: until then the
+ * page has been idle, or once the visitor has moved to another section and its entrance has played (ENTRANCE_HOLD_MS),
+ * one per idle period, the nearest to the section on screen first. Their code is asked for then, not with the hero: until then the
  * link belongs to the hero, the loader and the intro (the owner's answer 7A keeps them). Called from the phone deck's
  * Home; returns the cleanup.
  */
@@ -104,8 +124,21 @@ export function startDeferredSections(): () => void {
     if (stop) return;
     cancelReveal();
     unsubscribe();
-    stop = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
+    // The code is asked for now (a failure is forgotten: the next call asks again); the first section mounts once the
+    // entrance of the section the visitor has just moved to has played, the others one per idle period after it.
+    loadLowerSections().catch(() => undefined);
+    let cancel = idle(() => {
+      cancel = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
+    });
+    stop = () => cancel();
   };
+  let shown = currentIndex();
+  const unsubscribeChanges = jotaiStore.sub(sectionStateAtom, () => {
+    const index = currentIndex();
+    if (index === shown) return;
+    shown = index;
+    sectionChangedAt = performance.now();
+  });
   unsubscribe = jotaiStore.sub(sectionStateAtom, () => {
     const { phase, source } = getSectionState();
     if (phase === 'idle' && source && VISITOR_SOURCES.has(source)) start();
@@ -120,6 +153,7 @@ export function startDeferredSections(): () => void {
     window.removeEventListener('hashchange', onHashChange);
     cancelReveal();
     unsubscribe();
+    unsubscribeChanges();
     stop?.();
     notePhoneDeck(false);
   };

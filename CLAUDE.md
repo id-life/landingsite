@@ -97,7 +97,7 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`lower-sections.tsx`, in HomeEntry's boundary) makes the first commit wait for the chunk on the laptop deck
   (ScrollSmoother's pins need every section laid out) and on any phone visit but one to / (a deep link, a hash, a
   return to a section). Otherwise the chunk is asked for after `revealIdle.ts` or the visitor's first move, and its
-  sections mount one per idle period, nearest first. A phone move to a section not mounted yet is shown once it has
+  sections mount one per idle period, nearest first, never within 0.9 s of a section change (its entrance is playing). A phone move to a section not mounted yet is shown once it has
   committed (`usePhoneSectionDriver`); a window that turns into the laptop deck keeps the phone deck until the chunk is
   in (`keepsPhoneDeck`). One chunk, not one per section: per-section chunks repeated the modules they share and added
   16 requests and about 50 kB to every first visit of / (PERF-09). Never make the loader wait for code asked for after
@@ -161,8 +161,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   during the last swipe's momentum; a wheel step follows the fingers (owner, 2026-12-23): the gesture's travel is the
   step's progress, 900 px from one rest to the next, put through the page's own scroll so the smoother trails it with
   its 0.8 s lag, and once the swipe slows it settles on the next section from the speed it has, not following the
-  momentum to a stand (`src/motion/wheelDrag.ts`); a new gesture in the direction of a step that is settling and has nearly
-  arrived (`chainFrom`, `chainAfterMs`) ends that step where it is and begins the next from there (a chained step,
+  momentum to a stand, in `settleMin` to `settleMax` (0.6 to 0.7 s) however short the swipe was, so the view never
+  hangs between two sections (`src/motion/wheelDrag.ts`); a new gesture in the direction of a step that is settling
+  and is seen to have nearly arrived (`chainFrom` of the way as drawn, `chainAfterMs`) ends that step where it is and begins the next from there (a chained step,
   `standingOn`); earlier it takes the same step up, so a hesitant swipe is one step; one against it takes the step back
   with the fingers; a
   stretch of the way with nothing on screen, between Spectrum and Presence, takes a tenth of its length of the travel
@@ -178,7 +179,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   running is not stopped but re-measured by its move's `relayout`, so it lands on its section's new rest.
 - **Phone.** No document scroll: sections switch through the controller from the arrows (`SectionPager.tsx`,
   which also owns the inner pages), the menu and `useMobileSwipe` (a swipe counts only if nothing scrolled and no
-  `aria-modal` dialog is open). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
+  `aria-modal` dialog is open; content at its end, or within 8 px of it, does not count as scrolled, whatever iOS
+  reports while it bounces there). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
   arrow (or a second swipe) within that second waits and is taken when it has passed, so it never cuts the step
   before it. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
 - **URL and history.** `HashRouter` (loaded by `ExperienceRouter` in the root layout on the first experience URL, then
