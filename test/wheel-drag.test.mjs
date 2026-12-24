@@ -12,7 +12,6 @@ import {
   readPush,
   releaseHeading,
   releaseVelocity,
-  settleEaseFor,
   settleSeconds,
   WHEEL_DRAG,
   wheelPixels,
@@ -51,15 +50,17 @@ describe('the wheel step as a drag', () => {
     expect(releaseVelocity([{ at: 5, travel: 100 }])).toBe(0);
   });
 
-  test('a swipe settles from its own speed, between the shortest settle and the original pace', () => {
+  test('a swipe settles from its own speed, between the shortest settle and the longest', () => {
     // Fast: the shortest.
     expect(settleSeconds(0.3, 5, 2, 30)).toBe(WHEEL_DRAG.settleMin);
-    // One step a second with 60 % left: a power2.out starting at that speed takes 2 x 0.6 / 1 = 1.2 s, but never
-    // longer than the original pace for the way left (2 s x 0.8 x 0.6 = 0.96 s).
-    expect(settleSeconds(0.4, 1, 2, 30)).toBeCloseTo(0.96, 5);
-    expect(settleSeconds(0.4, 1, 3, 30)).toBeCloseTo(1.2, 5);
-    // Slow fingers: the original pace for the way left.
-    expect(settleSeconds(0.2, 0.1, 2, 30)).toBeCloseTo(2 * 0.8 * 0.8, 5);
+    // 1.85 steps a second with 60 % left: a power2.out starting at that speed takes 2 x 0.6 / 1.85 = 0.65 s.
+    expect(settleSeconds(0.4, 1.85, 2, 30)).toBeCloseTo(1.2 / 1.85, 5);
+    // Slower: the longest, whatever the step's original length (a swipe that fell short snaps on, it does not glide).
+    expect(settleSeconds(0.4, 1, 2, 30)).toBe(WHEEL_DRAG.settleMax);
+    expect(settleSeconds(0.4, 1, 3, 30)).toBe(WHEEL_DRAG.settleMax);
+    // A short, slow swipe, or one that came to a stand: the same.
+    expect(settleSeconds(0.1, 0.1, 3, 30)).toBe(WHEEL_DRAG.settleMax);
+    expect(settleSeconds(0.1, 0, 2, 30)).toBe(WHEEL_DRAG.settleMax);
   });
 
   test("a mouse wheel's notch takes the original pace, whatever speed one event seems to have", () => {
@@ -153,26 +154,24 @@ describe('the wheel step as a drag', () => {
     // Down to 60 % of its fastest: let go, in either direction.
     expect(letGo(1.2, 2, 20)).toBe(true);
     expect(letGo(-1.2, 2, 20)).toBe(true);
-    // A slow, deliberate drag is followed to its end, and so are a mouse wheel's notches.
-    expect(letGo(0.2, 0.5, 40)).toBe(false);
+    // A slow swipe must fall further, to 40 % of its fastest.
+    expect(letGo(0.3, 0.5, 40)).toBe(false);
+    expect(letGo(0.2, 0.5, 40)).toBe(true);
+    // The slowest drags are followed to their end, and so are a mouse wheel's notches.
+    expect(letGo(0.05, 0.2, 40)).toBe(false);
     expect(letGo(1, 4, 2)).toBe(false);
     // No speed read (one event in the window) is not slowing.
     expect(letGo(0, 2, 20)).toBe(false);
   });
 
-  test('the settle starts gently from a standstill, at its speed otherwise', () => {
-    expect(settleEaseFor(0.1, 30)).toBe(WHEEL_DRAG.standstillEase);
-    expect(settleEaseFor(1.4, 30)).toBe(WHEEL_DRAG.settleEase);
-    expect(settleEaseFor(0, 1)).toBe(WHEEL_DRAG.settleEase);
-  });
-
-  test('the way back takes its own speed, between the shortest return and the original pace', () => {
+  test('the way back takes its own speed, between the shortest return and the longest settle', () => {
     expect(backSeconds(0.02, 0, 2)).toBe(WHEEL_DRAG.returnSeconds);
-    expect(backSeconds(0.5, 0, 2)).toBeCloseTo(0.8, 5);
+    expect(backSeconds(0.35, 0, 2)).toBeCloseTo(0.56, 5);
+    expect(backSeconds(0.5, 0, 2)).toBe(WHEEL_DRAG.settleMax);
     expect(backSeconds(0.5, 4, 2)).toBe(WHEEL_DRAG.returnSeconds);
     expect(backSeconds(0.5, 1.6, 2)).toBeCloseTo(0.625, 5);
     // A chained step before its start: the way to that start.
-    expect(backSeconds(-0.5, 0, 2)).toBeCloseTo(0.8, 5);
+    expect(backSeconds(-0.5, 0, 3)).toBe(WHEEL_DRAG.settleMax);
   });
 
   const stream = (sizes) => {

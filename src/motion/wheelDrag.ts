@@ -22,7 +22,7 @@
  * - Every gesture is a step. A second swipe while the first step was still settling was taken for more of the same
  *   step and did nothing. A gesture begins after a pause, on a turn, or when the stream's sizes rise again after having
  *   faded (readPush: fingers pushing again while the last swipe's momentum still runs). A new gesture in the step's
- *   direction, once that step has got chainFrom of its way, ends it where it is and begins the next from there (a
+ *   direction, once that step is seen to have got chainFrom of its way, ends it where it is and begins the next (a
  *   chained step: its progress starts below 0, at the way still to go to the section it starts from); earlier, it takes
  *   the same step up, as does one against it, which takes the step back with the fingers.
  * - A light touch that went back can be taken up again by the same gesture.
@@ -38,10 +38,14 @@ export const WHEEL_DRAG = {
   releaseMs: 140,
   /** The window, ending at the last event, over which the fingers' speed is read. */
   velocityMs: 120,
-  /** The settle's shortest length, and its longest as a share of the step's original length for the way left. */
+  /**
+   * The settle's shortest and longest length (s). A notch of a mouse wheel has no travel of its own: it takes
+   * settleShare of the step's original length for the way left.
+   */
   settleMin: 0.6,
+  settleMax: 0.7,
   settleShare: 0.8,
-  /** Going back to the section the gesture began on. */
+  /** Going back to the section the gesture began on: its shortest length (its longest is settleMax). */
   returnSeconds: 0.45,
   /** GSAP's name for the settle: it starts at the speed it is given and comes to rest. */
   settleEase: 'power2.out',
@@ -54,11 +58,11 @@ export const WHEEL_DRAG = {
   /** A swipe is let go once its speed is this share of the fastest it had, if it ever was letGoFloor fast (steps/s). */
   letGoShare: 0.6,
   letGoFloor: 1,
+  /** A slower swipe, if it ever was letGoSlowFloor fast, once its speed is letGoSlowShare of its fastest. */
+  letGoSlowShare: 0.4,
+  letGoSlowFloor: 0.3,
   /** Wheel events a swipe must have before it can be let go (a notch or two of a mouse wheel is no swipe). */
   letGoEvents: 4,
-  /** Under this speed (steps/s) a released swipe stands still: its settle starts gently instead of at full speed. */
-  standstill: 0.25,
-  standstillEase: 'power2.inOut',
   /**
    * How far the fingers take a step; the settle always makes the landing. A hard flick has a whole step's travel in
    * its first 200 ms: taken to the end by the fingers, the view shot through the section in 0.6 s.
@@ -68,6 +72,8 @@ export const WHEEL_DRAG = {
    * How far a step must have got for a new gesture in its direction to begin the next one. Before that the gesture
    * takes the same step up: a swipe that starts with a small move and a pause, or slows and pushes again in one touch,
    * reads as two gestures and went two sections (owner, 2026-12-23: "now and then one swipe turns two pages").
+   * Measured on what is drawn (the smoother's content, which trails the scroll), not on the step's own progress: the
+   * settle takes the progress there within 0.2 s, long before the visitor sees the next section.
    */
   chainFrom: 0.6,
   /** ... and how long it must have been under way (ms): two swipes of a hand are further apart than this. */
@@ -160,25 +166,27 @@ export function releaseHeading(travelAtGrab: number, travel: number, heading: 0 
   return heading;
 }
 
-/** Whether a swipe that was `peak` fast at its fastest and is `speed` fast now (steps/s) has been let go. */
+/**
+ * Whether a swipe that was `peak` fast at its fastest and is `speed` fast now (steps/s) has been let go. A slow swipe
+ * (one that never was letGoFloor fast) must fall further, to letGoSlowShare of its fastest: fingers that move slowly
+ * are less even, and its momentum is short anyway.
+ */
 export function letGo(speed: number, peak: number, events: number) {
-  if (events < WHEEL_DRAG.letGoEvents || peak < WHEEL_DRAG.letGoFloor) return false;
-  return Math.abs(speed) > 0 && Math.abs(speed) <= peak * WHEEL_DRAG.letGoShare;
-}
-
-/** The settle's ease: from a standstill it starts gently; from a moving swipe, or for a notch, at its speed. */
-export function settleEaseFor(velocity: number, events: number) {
-  if (events <= WHEEL_DRAG.notchEvents) return WHEEL_DRAG.settleEase;
-  return Math.abs(velocity) < WHEEL_DRAG.standstill ? WHEEL_DRAG.standstillEase : WHEEL_DRAG.settleEase;
+  if (events < WHEEL_DRAG.letGoEvents || peak < WHEEL_DRAG.letGoSlowFloor) return false;
+  const share = peak >= WHEEL_DRAG.letGoFloor ? WHEEL_DRAG.letGoShare : WHEEL_DRAG.letGoSlowShare;
+  return Math.abs(speed) > 0 && Math.abs(speed) <= peak * share;
 }
 
 /**
  * How long the way back to the section the step left takes, from `progress` (its distance from that section, as a
- * share of the step) at `velocity` steps/s towards it: as settleSeconds, between returnSeconds and the original pace.
+ * share of the step) at `velocity` steps/s towards it: as settleSeconds, between returnSeconds and settleMax.
  */
 export function backSeconds(progress: number, velocity: number, stepSeconds: number) {
   const way = Math.abs(progress);
-  const longest = Math.max(WHEEL_DRAG.returnSeconds, stepSeconds * WHEEL_DRAG.settleShare * way);
+  const longest = Math.min(
+    WHEEL_DRAG.settleMax,
+    Math.max(WHEEL_DRAG.returnSeconds, stepSeconds * WHEEL_DRAG.settleShare * way),
+  );
   if (velocity <= 0) return longest;
   return Math.min(longest, Math.max(WHEEL_DRAG.returnSeconds, (2 * way) / velocity));
 }
@@ -214,12 +222,16 @@ export function readPush(reader: PushReader, size: number, fresh: boolean) {
 /**
  * How long the settle to the next section takes. `stepSeconds` is the step's original length (2 or 3).
  * A swipe: the time a power2.out needs to cover the way left when it starts at the fingers' speed (its first speed is
- * twice the way over the time), between settleMin and settleShare of the original length for the way left. A notch
- * has no speed worth reading: the longest.
+ * twice the way over the time), between settleMin and settleMax. A short or slow swipe leaves most of the way to the
+ * settle: at settleShare of the original length for that way it took 1.4 to 2.1 s, starting gently, and the view hung
+ * between the two sections all that time (owner, 2026-12-24: "it should snap to one page or the other at once").
+ * A notch has no speed worth reading: settleShare of the original length for the way left.
  */
 export function settleSeconds(progress: number, velocity: number, stepSeconds: number, events: number) {
   const left = Math.max(0, 1 - progress);
-  const longest = Math.max(WHEEL_DRAG.settleMin, stepSeconds * WHEEL_DRAG.settleShare * left);
-  if (events <= WHEEL_DRAG.notchEvents || velocity <= 0) return longest;
+  const paced = Math.max(WHEEL_DRAG.settleMin, stepSeconds * WHEEL_DRAG.settleShare * left);
+  if (events <= WHEEL_DRAG.notchEvents) return paced;
+  const longest = Math.min(WHEEL_DRAG.settleMax, paced);
+  if (velocity <= 0) return longest;
   return Math.min(longest, Math.max(WHEEL_DRAG.settleMin, (2 * left) / velocity));
 }

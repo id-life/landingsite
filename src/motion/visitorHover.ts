@@ -17,15 +17,24 @@ import { isSectionMoving } from '@/motion/sectionController';
 /** px between the scroll position and where the laptop deck's content is drawn, under which the view is at rest. */
 const AT_REST_PX = 2;
 
+/**
+ * The scroll position the laptop deck is drawn at: ScrollSmoother's content trails the page's scroll by its lag, so
+ * this is what the visitor sees, not where the scroll has got. Null without that content (the phone deck has none).
+ */
+export function drawnScrollTop(): number | null {
+  const content = document.getElementById('content');
+  if (!content) return null;
+  const transform = getComputedStyle(content).transform;
+  if (!transform || transform === 'none') return 0;
+  return -new DOMMatrixReadOnly(transform).m42;
+}
+
 /** True while a section change runs, or the laptop deck's content still glides to the scroll position. */
 export function isViewMoving() {
   if (isSectionMoving()) return true;
-  // ScrollSmoother's content (the laptop deck): it trails the scroll by its lag. The phone deck has none.
-  const content = document.getElementById('content');
-  if (!content) return false;
-  const transform = getComputedStyle(content).transform;
-  if (!transform || transform === 'none') return false;
-  return Math.abs(-new DOMMatrixReadOnly(transform).m42 - window.scrollY) > AT_REST_PX;
+  const drawn = drawnScrollTop();
+  if (drawn === null) return false;
+  return Math.abs(drawn - window.scrollY) > AT_REST_PX;
 }
 
 let cancelPending: (() => void) | null = null;

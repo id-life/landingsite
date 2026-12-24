@@ -31,7 +31,6 @@ import {
   pathShare,
   readPush,
   releaseHeading,
-  settleEaseFor,
   settleSeconds,
   WHEEL_DRAG,
   wheelPixels,
@@ -41,6 +40,7 @@ import {
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { getRestScroll } from '@/utils/section-step';
+import { drawnScrollTop } from '@/motion/visitorHover';
 
 /**
  * The desktop deck's side of the section controller (MOT-01), mounted once in Home: the driver (rest poses,
@@ -199,6 +199,8 @@ type WheelDrag = {
   state: () => 'following' | 'arriving' | 'returning';
   /** How far it has got: 0 at the section it leaves, 1 at the one it goes to. */
   progress: () => number;
+  /** Whether what is drawn (the smoother's content, which trails the scroll) has got WHEEL_DRAG.chainFrom of the way. */
+  seenNearlyThere: () => boolean;
   /** When its first wheel event came (the events' own clock), or null before it. */
   began: () => number | null;
   /** One wheel event of gesture `gesture`. */
@@ -294,8 +296,7 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
     if (step.progress === target) return finish(target);
     tween = gsap.to(step, { progress: target, duration: seconds, ease, onUpdate: place, onComplete: () => finish(target) });
   };
-  const settleOn = (speed: number) =>
-    settle(1, settleSeconds(step.progress, Math.max(0, speed), stepSeconds, events), settleEaseFor(speed, events));
+  const settleOn = (speed: number) => settle(1, settleSeconds(step.progress, Math.max(0, speed), stepSeconds, events));
   const settleBack = (speed: number) => settle(0, backSeconds(step.progress, Math.max(0, -speed), stepSeconds));
   // No wheel event for releaseMs: the fingers have stopped, or left without momentum.
   const release = () => {
@@ -324,6 +325,11 @@ function wheelDragMove(to: number, from: number, end: number): RunningMove {
     to,
     state: () => (following ? 'following' : heading ? 'arriving' : 'returning'),
     progress: () => step.progress,
+    seenNearlyThere: () => {
+      const drawn = drawnScrollTop();
+      if (drawn === null || path.start === null || path.end === path.start) return false;
+      return (drawn - path.start) / (path.end - path.start) >= pathShare(WHEEL_DRAG.chainFrom, blank);
+    },
     began: () => beganAt,
     feed(delta, at, gesture) {
       if (ended) return;
@@ -644,14 +650,15 @@ export function useDesktopSections(enabled = true) {
       const chains =
         drag !== null &&
         drag.state() === 'arriving' &&
-        drag.progress() >= WHEEL_DRAG.chainFrom &&
         now - (drag.began() ?? now) >= WHEEL_DRAG.chainAfterMs &&
         gesture !== stepGesture &&
         sign === drag.direction &&
         drag.to + sign >= 0 &&
         drag.to + sign < NAV_LIST.length &&
         restOf(drag.to + sign) !== null &&
-        !isReducedMotion();
+        !isReducedMotion() &&
+        // Last: it reads the content's style.
+        drag.seenNearlyThere();
       if (drag && !chains) {
         // A gesture that the step under way has taken gives no step of its own: one that takes the step all the way
         // back has undone it, and goes no further.
