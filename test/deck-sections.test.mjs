@@ -134,12 +134,14 @@ describe('mounting in idle slices', () => {
     idle = [];
     loads = 0;
   });
-  const start = (current, fail = false) =>
+  /** `arrives`: a promise the code waits for (a slow link), else it is in at once. */
+  const start = (current, { fail = false, arrives = null } = {}) =>
     deck.mountInIdleSlices({
       current: () => current,
       load: () => {
         loads += 1;
-        return fail ? Promise.reject(new Error('offline')) : Promise.resolve();
+        if (fail) return Promise.reject(new Error('offline'));
+        return arrives ?? Promise.resolve();
       },
       idle: (callback) => {
         idle.push(callback);
@@ -157,16 +159,49 @@ describe('mounting in idle slices', () => {
     deck.notePartMounted('insights_page', true);
     start(1);
     await flush();
+    // Nothing mounts before an idle period, the first section included.
+    expect(deck.isSectionMounted('spectrum_page')).toBe(false);
+    expect(idle).toHaveLength(1);
+    await nextSlice();
     expect(deck.isSectionMounted('spectrum_page')).toBe(true);
-    // The next one waits for an idle period.
+    // The next one waits for an idle period of its own.
     expect(deck.isSectionMounted('engagement_page')).toBe(false);
     await nextSlice();
     expect(deck.isSectionMounted('engagement_page')).toBe(true);
     await nextSlice();
     await nextSlice();
     expect(deck.sectionsNotMounted()).toEqual([]);
-    await nextSlice();
     expect(idle).toEqual([]);
+  });
+
+  test('code that arrives late mounts nothing by arriving: the idle period is asked for after it', async () => {
+    mountWhenWanted();
+    let arrive;
+    start(0, { arrives: new Promise((resolve) => (arrive = resolve)) });
+    await flush();
+    // Still on its way: no idle period has been asked for, so none can come before the code and mount on arrival.
+    expect(idle).toEqual([]);
+    arrive();
+    await flush();
+    expect(deck.partWanted('insights_page')).toBe(null);
+    expect(idle).toHaveLength(1);
+    await nextSlice();
+    expect(deck.isSectionMounted('insights_page')).toBe(true);
+  });
+
+  test('the section nearest the visitor when the idle period comes is the one that mounts', async () => {
+    mountWhenWanted();
+    let current = 1;
+    deck.mountInIdleSlices({
+      current: () => current,
+      load: () => Promise.resolve(),
+      idle: (callback) => (idle.push(callback), () => idle.splice(idle.indexOf(callback), 1)),
+    });
+    await flush();
+    current = 5;
+    await nextSlice();
+    expect(deck.isSectionMounted('twin_page')).toBe(true);
+    expect(deck.isSectionMounted('insights_page')).toBe(false);
   });
 
   test('the next section waits for the one before it to mount', async () => {
@@ -174,15 +209,17 @@ describe('mounting in idle slices', () => {
     deck.notePartMounted('contact_panel', true);
     start(6);
     await flush();
+    await nextSlice();
     expect(deck.partWanted('twin_page')).toBe('idle');
     expect(idle).toEqual([]);
     deck.notePartMounted('twin_page', true);
+    await flush();
     expect(idle).toHaveLength(1);
   });
 
   test('if the code does not arrive, nothing more is mounted here (a move asks again)', async () => {
     mountWhenWanted();
-    start(0, true);
+    start(0, { fail: true });
     await flush();
     expect(loads).toBe(1);
     expect(deck.partWanted('insights_page')).toBe(null);
@@ -192,7 +229,9 @@ describe('mounting in idle slices', () => {
   test('cancelled, it mounts nothing more', async () => {
     mountWhenWanted();
     const stop = start(0);
+    await flush();
     stop();
+    expect(idle).toEqual([]);
     await flush();
     expect(deck.partWanted('insights_page')).toBe(null);
   });

@@ -78,26 +78,33 @@ export function DeckSection({ part, deck }: { part: DeferredPart; deck: Deck }) 
  * How long after a section change nothing mounts in the background: the section's entrance is playing. The browser
  * reports idle time between two frames of an animation, so a section mounted "when idle" a few hundred ms after the
  * visitor's first swipe: its render (and the two after it) fell into the entrance of the section just entered, which
- * then stuttered (owner, 2026-12-24: a swipe before the hero's intro has ended). A move to a section not mounted yet
- * does not wait for this: it asks for it at once (the phone driver).
+ * then stuttered (owner, 2026-12-24: a swipe before the hero's intro has ended). The hold is read again when the idle
+ * period comes: one asked for before the visitor moved came a few ms after the move. A move to a section not mounted
+ * yet does not wait for this: it asks for it at once (the phone driver).
  */
 const ENTRANCE_HOLD_MS = 900;
 let sectionChangedAt = -Infinity;
+const entranceLeft = () => ENTRANCE_HOLD_MS - (performance.now() - sectionChangedAt);
 
 const idle = (callback: () => void) => {
   let cancel: () => void = () => undefined;
+  const later = (run: () => void, ms: number) => {
+    const timer = window.setTimeout(run, ms);
+    cancel = () => window.clearTimeout(timer);
+  };
   const whenIdle = () => {
-    const wait = ENTRANCE_HOLD_MS - (performance.now() - sectionChangedAt);
-    if (wait > 0) {
-      const timer = window.setTimeout(whenIdle, wait);
-      cancel = () => window.clearTimeout(timer);
-    } else if (typeof window.requestIdleCallback !== 'function') {
-      const timer = window.setTimeout(callback, 200);
-      cancel = () => window.clearTimeout(timer);
-    } else {
-      const handle = window.requestIdleCallback(callback, { timeout: 2000 });
+    const wait = entranceLeft();
+    if (wait > 0) later(whenIdle, wait);
+    else if (typeof window.requestIdleCallback !== 'function') later(run, 200);
+    else {
+      const handle = window.requestIdleCallback(run, { timeout: 2000 });
       cancel = () => window.cancelIdleCallback(handle);
     }
+  };
+  // The idle period has come: the visitor may have moved since it was asked for.
+  const run = () => {
+    if (entranceLeft() > 0) whenIdle();
+    else callback();
   };
   whenIdle();
   return () => cancel();
@@ -124,13 +131,9 @@ export function startDeferredSections(): () => void {
     if (stop) return;
     cancelReveal();
     unsubscribe();
-    // The code is asked for now (a failure is forgotten: the next call asks again); the first section mounts once the
-    // entrance of the section the visitor has just moved to has played, the others one per idle period after it.
-    loadLowerSections().catch(() => undefined);
-    let cancel = idle(() => {
-      cancel = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
-    });
-    stop = () => cancel();
+    // The code is asked for now; each section mounts in an idle period of its own, never while the entrance of the
+    // section the visitor has just moved to is playing (idle).
+    stop = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
   };
   let shown = currentIndex();
   const unsubscribeChanges = jotaiStore.sub(sectionStateAtom, () => {
