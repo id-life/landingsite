@@ -1,4 +1,4 @@
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { activeBookDotAtom, activeMeetingDotAtom, activeSponsorDotAtom, mobileMapScrollProgressAtom } from '@/atoms/engagement';
 import { WorldMap } from '@/components/engagement/WorldMap';
 import type { MapDeck } from '@/components/engagement/WorldMapDotComponents';
@@ -106,7 +106,7 @@ function DesktopPresence() {
 
 /** Phone deck: a full-height panel shown while current, with its title, the map strip and the strip's progress. */
 function PhonePresence() {
-  const currentPage = useAtomValue(mobileCurrentPageAtom);
+  const shown = useAtomValue(phoneSectionShownAtom(PAGE_ID));
   const { enterAnimate } = useMobileEngagementAnim();
   const meeting = useAtomValue(activeMeetingDotAtom);
   const book = useAtomValue(activeBookDotAtom);
@@ -114,10 +114,10 @@ function PhonePresence() {
   const cardOpen = meeting !== null || book !== null || sponsor !== null;
 
   useEffect(() => {
-    if (currentPage?.id !== PAGE_ID) return;
+    if (!shown) return;
     return enterAnimate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage]);
+  }, [shown]);
 
   // No CSS animation here (e.g. animate-fade-in): it creates a stacking context that breaks the badges'
   // backdrop-filter. enterAnimate() fades the map in with GSAP.
@@ -138,7 +138,7 @@ function PhonePresence() {
       className={cn(
         'relative h-[calc(100dvh-10.875rem)] w-full text-white transition-all duration-100',
         'shortNarrow:[&_:has(>.world-map-container)]:left-[max(0px,calc((100%_-_var(--map-h)*63/30)/4))] shortNarrow:[&_:has(>.world-map-container)]:w-auto shortNarrow:[&_:has(>.world-map-container)]:overflow-x-visible',
-        { hidden: currentPage?.id !== PAGE_ID },
+        { hidden: !shown },
       )}
     >
       {/* A phone in landscape (compact height) gets a compact title, so the map strip keeps its height. */}

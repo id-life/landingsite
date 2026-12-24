@@ -1,4 +1,4 @@
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { TWIN_FEATURES, TWIN_FEATURES_CN, TWIN_ONTOLOGY } from '@/content/twin';
 import {
   chooseTwinModel,
@@ -19,7 +19,7 @@ import { cn } from '@/utils';
 import { retryImport } from '@/utils/retry-import';
 import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
-import { useAtom, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import dynamic from 'next/dynamic';
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
@@ -199,7 +199,7 @@ function DesktopTwin() {
  * puts the demo back.
  */
 function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
-  const [currentPage] = useAtom(mobileCurrentPageAtom);
+  const shown = useAtomValue(phoneSectionShownAtom(PAGE_ID));
   const setCurrentModel = useSetAtom(currentModelAtom);
   const setCurrentModelType = useSetAtom(currentModelTypeAtom);
   // The avatar media (a 20 MB clip on Android, a 430 KB still on iPhone) mounts only once the visitor is on this page
@@ -216,29 +216,26 @@ function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
   // Back to the opening arrangement when the panel is left, and once as it mounts. (It was done on every section
   // change anywhere in the deck: seven tweens on a hidden panel and a reading of the layout, in the task that turns
   // the page.)
-  const shownRef = useRef<boolean | null>(null);
   useEffect(() => {
-    const shown = currentPage.id === PAGE_ID;
-    if (!shown && shownRef.current !== false) resetModel();
-    shownRef.current = shown;
-  }, [currentPage, resetModel]);
+    if (!shown) resetModel();
+  }, [shown, resetModel]);
 
   // The model column's resting place reads DEMO's and its own height (twinModelRestTop), which a hidden panel does not
   // have: placed again once the panel is shown, and on every resize or turn while nothing has been pressed, so a load
   // and a turn give the same layout.
   useEffect(() => {
-    if (currentPage.id !== PAGE_ID) return;
+    if (!shown) return;
     const place = () => {
       if (!twinWasPressed()) gsap.set('#switch-model', { top: twinModelRestTop(), y: '-50%' });
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [currentPage]);
+  }, [shown]);
 
   const titleItem = 'twin-title-item absolute left-[-80rem] top-20';
   return (
-    <div id={PAGE_ID} className={cn('page-container-mobile', { hidden: currentPage.id !== PAGE_ID })}>
+    <div id={PAGE_ID} className={cn('page-container-mobile', { hidden: !shown })}>
       <div className="absolute left-0 top-0 h-0 overflow-hidden">
         <SectionImage section="twin_page" className="relative right-0 top-0 h-screen w-screen" src="/svgs/twin-bg.svg" alt="" />
       </div>
@@ -276,7 +273,7 @@ function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
           <SwitchSkin deck="phone" />
           <Description />
           <SwitchAnatomyCamera deck="phone" />
-          {mediaNear && <Model active={currentPage.id === PAGE_ID} />}
+          {mediaNear && <Model active={shown} />}
         </div>
       )}
     </div>

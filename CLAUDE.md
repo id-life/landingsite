@@ -121,7 +121,7 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   stage `ready`, so a visitor who leaves in between still sends `load_abandon`, which carries the page load's id).
   `HeroPreloads` (in each section layout) preloads the hero model and wordmark textures.
 - **Later sections' files.** Images and lists of a section more than one past the landing section wait for
-  `useSectionAssets` (`src/hooks/useDeferredAssets.ts`): the visitor approaching it, or `revealIdle.ts` (the intro has
+  `useSectionAssets` (`src/hooks/useDeferredAssets.ts`; how far the visitor has come is kept by `Home`, `useTrackFurthestSection`): the visitor approaching it, or `revealIdle.ts` (the intro has
   revealed the UI, the bar has faded in and the page is idle). Images use `SectionImage`; Insights' three lists are
   held back in `src/hooks/insights/fetch.ts` (the rows' query keys through query defaults). Nothing a far section
   needs may be requested with the deck again. On a page loaded at /insights the NEWS & TALKS list starts at hydration
@@ -188,8 +188,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   which also owns the inner pages), the menu and `useMobileSwipe` (a swipe counts only if nothing scrolled and no
   `aria-modal` dialog is open; content at its end, or within 8 px of it, does not count as scrolled, whatever iOS
   reports while it bounces there). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
-  arrow (or a second swipe) within that second waits and is taken when it has passed, so it never cuts the step
-  before it. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
+  arrow, or a swipe either way, within that second waits and is taken when it has passed, so it never cuts the step
+  before it (the tap of another arrow is ignored: `src/motion/phoneStep.ts`). A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
   A section's entrance is given to itself: what a change animates begins with the first frame drawn after it
   (`src/motion/stall.ts`: the change is one long task on a phone, and GSAP had every entrance part of the way in by the
   next frame; a frame that comes on time moves nothing), and what can wait is done once it has played
@@ -197,6 +197,12 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   covers, the map's picture queue). Never add work to the task or the first second of a phone section change: no
   layout readings there (the page-top tween runs only when the page is not at the top; the Twin resets only when it is
   left), no downloads, no renders of sections that are not on screen.
+  A page turn renders only the section left and the one entered: `Home` follows the current section for its hooks and
+  returns the same `DeckTree` element each time, and a section reads `phoneSectionShownAtom(id)`, never
+  `mobileCurrentPageAtom` (every section, hidden ones too, used to render on each turn and again as the theme's turn
+  began and ended: more than half of the time between the finger lifting and the next frame). An effect that puts a
+  section back when it is left must run when that section is left, not on every change of the current one. Particle
+  sketches are made one a frame (`ParticleCanvas`).
 - **URL and history.** `HashRouter` (loaded by `ExperienceRouter` in the root layout on the first experience URL, then
   never unmounted) applies the URL once per mount of the experience
   (`useExperienceLifecycle` bumps `experienceMountIdAtom`); `useSectionUrlSync` replaces the URL and title as the

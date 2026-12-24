@@ -2,7 +2,7 @@
 
 import ConnectGL from '@/components/gl/ConnectGL';
 import VisionGL from '@/components/gl/VisionGL';
-import { mobileCurrentPageAtom } from '@/atoms';
+import { phoneSectionShownAtom } from '@/atoms';
 import { NAV } from '@/components/nav/nav';
 import { PerspectiveCamera, Preload, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
@@ -43,10 +43,11 @@ export default function ExperienceCanvas() {
   const phone = profile?.tree === 'phone';
   const variant = phone ? 'phone' : 'desktop';
   preloadHeroAssets(variant);
-  const currentPage = useAtomValue(mobileCurrentPageAtom);
+  const onMission = useAtomValue(phoneSectionShownAtom('vision_page'));
+  const onConnect = useAtomValue(phoneSectionShownAtom('connect_page'));
   // ... and while the hero's exit plays after leaving Mission (MOT-05, src/motion/phoneHandover.ts).
   const heroExiting = useHeroExiting();
-  const shownOnPhone = currentPage.id === NAV.vision_page.id || currentPage.id === NAV.connect_page.id || heroExiting;
+  const shownOnPhone = onMission || onConnect || heroExiting;
   // Every device starts at the original's quality (src/motion/gpuTier.ts); the pixel ratio steps down once the canvas
   // has failed to hold 30 fps for 2 s and back up when it holds 50 fps (AdaptiveDpr).
   const { tier, budget } = useGpuTier();

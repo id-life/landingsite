@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { atom, useAtomValue } from 'jotai';
 import { Swiper as SwiperType } from 'swiper';
@@ -94,7 +94,9 @@ function useFirstCoversWanted() {
   return wanted;
 }
 
-function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
+type NewsCardProps = { item: InsightItem; isMobile?: boolean; eager?: boolean };
+/** Memoised: the row renders again as Insights is entered and left, in the task that turns the page; its cards do not change. */
+const NewsCard = memo(function NewsCard({ item, isMobile = false, eager = false }: NewsCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isYouTube = !!item.videoId;
 
@@ -200,7 +202,7 @@ function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem
       )}
     </>
   );
-}
+});
 
 // The phone column: the owner's rule for how many rows of news cards a page holds, exactly as on his site (his answer
 // of 2026-11-18, "Keep 6": six at 390x844, four at 375x667 and 360x740, eight at 430x932), which reverses wave 1's

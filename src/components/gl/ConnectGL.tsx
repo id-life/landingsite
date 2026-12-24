@@ -1,15 +1,15 @@
 'use client';
 
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, jotaiStore, mobileCurrentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { PHONE } from '@/motion/original';
 import AnimalModel from '@/components/gl/model/connect/AnimalModel';
-import { NAV_LIST } from '@/components/nav/nav';
+import { NAV, NAV_LIST } from '@/components/nav/nav';
 import { isLayoutRefreshing } from '@/motion/sectionController';
 import { useConnectCrossAnimations } from '@/hooks/connectGL/useConnectCrossAnimations';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { useSetAtom, useAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { memo, useCallback, useRef, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { CONNECT_GL_CONFIG } from '@/components/gl/config/ConnectGLConfig';
@@ -116,7 +116,7 @@ const CONNECT_FIXED_ELEMENTS = '#mobile-connect-content';
 
 function MobileConnectGL() {
   const { camera } = useThree();
-  const [currentPage] = useAtom(mobileCurrentPageAtom);
+  const onConnect = useAtomValue(phoneSectionShownAtom('connect_page'));
   const modelRef = useRef<THREE.Group>(null);
   const page1Config = useMemo(() => CONNECT_GL_CONFIG[0], []);
   const startAnimTLRef = useRef<gsap.core.Timeline | null>(null);
@@ -124,8 +124,8 @@ function MobileConnectGL() {
   const onConnectRef = useRef(false);
   // Declared before the timeline effect, so it is current when that effect runs.
   useEffect(() => {
-    onConnectRef.current = currentPage.id === NAV_LIST[CONNECT_PAGE_INDEX].id;
-  }, [currentPage]);
+    onConnectRef.current = onConnect;
+  }, [onConnect]);
   // The red words turn into Chinese letter by letter 1 s after Connect's entry has run, as on the original (the
   // owner's answer 1A, reversing CON-12): the English letters go out 0.05 s apart, then the Chinese come in. Not with
   // the reduced-motion preference. Each entry starts again from English.
@@ -219,9 +219,20 @@ function MobileConnectGL() {
     };
   }, [camera, page1Config]);
 
-  // Handle page entry/exit
+  // The contact panel is Connect's: on any other section it is closed as the section is shown.
+  useEffect(
+    () =>
+      jotaiStore.sub(mobileCurrentPageAtom, () => {
+        if (jotaiStore.get(mobileCurrentPageAtom).id !== NAV.connect_page.id) setIsSubscribeShow(false);
+      }),
+    [setIsSubscribeShow],
+  );
+
+  // Handle page entry/exit. The exit once, as Connect is left (and as this mounts). It ran on every section change
+  // anywhere in the deck, with its tween of the window's scroll: starting that one laid the whole page out in the
+  // first frame of every entrance. (The page is returned to its top by the phone's section driver, `show`.)
   useEffect(() => {
-    if (currentPage.id === NAV_LIST[CONNECT_PAGE_INDEX].id) {
+    if (onConnect) {
       // 立即显示底栏，不等动画完成
       setIsSubscribeShow(true);
 
@@ -247,8 +258,6 @@ function MobileConnectGL() {
       });
     } else {
       resetTurn();
-      // Reset scroll position when leaving Connect page
-      gsap.to(window, { scrollTo: 0 });
       // Hide FixedConnect elements immediately
       gsap.set(CONNECT_FIXED_ELEMENTS, { visibility: 'hidden', opacity: 0 });
       // Hide footer
@@ -262,7 +271,7 @@ function MobileConnectGL() {
         tl.reverse();
       } else gsap.set('#vision-canvas', { clearProps: 'opacity' });
     }
-  }, [currentPage, setIsSubscribeShow, playTurn, resetTurn]);
+  }, [onConnect, setIsSubscribeShow, playTurn, resetTurn]);
 
   return (
     <group>

@@ -24,7 +24,7 @@ import { MOTION } from '@/motion/presets';
 import { useReducedMotionPref } from '@/motion/preference';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { AnimatePresence, motion } from 'motion/react';
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import ParticleGL from '../gl/particle/ParticleGL';
@@ -48,11 +48,20 @@ const SPECTRUM_INDEX = NAV_LIST.findIndex((item) => item.id === PAGE_ID);
  * knownTarget), so they arrive while the previous
  * section settles. Until then each logo keeps its box (fixed height, no request), so nothing shifts when they come.
  */
+const headedForLogosAtom = atom((get) => knownTarget(get(sectionStateAtom)) >= SPECTRUM_INDEX - 1);
 function useLogosWanted() {
   const near = useSectionNear(SPECTRUM_INDEX);
-  const target = knownTarget(useAtomValue(sectionStateAtom));
-  return near || target >= SPECTRUM_INDEX - 1;
+  return useAtomValue(headedForLogosAtom) || near;
 }
+
+/**
+ * Where the phone deck is, as far as Spectrum's panel goes: on it, on a section it hands over to when left
+ * (HANDOVER_TARGETS), or elsewhere. The panel renders again only when this changes, not on every page turn.
+ */
+const phonePlaceAtom = atom((get) => {
+  const { id } = get(mobileCurrentPageAtom);
+  return id === PAGE_ID || HANDOVER_TARGETS.has(id) ? id : null;
+});
 
 /**
  * Spectrum, one component for both decks (RWD-02; it was Spectrum and MobileSpectrum). Both decks show the same
@@ -475,7 +484,7 @@ function DeckSpectrum() {
 }
 
 function PhoneSpectrum() {
-  const currentPage = useAtomValue(mobileCurrentPageAtom);
+  const place = useAtomValue(phonePlaceAtom);
   const setInnerPageIndex = useSetAtom(innerPageIndexAtom);
   const setInnerPageTotal = useSetAtom(innerPageTotalAtom);
   const [innerPageNavigateTo, setInnerPageNavigateTo] = useAtom(innerPageNavigateToAtom);
@@ -487,7 +496,7 @@ function PhoneSpectrum() {
   const { spectrumMainItems, spectrumSponsorItem, executeSpectrumRoute, updateUrlAndExecute, routeConfigs } = useSpectrumData();
   const pages = useMemo(() => spectrumPhonePages(spectrumSponsorItem.links.length), [spectrumSponsorItem.links.length]);
   const totalPages = pages.length;
-  const active = currentPage.id === PAGE_ID;
+  const active = place === PAGE_ID;
   // MOT-05: being left, Spectrum (which has no exit of its own in the original) stays drawn until the next section's
   // own entrance starts, then is hidden (src/motion/phoneHandover.ts); the next section's wait and entrance unchanged.
   // Only where the next section's entrance starts after a wait, and says so (HANDOVER_TARGETS: Insights, its 0.5 s);
@@ -498,7 +507,7 @@ function PhoneSpectrum() {
   const [leavingTo, setLeavingTo] = useState<string | null>(null);
   if (wasActive !== active) {
     setWasActive(active);
-    setLeavingTo(!active && HANDOVER_TARGETS.has(currentPage.id) ? currentPage.id : null);
+    setLeavingTo(active ? null : place);
   }
   useEffect(() => {
     if (!leavingTo) return;

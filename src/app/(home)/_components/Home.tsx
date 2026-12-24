@@ -19,7 +19,8 @@ import { useSectionUrlSync } from '@/hooks/useSectionUrlSync';
 import { useExperienceLifecycle } from '@/hooks/useExperienceLifecycle';
 import { useGSAP } from '@gsap/react';
 import { useAtomValue } from 'jotai';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
+import { useTrackFurthestSection } from '@/hooks/useDeferredAssets';
 import { useSkipToSection } from '@/hooks/useSkipToSection';
 import { useNavigation } from '@/hooks/useNavigation';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
@@ -76,6 +77,9 @@ export default function Home({ deck }: { deck: Deck }) {
   const currentPage = useAtomValue(desktop ? currentPageAtom : mobileCurrentPageAtom);
   // ENG-02: without WebGL no canvas, loader or model mounts; the server-rendered poster is the hero.
   const webgl = useExperienceMode() !== 'static';
+
+  // How far the visitor has come (furthestSectionAtom), for everything that loads on approach.
+  useTrackFurthestSection();
 
   const { initializeAnimations } = useHomeAnimations();
   useMobileHomeAnimateInit(!desktop);
@@ -149,6 +153,17 @@ export default function Home({ deck }: { deck: Deck }) {
     };
   }, [deck]);
 
+  // What this component draws, once per deck. The hooks above follow the current section, the theme's turn and the
+  // inner pages, so this component renders several times for every page turn; the same elements each time end that
+  // render here. (Every section of the deck rendered with it, the hidden ones too: on a phone that was most of the
+  // time between the finger lifting and the next frame, and again as the theme's turn began and ended, in the middle
+  // of the entrance.) What a part draws by section it reads itself (phoneSectionShownAtom).
+  return useMemo(() => <DeckTree deck={deck} webgl={webgl} />, [deck, webgl]);
+}
+
+/** The deck's own tree. No hook here: it renders once, and each part follows only what it reads. */
+function DeckTree({ deck, webgl }: { deck: Deck; webgl: boolean }) {
+  const desktop = deck === 'desktop';
   // The lower sections are a chunk of their own (LowerSections.tsx), each drawn in its place: on the laptop deck from
   // the first commit, on the phone deck from the first commit of a visit that lands near one of them, otherwise later.
   const sections = (

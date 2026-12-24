@@ -12,7 +12,7 @@ import { useMobileItemsPerPage } from '@/hooks/useMobileItemsPerPage';
 import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
 import { cn } from '@/utils';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { Swiper as SwiperType } from 'swiper';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { noteRowPage, rowSwiperCreated, useKeptRowPage } from '@/hooks/insights/useKeptRowPage';
@@ -42,7 +42,8 @@ const WECHAT_LINK =
 const REDBOOK_LINK = 'https://xhslink.com/m/8j90ABQa9jS';
 const ZHIHU_LINK = 'https://www.zhihu.com/column/c_2021919119344150153';
 
-function LongevityCard({ item }: { item: LongevityItem }) {
+/** Memoised, as the news cards (NewsAndTalksSection). */
+const LongevityCard = memo(function LongevityCard({ item }: { item: LongevityItem }) {
   // A real link when the item has one (DATA-03: it was a div calling window.open), counted as outbound_click.
   const href = safeHref(item.link);
   const Root = href ? 'a' : 'div';
@@ -81,7 +82,7 @@ function LongevityCard({ item }: { item: LongevityItem }) {
       </div>
     </Root>
   );
-}
+});
 
 export default function LongevitySection({ isMobile = false, compact = false, isVisible = true }: LongevitySectionProps) {
   // The phone rows' gap between slides (seen during a swipe), in the deck's unit (RWD-02).

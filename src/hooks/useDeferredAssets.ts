@@ -1,6 +1,6 @@
 'use client';
 
-import { atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { atom, type Atom, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { onFirstInput } from '@/components/twin/twinReady';
 import { globalLoadedAtom } from '@/atoms/geo';
@@ -53,14 +53,29 @@ function useFurthestSection() {
   return furthest;
 }
 
+/** Keeps furthestSectionAtom, for the readers below that only read it. Mounted once, in Home. */
+export function useTrackFurthestSection() {
+  useFurthestSection();
+}
+
+/** One atom per section for a yes-or-no that turns once: its reader renders when it turns, not on every page turn. */
+function perSection(read: (section: number) => Atom<boolean>) {
+  const atoms = new Map<number, Atom<boolean>>();
+  return (section: number) => {
+    let known = atoms.get(section);
+    if (!known) atoms.set(section, (known = read(section)));
+    return known;
+  };
+}
+const nearAtom = perSection((section) => atom((get) => isNear(section, get(furthestSectionAtom), get(globalLoadedAtom))));
+const reachedAtom = perSection((section) => atom((get) => sectionAssetsWanted(section, get(furthestSectionAtom), false)));
+
 /**
  * True once the visitor is within one section of `section` (a NAV_LIST index); before the reveal,
  * only when a deep link landed on that section. Stays true when the visitor goes back.
  */
 export function useSectionNear(section: number) {
-  const globalLoaded = useAtomValue(globalLoadedAtom);
-  const furthest = useFurthestSection();
-  return isNear(section, furthest, globalLoaded);
+  return useAtomValue(nearAtom(section));
 }
 
 // The section the experience first mounted on in this page load (the address it was opened at, or reached from a
@@ -86,9 +101,9 @@ export function sectionAssetsWanted(section: number, reached: number, later: boo
  * loader and the intro, and before the nav appeared.
  */
 export function useSectionAssets(section: number) {
-  const furthest = useFurthestSection();
+  const reached = useAtomValue(reachedAtom(section));
   const later = useRevealedAndIdle();
-  return sectionAssetsWanted(section, Math.max(furthest, landingSection()), later);
+  return reached || sectionAssetsWanted(section, landingSection(), later);
 }
 
 /** The same rule as useSectionAssets, read outside React (a query's `enabled`). */
