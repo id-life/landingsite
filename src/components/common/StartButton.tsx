@@ -67,10 +67,8 @@ export default function StartButton({ className }: StartButtonProps) {
     return () => {
       gsap.killTweensOf([ripple1, ripple2, ripple3]);
       // (Not on ripples that have left the page with the button: clearing reads each one's computed style.)
-      gsap.set(
-        [ripple1, ripple2, ripple3].filter((ripple) => ripple.isConnected),
-        { clearProps: 'all' },
-      );
+      const left = [ripple1, ripple2, ripple3].filter((ripple) => ripple.isConnected);
+      if (left.length) gsap.set(left, { clearProps: 'all' });
     };
   }, [reduced]);
 

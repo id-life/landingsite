@@ -4,7 +4,7 @@ import { sectionStateAtom } from '@/motion/sectionController';
 import { entranceLeft } from '@/motion/entranceHold';
 import { onInnerPageChange } from '@/motion/innerPages';
 import { COARSE_POINTER_QUERY } from '@/styles/device-classes';
-import { tapReach, type Box } from './tapRoom';
+import { tapReach, type Box, type Reach } from './tapRoom';
 
 const CONTROLS = 'a[href], button, input:not([type=hidden]), textarea, select, [role="button"], [role="link"], [role="tab"]';
 const box = (r: DOMRect): Box => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
@@ -77,6 +77,20 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
     let frame = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
+    /**
+     * While a phone section's entrance plays nothing is measured (a look lays the page out in the middle of a frame).
+     * The areas keep to the player's own pill meanwhile, so none of them can lie over a control of the section coming
+     * in, and each button is still as easy to hit as the pill allows (as last measured: the pill does not move).
+     */
+    const withinPill = new Map<HTMLElement, Reach>();
+    const setReach = (b: HTMLElement, reach: Reach) => {
+      b.style.setProperty('--tap-t', `${reach.top}px`);
+      b.style.setProperty('--tap-r', `${reach.right}px`);
+      b.style.setProperty('--tap-b', `${reach.bottom}px`);
+      b.style.setProperty('--tap-l', `${reach.left}px`);
+    };
+    const keepToPill = () => withinPill.forEach((reach, b) => setReach(b, reach));
+
     /** One measurement; returns a key of what it saw (the boxes around the player), so a settle can tell when it stops. */
     const measure = () => {
       const pill = pillRef.current;
@@ -106,31 +120,16 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
       const boxes = buttons.map((b) => box(b.getBoundingClientRect()));
       const px = (b: Box) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`;
       let key = `${px(pillBox)}|${others.map(px).join('|')}|`;
+      const viewport = { width: innerWidth, height: innerHeight };
+      withinPill.clear();
       buttons.forEach((b, i) => {
-        const reach = tapReach(
-          boxes[i],
-          pillBox,
-          boxes.filter((_, j) => j !== i),
-          others,
-          { width: innerWidth, height: innerHeight },
-        );
+        const siblings = boxes.filter((_, j) => j !== i);
+        const reach = tapReach(boxes[i], pillBox, siblings, others, viewport);
+        withinPill.set(b, tapReach(boxes[i], pillBox, siblings, null, viewport));
         key += `${reach.top},${reach.right},${reach.bottom},${reach.left};`;
-        b.style.setProperty('--tap-t', `${reach.top}px`);
-        b.style.setProperty('--tap-r', `${reach.right}px`);
-        b.style.setProperty('--tap-b', `${reach.bottom}px`);
-        b.style.setProperty('--tap-l', `${reach.left}px`);
+        setReach(b, reach);
       });
       return key;
-    };
-
-    /**
-     * While a phone section's entrance plays nothing is measured (a look lays the page out in the middle of a frame).
-     * The areas are the buttons' own boxes meanwhile (tight), so none of them can lie over a control of the section
-     * coming in.
-     */
-    const tight = () => {
-      for (const b of pillRef.current?.querySelectorAll<HTMLElement>('.player-tap') ?? [])
-        for (const side of ['t', 'r', 'b', 'l']) b.style.setProperty(`--tap-${side}`, '0px');
     };
 
     /** Measure on the next frame (after an entrance being played), then every LOOK_MS until two looks in a row agree. */
@@ -232,7 +231,7 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
       const state = jotaiStore.get(sectionStateAtom);
       if (state.phase !== 'idle') return;
       // The phone deck has just shown the section and its entrance begins (on the laptop deck it has just ended).
-      if (state.index !== section && entranceLeft() > 0 && coarse.matches) tight();
+      if (state.index !== section && entranceLeft() > 0 && coarse.matches) keepToPill();
       section = state.index;
       settle();
     });

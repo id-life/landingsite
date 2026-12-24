@@ -4,6 +4,7 @@ import { furthestSectionAtom } from '@/atoms/loading';
 import { jotaiStore } from '@/atoms/store';
 import { NAV_LIST } from '@/components/nav/nav';
 import { enqueuePrefetch, holdQueue, openQueue, promotePrefetch, setQueueForeground } from '@/lib/prefetch-queue';
+import { entranceLeft } from '@/motion/entranceHold';
 import { knownTarget, sectionStateAtom } from '@/motion/sectionController';
 import { cardPrefetchItems, mapPrefetchStages, type MapCard, type MapDeckKind } from './mapMedia';
 
@@ -162,10 +163,11 @@ export function startMapPrefetch(deck: MapDeckKind) {
       setQueueForeground(toMap);
       if (state.phase === 'moving' && phase !== 'moving' && !toMap) holdQueue(link.slow ? MOVE_LIMIT_MS : ENTRY_FIRST_MS);
       if (state.phase !== 'moving' && phase === 'moving' && link.slow && !toMap) holdQueue(ENTRY_FIRST_MS, { shorten: true });
-      // The phone deck changes section at once, with no move before it: its entrance starts now. (Without this the
-      // first swipe off the hero released the opening photos into Portfolio's entrance: twenty-one downloads and
-      // decodings while it played.)
-      if (state.phase !== 'moving' && phase !== 'moving' && state.index !== index && !toMap) holdQueue(ENTRY_FIRST_MS);
+      // The phone deck plays a section's entrance once the section is shown, not on the way to it: at once for a swipe
+      // or an arrow, 0.6 s after a tap in the menu (the hold begun with that move had 0.4 s left for the entrance).
+      // (Without this the first swipe off the hero released the opening photos into Portfolio's entrance: twenty-one
+      // downloads and decodings while it played.)
+      if (state.phase !== 'moving' && state.index !== index && !toMap && entranceLeft() > 0) holdQueue(ENTRY_FIRST_MS);
       phase = state.phase;
       index = state.index;
       check();
@@ -176,7 +178,10 @@ export function startMapPrefetch(deck: MapDeckKind) {
     watchCard(activeBookDotAtom, 'book');
     watchCard(activeSponsorDotAtom, 'sponsor');
     jotaiStore.sub(tourOpenedDotAtom, () => promote(jotaiStore.get(tourOpenedDotAtom)));
-    setQueueForeground(reach() === PRESENCE && jotaiStore.get(sectionStateAtom).index === PRESENCE);
+    const atMap = jotaiStore.get(sectionStateAtom).index === PRESENCE;
+    setQueueForeground(reach() === PRESENCE && atMap);
+    // This code can arrive after the visitor's first move: what is left of the entrance being played is kept free.
+    if (!atMap && entranceLeft() > 0) holdQueue(entranceLeft());
     check();
   };
   begin();
