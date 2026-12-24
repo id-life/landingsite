@@ -2,6 +2,7 @@ import { createElement, startTransition, useEffect, useState } from 'react';
 import { jotaiStore } from '@/atoms/store';
 import { whenRevealedAndIdle } from '@/hooks/revealIdle';
 import { getSectionState, type SectionSource, sectionStateAtom } from '@/motion/sectionController';
+import { entranceLeft } from '@/motion/entranceHold';
 import {
   type DeferredPart,
   mountInIdleSlices,
@@ -75,17 +76,10 @@ export function DeckSection({ part, deck }: { part: DeferredPart; deck: Deck }) 
 }
 
 /**
- * How long after a section change nothing mounts in the background: the section's entrance is playing. The browser
- * reports idle time between two frames of an animation, so a section mounted "when idle" a few hundred ms after the
- * visitor's first swipe: its render (and the two after it) fell into the entrance of the section just entered, which
- * then stuttered (owner, 2026-12-24: a swipe before the hero's intro has ended). The hold is read again when the idle
- * period comes: one asked for before the visitor moved came a few ms after the move. A move to a section not mounted
- * yet does not wait for this: it asks for it at once (the phone driver).
+ * Nothing mounts in the background while a section's entrance plays (entranceHold.ts). The hold is read again when
+ * the idle period comes: one asked for before the visitor moved came a few ms after the move.
+ * A move to a section not mounted yet does not wait for this: it asks for it at once (the phone driver).
  */
-const ENTRANCE_HOLD_MS = 900;
-let sectionChangedAt = -Infinity;
-const entranceLeft = () => ENTRANCE_HOLD_MS - (performance.now() - sectionChangedAt);
-
 const idle = (callback: () => void) => {
   let cancel: () => void = () => undefined;
   const later = (run: () => void, ms: number) => {
@@ -135,13 +129,6 @@ export function startDeferredSections(): () => void {
     // section the visitor has just moved to is playing (idle).
     stop = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
   };
-  let shown = currentIndex();
-  const unsubscribeChanges = jotaiStore.sub(sectionStateAtom, () => {
-    const index = currentIndex();
-    if (index === shown) return;
-    shown = index;
-    sectionChangedAt = performance.now();
-  });
   unsubscribe = jotaiStore.sub(sectionStateAtom, () => {
     const { phase, source } = getSectionState();
     if (phase === 'idle' && source && VISITOR_SOURCES.has(source)) start();
@@ -156,7 +143,6 @@ export function startDeferredSections(): () => void {
     window.removeEventListener('hashchange', onHashChange);
     cancelReveal();
     unsubscribe();
-    unsubscribeChanges();
     stop?.();
     notePhoneDeck(false);
   };

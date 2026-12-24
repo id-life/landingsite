@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { atom, useAtomValue } from 'jotai';
 import { Swiper as SwiperType } from 'swiper';
@@ -24,6 +24,8 @@ import { useDeviceProfile } from '@/hooks/useDeviceProfile';
 import { useWindowResize } from '@/hooks/useWindowResize';
 import { usePhoneDeckGap } from '@/hooks/usePhoneDeckGap';
 import { layoutUnitPx } from '@/utils/layout-unit';
+import { jotaiStore } from '@/atoms/store';
+import { entranceLeft } from '@/motion/entranceHold';
 import { knownTarget, sectionStateAtom } from '@/motion/sectionController';
 import { safeHref } from '@/utils/safe-href';
 import { trackOutbound } from '@/lib/analytics/outbound';
@@ -65,6 +67,32 @@ const insightsNearAtom = sectionNearAtom(INSIGHTS_INDEX);
  * it turns true, not on every section change (the current section and the controller's state change with each).
  */
 const firstCoversWantedAtom = atom((get) => get(insightsNearAtom) || knownTarget(get(sectionStateAtom)) >= INSIGHTS_INDEX - 1);
+
+/**
+ * firstCoversWantedAtom for the row. On the phone deck it turns as Portfolio is shown, in the task that turns the page:
+ * the row then rendered every card again and asked for the covers while Portfolio's entrance played. There it is taken
+ * up once that entrance has played (Insights is a step further on, and a step is a second away), as a transition.
+ */
+function useFirstCoversWanted() {
+  const [wanted, setWanted] = useState(() => jotaiStore.get(firstCoversWantedAtom));
+  useEffect(() => {
+    if (wanted) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      if (!jotaiStore.get(firstCoversWantedAtom) || timer !== undefined) return;
+      const wait = entranceLeft();
+      if (wait <= 0) return setWanted(true);
+      timer = setTimeout(() => startTransition(() => setWanted(true)), wait);
+    };
+    check();
+    const unsubscribe = jotaiStore.sub(firstCoversWantedAtom, check);
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
+  }, [wanted]);
+  return wanted;
+}
 
 function NewsCard({ item, isMobile = false, eager = false }: { item: InsightItem; isMobile?: boolean; eager?: boolean }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -224,7 +252,7 @@ export default function NewsAndTalksSection({
   useKeptRowPage('news-phone', mobileSwiperRef, isMobile);
   const containerRef = useRef<HTMLDivElement>(null);
   const profile = useDeviceProfile();
-  const firstCoversWanted = useAtomValue(firstCoversWantedAtom);
+  const firstCoversWanted = useFirstCoversWanted();
   const itemsPerPage = ITEMS_PER_PAGE_DESKTOP;
   // Phone deck in landscape (a compact-height window): four cards across instead of two wide strips.
   const mobileColumns = profile?.height === 'compact' ? 4 : 2;

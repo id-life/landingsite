@@ -97,7 +97,7 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`lower-sections.tsx`, in HomeEntry's boundary) makes the first commit wait for the chunk on the laptop deck
   (ScrollSmoother's pins need every section laid out) and on any phone visit but one to / (a deep link, a hash, a
   return to a section). Otherwise the chunk is asked for after `revealIdle.ts` or the visitor's first move, and its
-  sections mount one per idle period, nearest first, never within 0.9 s of a section change (its entrance is playing;
+  sections mount one per idle period, nearest first, never while a section's entrance plays (`entranceHold.ts`;
   read again when the idle period comes, which is asked for only once the code is in). A phone move to a section not mounted yet is shown once it has
   committed (`usePhoneSectionDriver`); a window that turns into the laptop deck keeps the phone deck until the chunk is
   in (`keepsPhoneDeck`). One chunk, not one per section: per-section chunks repeated the modules they share and added
@@ -190,6 +190,13 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   reports while it bounces there). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
   arrow (or a second swipe) within that second waits and is taken when it has passed, so it never cuts the step
   before it. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
+  A section's entrance is given to itself: what a change animates begins with the first frame drawn after it
+  (`src/motion/stall.ts`: the change is one long task on a phone, and GSAP had every entrance part of the way in by the
+  next frame; a frame that comes on time moves nothing), and what can wait is done once it has played
+  (`src/motion/entranceHold.ts`, 0.9 s from `show`: background mounts, the measuring of touch areas, Insights' further
+  covers, the map's picture queue). Never add work to the task or the first second of a phone section change: no
+  layout readings there (the page-top tween runs only when the page is not at the top; the Twin resets only when it is
+  left), no downloads, no renders of sections that are not on screen.
 - **URL and history.** `HashRouter` (loaded by `ExperienceRouter` in the root layout on the first experience URL, then
   never unmounted) applies the URL once per mount of the experience
   (`useExperienceLifecycle` bumps `experienceMountIdAtom`); `useSectionUrlSync` replaces the URL and title as the
@@ -219,6 +226,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   same frame). `src/motion/runtime.ts` pauses everything (ticker, particle sketches, held animation frames) after 60 s
   without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. Particle sketches loop only
   while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
+  The pointer's ink (`fluid/Fluid.tsx`) runs its solver once on the canvas's first frame, behind the loader, so its
+  eight programs are not compiled by the visitor's first touch; while the phone's hero flies out it only lets the ink
+  drift and fade (one pass a frame, not eight).
 - **Reduced motion (MOT-02, `src/motion/preference.ts`)**: the only reader of `prefers-reduced-motion` (plus the CSS
   guard in `globals.css`); the OS setting is its only input. There is no on-page motion control: the owner rejected
   the Motion switch (it clutters the header), so do not add one back. Read `isReducedMotion()` /

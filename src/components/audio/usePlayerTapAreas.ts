@@ -1,6 +1,7 @@
 import { RefObject, useEffect } from 'react';
 import { jotaiStore } from '@/atoms';
 import { sectionStateAtom } from '@/motion/sectionController';
+import { entranceLeft } from '@/motion/entranceHold';
 import { onInnerPageChange } from '@/motion/innerPages';
 import { COARSE_POINTER_QUERY } from '@/styles/device-classes';
 import { tapReach, type Box } from './tapRoom';
@@ -55,7 +56,8 @@ function reachablePart(el: Element, r: DOMRect, pill: Box, pillEl: Element): Box
  * Not every frame. A look reads the box of every control on the page and tests points under the pill, which makes the
  * browser lay the page out in the middle of the frame; looked at every frame until ten frames agreed, that ran through
  * the whole entrance of every section the phone deck turned to, and took a quarter to a third of the main thread's
- * time while the entrance played (owner, 2026-12-24: "the phone's animations stutter").
+ * time while the entrance played (owner, 2026-12-24: "the phone's animations stutter"). And not during a phone
+ * section's entrance at all (ENTRANCE_HOLD_MS after the section is shown): three looks still fell into it.
  */
 const LOOK_MS = 200;
 const MAX_LOOKS = 15;
@@ -121,7 +123,17 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
       return key;
     };
 
-    /** Measure on the next frame, then every LOOK_MS until two looks in a row agree. */
+    /**
+     * While a phone section's entrance plays nothing is measured (a look lays the page out in the middle of a frame).
+     * The areas are the buttons' own boxes meanwhile (tight), so none of them can lie over a control of the section
+     * coming in.
+     */
+    const tight = () => {
+      for (const b of pillRef.current?.querySelectorAll<HTMLElement>('.player-tap') ?? [])
+        for (const side of ['t', 'r', 'b', 'l']) b.style.setProperty(`--tap-${side}`, '0px');
+    };
+
+    /** Measure on the next frame (after an entrance being played), then every LOOK_MS until two looks in a row agree. */
     const settle = () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
@@ -135,7 +147,9 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
         looks += 1;
         if (!settled && looks < MAX_LOOKS) timer = setTimeout(() => (frame = requestAnimationFrame(look)), LOOK_MS);
       };
-      frame = requestAnimationFrame(look);
+      const wait = entranceLeft();
+      if (wait > 0) timer = setTimeout(() => (frame = requestAnimationFrame(look)), wait);
+      else frame = requestAnimationFrame(look);
     };
 
     // The strip a touch area could reach: the pill and 44 px around it. Controls entering or leaving it start a settle.
@@ -213,8 +227,14 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
 
     buildStrip();
     settle();
+    let section = jotaiStore.get(sectionStateAtom).index;
     const offSection = jotaiStore.sub(sectionStateAtom, () => {
-      if (jotaiStore.get(sectionStateAtom).phase === 'idle') settle();
+      const state = jotaiStore.get(sectionStateAtom);
+      if (state.phase !== 'idle') return;
+      // The phone deck has just shown the section and its entrance begins (on the laptop deck it has just ended).
+      if (state.index !== section && entranceLeft() > 0 && coarse.matches) tight();
+      section = state.index;
+      settle();
     });
     const offInner = onInnerPageChange(() => settle());
     window.addEventListener('resize', onResize);

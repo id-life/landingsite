@@ -213,8 +213,14 @@ function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
     setCurrentModelType(ModelType.Skin);
   }, [setCurrentModel, setCurrentModelType]);
 
+  // Back to the opening arrangement when the panel is left, and once as it mounts. (It was done on every section
+  // change anywhere in the deck: seven tweens on a hidden panel and a reading of the layout, in the task that turns
+  // the page.)
+  const shownRef = useRef<boolean | null>(null);
   useEffect(() => {
-    if (currentPage.id !== PAGE_ID) resetModel();
+    const shown = currentPage.id === PAGE_ID;
+    if (!shown && shownRef.current !== false) resetModel();
+    shownRef.current = shown;
   }, [currentPage, resetModel]);
 
   // The model column's resting place reads DEMO's and its own height (twinModelRestTop), which a hidden panel does not

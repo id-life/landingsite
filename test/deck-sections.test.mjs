@@ -253,6 +253,8 @@ describe('a phone move to a section not mounted yet', () => {
     vi.resetModules();
     vi.doMock('react', async () => ({ ...(await vi.importActual('react')), useEffect: (effect) => effect() }));
     vi.doMock('gsap', () => ({ default: { to: () => undefined } }));
+    // The driver also tells GSAP's ticker that a change begins (stall.ts, tested on its own): not part of this.
+    vi.doMock('@/motion/stall', () => ({ startAfterStall: () => undefined }));
     globalThis.window = {
       location: { pathname: '/', search: '', hash: '', href: 'https://example.test/' },
       history: { state: null, pushState: () => undefined, replaceState: () => undefined },

@@ -154,6 +154,7 @@ export function startMapPrefetch(deck: MapDeckKind) {
     stages = mapPrefetchStages(deck, null);
     // For the page's life: the experience may unmount and mount again (a content page and back); the queue stays.
     let phase = jotaiStore.get(sectionStateAtom).phase;
+    let index = jotaiStore.get(sectionStateAtom).index;
     jotaiStore.sub(sectionStateAtom, () => {
       const state = jotaiStore.get(sectionStateAtom);
       // At the map, or on the way to it, its files are the screen's own: no hold, and more at once.
@@ -161,7 +162,12 @@ export function startMapPrefetch(deck: MapDeckKind) {
       setQueueForeground(toMap);
       if (state.phase === 'moving' && phase !== 'moving' && !toMap) holdQueue(link.slow ? MOVE_LIMIT_MS : ENTRY_FIRST_MS);
       if (state.phase !== 'moving' && phase === 'moving' && link.slow && !toMap) holdQueue(ENTRY_FIRST_MS, { shorten: true });
+      // The phone deck changes section at once, with no move before it: its entrance starts now. (Without this the
+      // first swipe off the hero released the opening photos into Portfolio's entrance: twenty-one downloads and
+      // decodings while it played.)
+      if (state.phase !== 'moving' && phase !== 'moving' && state.index !== index && !toMap) holdQueue(ENTRY_FIRST_MS);
       phase = state.phase;
+      index = state.index;
       check();
     });
     jotaiStore.sub(furthestSectionAtom, check);
