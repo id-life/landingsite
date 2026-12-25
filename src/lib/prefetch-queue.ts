@@ -92,7 +92,10 @@ export function holdQueue(ms: number, { shorten = false }: { shorten?: boolean }
   heldUntil = until;
   if (holdTimer) clearTimeout(holdTimer);
   holdTimer = setTimeout(() => {
+    // The timer is the end of the hold, not the clock: it fires on a whole millisecond, up to one before `until`
+    // (what is left of an entrance has a fraction), and a queue still held then was never asked again.
     holdTimer = null;
+    heldUntil = 0;
     pump();
   }, ms);
 }

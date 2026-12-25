@@ -82,6 +82,37 @@ describe('calm', () => {
     expect(drawn(24)).toBe(24);
   });
 
+  test.each([36, 40, 45, 50, 59.94, 60, 90, 120])(
+    '30 frames a second on a phone that gives %s, and its pixel ratio stays',
+    (hz) => {
+      rt.installMotionRuntime();
+      rt.noteIntroPlayed();
+      vi.advanceTimersByTime(10_000);
+      const governor = createDprGovernor();
+      let drawn = 0;
+      for (let i = 1; i <= hz * 12; i++) {
+        vi.advanceTimersByTime(1000 / hz);
+        if (rt.restsThisFrame()) continue;
+        drawn += 1;
+        expect(governor.frame(performance.now(), true, false, true)).toBe(null);
+      }
+      expect(Math.abs(drawn / 12 - 30)).toBeLessThanOrEqual(1);
+    },
+  );
+
+  test('evenly on a screen of 59.94 Hz: never two frames running', () => {
+    rt.installMotionRuntime();
+    rt.noteIntroPlayed();
+    vi.advanceTimersByTime(10_000);
+    let last = true;
+    for (let i = 1; i <= 3600; i++) {
+      vi.advanceTimersByTime(1000 / 59.94);
+      const rests = rt.restsThisFrame();
+      expect(rests).toBe(!last);
+      last = rests;
+    }
+  });
+
   test('one answer a frame for every loop, however late in the frame it asks', () => {
     let frame = 0;
     document.timeline = {

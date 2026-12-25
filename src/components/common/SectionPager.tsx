@@ -8,7 +8,7 @@ import {
 } from '@/atoms';
 import { useMobileNavigation } from '@/hooks/useMobileNavigation';
 import { FITTED_TAP_AREA, useFittedTapArea } from '@/hooks/useFittedTapArea';
-import { type PhoneStep, waitsItsTurn } from '@/motion/phoneStep';
+import { askAgainIn, dropWaitingStep, keepStep, type PhoneStep, waitingStep, waitsItsTurn } from '@/motion/phoneStep';
 import { getSectionState, sectionStateAtom, type SectionSource } from '@/motion/sectionController';
 import { cn } from '@/utils';
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
@@ -93,14 +93,11 @@ let lastStepAt = -Infinity;
 /** The last step's direction and input. */
 let lastStep: PhoneStep | null = null;
 /**
- * A step asked for too soon, kept, one at most (the latest wins), and taken once the step before it has played: the
- * spacing has passed, the section change (if any) has landed and the section reached knows its inner pages (NAV-06:
+ * A step asked for too soon is kept (keepStep, src/motion/phoneStep.ts) and taken once the step before it has played:
+ * the spacing has passed, the section change (if any) has landed and the section reached knows its inner pages (NAV-06:
  * two quick taps move two steps, where the original dropped the second; 2026-12-22: the second waits for the first
- * to play out instead of cutting into it).
+ * to play out instead of cutting into it). These are each mounted step hook's way to take it if it can be taken now.
  */
-let queuedStep: PhoneStep | null = null;
-let queuedTimer: ReturnType<typeof setTimeout> | undefined;
-/** Each mounted step hook's way to take the waiting step if it can be taken now. */
 const takers = new Set<() => void>();
 const takeQueued = () => takers.values().next().value?.();
 
@@ -128,6 +125,7 @@ export function useSectionStep() {
     const s = stateRef.current;
     lastStepAt = performance.now();
     lastStep = { up, source: from };
+    dropWaitingStep();
     const next = resolveStep(up, {
       pageId: s.currentPage.id,
       pageIndex: s.currentPageIndex,
@@ -148,9 +146,8 @@ export function useSectionStep() {
       }
       // Too soon: it waits for the step before it to play out, or is ignored.
       if (!waitsItsTurn({ up: isUp, source }, lastStep, moving)) return;
-      queuedStep = { up: isUp, source };
-      clearTimeout(queuedTimer);
-      if (wait > 0) queuedTimer = setTimeout(takeQueued, wait + 1);
+      keepStep({ up: isUp, source });
+      if (wait > 0) askAgainIn(wait + 1, takeQueued);
     },
     [run],
   );
@@ -160,19 +157,17 @@ export function useSectionStep() {
   // one step from it can be resolved. Every arrow and the swipe run this; the first to see the step ready takes it.
   const phase = useAtomValue(sectionStateAtom).phase;
   const take = useCallback(() => {
-    if (!queuedStep || getSectionState().phase !== 'idle') return;
+    const queued = waitingStep();
+    if (!queued || getSectionState().phase !== 'idle') return;
     // A timer can fire a fraction of a millisecond before performance.now() shows the spacing passed: ask again then.
     const wait = STEP_SPACING_MS - (performance.now() - lastStepAt);
     if (wait > 0) {
-      clearTimeout(queuedTimer);
-      queuedTimer = setTimeout(takeQueued, wait + 1);
+      askAgainIn(wait + 1, takeQueued);
       return;
     }
     const s = stateRef.current;
     if (hasInnerPage(s.currentPage.id) && s.innerPageTotal === 0) return;
-    const { up, source } = queuedStep;
-    queuedStep = null;
-    run(up, source);
+    run(queued.up, queued.source);
   }, [run]);
   useEffect(() => {
     takers.add(take);

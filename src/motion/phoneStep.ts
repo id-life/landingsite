@@ -18,3 +18,45 @@ export function waitsItsTurn(asked: PhoneStep, last: PhoneStep | null, moving: b
   if (moving || asked.source === 'swipe') return true;
   return asked.source === 'arrow' && last?.source === 'arrow' && last.up === asked.up;
 }
+
+/**
+ * The step that waits, one at most (the latest wins); SectionPager takes it once the step before it has played. It is
+ * the visitor's last word only until they ask for something else: whatever section is asked for next (the menu, a link,
+ * Back and Forward, a deep link: goToSection), a link that leaves the deck, or a deck mounted or taken away drops it.
+ * (It knew only a direction, and was taken from wherever the view had got to: a swipe back, then the menu's Portfolio
+ * within the second, showed Portfolio and at once left it for the hero; Back went one section too far. Review of
+ * 2026-12-25.)
+ */
+let waiting: PhoneStep | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+export const waitingStep = () => waiting;
+
+/** Keeps a step that has to wait, in place of the one that waited. */
+export function keepStep(step: PhoneStep) {
+  dropWaitingStep();
+  waiting = step;
+  if (typeof document === 'undefined') return;
+  document.addEventListener('click', onClick, true);
+  window.addEventListener('popstate', dropWaitingStep);
+}
+
+/** Calls `take` in `ms`, unless the waiting step is dropped or taken before. */
+export function askAgainIn(ms: number, take: () => void) {
+  clearTimeout(timer);
+  timer = setTimeout(take, ms);
+}
+
+export function dropWaitingStep() {
+  clearTimeout(timer);
+  if (!waiting) return;
+  waiting = null;
+  if (typeof document === 'undefined') return;
+  document.removeEventListener('click', onClick, true);
+  window.removeEventListener('popstate', dropWaitingStep);
+}
+
+/** A link leads to a content page by the router, not by goToSection: the deck must not turn a page on the way out. */
+function onClick(event: Event) {
+  if (event.target instanceof Element && event.target.closest('a[href]')) dropWaitingStep();
+}

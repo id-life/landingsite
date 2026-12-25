@@ -189,7 +189,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `aria-modal` dialog is open; content at its end, or within 8 px of it, does not count as scrolled, whatever iOS
   reports while it bounces there). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
   arrow, or a swipe either way, within that second waits and is taken when it has passed, so it never cuts the step
-  before it (the tap of another arrow is ignored: `src/motion/phoneStep.ts`). A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
+  before it (the tap of another arrow is ignored: `src/motion/phoneStep.ts`). The waiting step is dropped by whatever is
+  asked for after it (`goToSection`, a link, Back): what the visitor did last wins. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
   A section's entrance is given to itself: what a change animates begins with the first frame drawn after it
   (`src/motion/stall.ts`: the change is one long task on a phone, and GSAP had every entrance part of the way in by the
   next frame; a frame that comes on time moves nothing), and what can wait is done once it has played
@@ -235,7 +236,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   same frame). `src/motion/runtime.ts` pauses everything (ticker, particle sketches, held animation frames) after 60 s
   without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. On the phone deck, 4 s after
   the last touch or section change (`isCalm`), the canvases and Portfolio's particles are drawn 30 times a second instead
-  of 60, at the same speed, so an open page does not heat the phone; the next touch brings back every frame. A new loop
+  of 60 (a phone that gives 36 to 50 too: a frame is due by the clock, not by the last one drawn), at the same speed, so
+  an open page does not heat the phone; the next touch brings back every frame. A new loop
   there asks `restsThisFrame` (one answer a frame for all, so that they rest together; `playAtCalmPace` for a GSAP loop), and moves by time or by the frames left out, never by frames drawn. Particle sketches loop only
   while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
   The pointer's ink (`fluid/Fluid.tsx`) runs its solver once on the canvas's first frame, behind the loader, so its

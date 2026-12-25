@@ -5,6 +5,7 @@ import { sectionTitle } from '@/constants/section-titles';
 import { SPECTRUM_HASH_ROUTES } from '@/hooks/spectrum/spectrum-routes';
 import { noteSectionView } from '@/lib/analytics/section-view';
 import { applyInnerRestore, dropInnerRestore, setRestingSectionReader } from './innerPages';
+import { dropWaitingStep } from './phoneStep';
 import { isReducedMotion } from './preference';
 import {
   applySectionInert,
@@ -153,11 +154,13 @@ export function registerSectionDriver(next: SectionDriver) {
   watchModals();
   listenForKeyboardActivation();
   stopRunning();
+  dropWaitingStep();
   driver = next;
   write({ ...IDLE, index: next.current(), target: next.current() });
   return () => {
     if (driver !== next) return;
     stopRunning();
+    dropWaitingStep();
     driver = null;
     write(IDLE);
   };
@@ -256,6 +259,8 @@ export function goToSection(target: number | string, source: SectionSource): boo
   // later caller wake the idle pause here, by construction, not by a list of events.
   wakeMotion();
   if (!KEEPS_RESTORE.has(source)) dropInnerRestore();
+  // What is asked for last wins: a phone step still waiting for its turn is not taken from there.
+  if (source !== 'layout') dropWaitingStep();
   focusOnLand = FOCUS_SOURCES.has(source) && takeKeyboardActivation();
   const state = read();
   if (running && state.phase === 'moving') {

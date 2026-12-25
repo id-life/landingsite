@@ -123,7 +123,7 @@ let lastInput = 0;
  */
 export const CALM_AFTER_MS = 4000;
 const CALM_FRAME_MS = 1000 / 30;
-/** Screens' frames do not come at exact times: one this much early is taken. */
+/** Screens' frames do not come at exact times: one this much early or late is on time. */
 const CALM_SLACK_MS = 5;
 let introPlayedAt = Number.POSITIVE_INFINITY;
 
@@ -137,21 +137,25 @@ export function isCalm() {
 }
 
 let paceFrame = Number.NaN;
-let paceDrawnAt = Number.NEGATIVE_INFINITY;
+let paceDueAt = Number.NEGATIVE_INFINITY;
 let paceRests = false;
 
 /**
  * Whether the loops leave this frame out. Asked by each of them in every frame, and answered once a frame for all: two
  * loops resting in turns would still have the phone put the whole page together 60 times a second. Never on a screen
- * already slower than the calm pace.
+ * already slower than the calm pace; and one between the two paces is drawn 30 times a second as well: a frame that
+ * comes late does not put off the next (counted from the last frame drawn, 40 frames a second became 20, and 36 became
+ * 18, which also took the pixel ratio down; review of 2026-12-25).
  */
 export function restsThisFrame() {
   // The frame's own time: the same for everything that runs in it.
   const frame = Number(document.timeline?.currentTime ?? performance.now());
   if (frame !== paceFrame) {
     paceFrame = frame;
-    paceRests = frame - paceDrawnAt < CALM_FRAME_MS - CALM_SLACK_MS && isCalm();
-    if (!paceRests) paceDrawnAt = frame;
+    const late = frame - paceDueAt;
+    paceRests = late < -CALM_SLACK_MS && isCalm();
+    // On time, not calm, or behind by a whole frame: the next is due a frame from here. Else from when this one was due.
+    if (!paceRests) paceDueAt = (late > CALM_SLACK_MS && late < CALM_FRAME_MS ? paceDueAt : frame) + CALM_FRAME_MS;
   }
   return paceRests;
 }

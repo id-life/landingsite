@@ -80,6 +80,17 @@ describe('the map’s opening pictures on the phone', () => {
     expect(started.length).toBeGreaterThan(0);
   });
 
+  test('its code arriving at a fraction of a millisecond: they still start when the entrance has played', () => {
+    hold.noteSectionShown();
+    set({ index: 1, target: 1, source: 'swipe' });
+    vi.advanceTimersByTime(300.4);
+    start('phone');
+    vi.advanceTimersByTime(500);
+    expect(started).toEqual([]);
+    vi.advanceTimersByTime(200);
+    expect(started.length).toBeGreaterThan(0);
+  });
+
   test('to the map from the menu: at once', () => {
     start('phone');
     set({ target: 4, phase: 'moving', direction: 1, source: 'menu' });
