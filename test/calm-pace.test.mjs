@@ -69,17 +69,37 @@ describe('calm', () => {
     rt.noteIntroPlayed();
     vi.advanceTimersByTime(10_000);
     const drawn = (hz) => {
-      let last = 0;
       let count = 0;
       for (let i = 1; i <= hz; i++) {
-        const now = (i * 1000) / hz;
-        if (rt.restsThisFrame(last, now)) continue;
-        last = now;
-        count += 1;
+        vi.advanceTimersByTime(1000 / hz);
+        if (!rt.restsThisFrame()) count += 1;
       }
       return count;
     };
-    expect([60, 120, 30, 24].map(drawn)).toEqual([30, 30, 30, 24]);
+    expect(drawn(60)).toBe(30);
+    expect(Math.abs(drawn(120) - 30)).toBeLessThanOrEqual(1);
+    expect(drawn(30)).toBe(30);
+    expect(drawn(24)).toBe(24);
+  });
+
+  test('one answer a frame for every loop, however late in the frame it asks', () => {
+    let frame = 0;
+    document.timeline = {
+      get currentTime() {
+        return frame;
+      },
+    };
+    rt.installMotionRuntime();
+    rt.noteIntroPlayed();
+    vi.advanceTimersByTime(10_000);
+    for (let i = 1; i <= 40; i++) {
+      frame = 10_000 + i * FRAME;
+      const first = rt.restsThisFrame();
+      vi.advanceTimersByTime(12); // the 3D took 12 ms of this frame
+      expect(rt.restsThisFrame()).toBe(first);
+      expect(first).toBe(i % 2 === 0);
+      vi.advanceTimersByTime(FRAME - 12);
+    }
   });
 });
 
@@ -128,6 +148,33 @@ describe("Portfolio's particles at the calm pace", () => {
     }
     return drawn;
   }
+
+  test('are drawn on a fast screen too when the frame they are due in is one that rests', async () => {
+    const { ParticleSketch } = await import('@/components/gl/particle/sketch');
+    rt.installMotionRuntime();
+    rt.noteIntroPlayed();
+    vi.advanceTimersByTime(10_000);
+    let steps = 0;
+    let draws = 0;
+    new ParticleSketch(
+      (instance) => {
+        instance.mayRest = true;
+        instance.setup = () => instance.createCanvas(800, 468);
+        instance.draw = () => {
+          draws += 1;
+          steps += instance.steps;
+        };
+      },
+      { appendChild: () => {} },
+    );
+    for (let i = 0; i < 480; i++) {
+      vi.advanceTimersByTime(1000 / 120);
+      rt.restsThisFrame(); // the 3D asks in every frame, and so decides which are drawn
+      frames.splice(0).forEach((callback) => callback(performance.now()));
+    }
+    expect(Math.abs(draws - 120)).toBeLessThanOrEqual(2); // 4 s at 30 a second
+    expect(Math.abs(steps - 240)).toBeLessThanOrEqual(4); // moved 60 times a second
+  });
 
   test('are drawn half as often, each time exactly where they would have been', async () => {
     const every = await run(false, 240);

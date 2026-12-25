@@ -221,7 +221,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   300 ms of its fallback, which delayed every first screen. Add any new hero resource to its cache keys.
 - **Experience canvas buffers.** The canvas has no antialias, depth or stencil buffer of its own: the composer draws
   every frame (the scene into its own multisampled buffer with its own depth), and the only draw to the canvas is its
-  last full-screen pass. Anything drawn straight to this canvas, or a frame that skips the composer, would be aliased
+  last full-screen pass. Its depth is never resolved, and on the phone the resting hero's buffer has 8 bits a channel;
+  the jellyfish needs 16 (`BufferDepth.tsx`). Anything drawn straight to this canvas, or a frame that skips the composer, would be aliased
   and have no depth test.
 - **Fail safe (ENG-02).** `HeroPreloads` runs an inline WebGL probe while the HTML is parsed (`window.__idlWebGL`,
   `__idlGpu`) and preloads the hero model only when WebGL works. `useExperienceMode` (`full` | `static` | `poster`):
@@ -235,7 +236,7 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. On the phone deck, 4 s after
   the last touch or section change (`isCalm`), the canvases and Portfolio's particles are drawn 30 times a second instead
   of 60, at the same speed, so an open page does not heat the phone; the next touch brings back every frame. A new loop
-  there asks `restsThisFrame`, and moves by time or by the frames left out, never by frames drawn. Particle sketches loop only
+  there asks `restsThisFrame` (one answer a frame for all, so that they rest together; `playAtCalmPace` for a GSAP loop), and moves by time or by the frames left out, never by frames drawn. Particle sketches loop only
   while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
   The pointer's ink (`fluid/Fluid.tsx`) runs its solver once on the canvas's first frame, behind the loader, so its
   eight programs are not compiled by the visitor's first touch; while the phone's hero flies out it only lets the ink

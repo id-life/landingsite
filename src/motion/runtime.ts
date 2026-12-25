@@ -136,9 +136,24 @@ export function isCalm() {
   return installs > 0 && performance.now() - Math.max(lastInput, introPlayedAt) >= CALM_AFTER_MS && onPhoneDeck();
 }
 
-/** Whether a loop that last drew at `drawnAt` leaves this frame out. Never on a screen already slower than the calm pace. */
-export function restsThisFrame(drawnAt: number, now: number) {
-  return now - drawnAt < CALM_FRAME_MS - CALM_SLACK_MS && isCalm();
+let paceFrame = Number.NaN;
+let paceDrawnAt = Number.NEGATIVE_INFINITY;
+let paceRests = false;
+
+/**
+ * Whether the loops leave this frame out. Asked by each of them in every frame, and answered once a frame for all: two
+ * loops resting in turns would still have the phone put the whole page together 60 times a second. Never on a screen
+ * already slower than the calm pace.
+ */
+export function restsThisFrame() {
+  // The frame's own time: the same for everything that runs in it.
+  const frame = Number(document.timeline?.currentTime ?? performance.now());
+  if (frame !== paceFrame) {
+    paceFrame = frame;
+    paceRests = frame - paceDrawnAt < CALM_FRAME_MS - CALM_SLACK_MS && isCalm();
+    if (!paceRests) paceDrawnAt = frame;
+  }
+  return paceRests;
 }
 
 function armIdleTimer() {

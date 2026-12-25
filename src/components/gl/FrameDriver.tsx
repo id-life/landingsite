@@ -71,7 +71,7 @@ export default function FrameDriver() {
     });
     const tick = () => {
       const now = performance.now();
-      if (!reduced && restsThisFrame(last, now)) return;
+      if (!reduced && restsThisFrame()) return;
       const step = Math.min((now - last) / 1000, MAX_STEP_S);
       last = now;
       const shown = isShown(canvas);

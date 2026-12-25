@@ -7,6 +7,8 @@ import { NAV } from '@/components/nav/nav';
 import { PerspectiveCamera, Preload, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { EffectComposer } from '@react-three/postprocessing';
+import type { EffectComposer as Composer } from 'postprocessing';
+import { useRef } from 'react';
 import { clsx } from 'clsx';
 import { useAtomValue } from 'jotai';
 import dynamic from 'next/dynamic';
@@ -15,6 +17,7 @@ import GLBoundary, { ModelBoundary, onCanvasCreated, ReleaseOnUnmount } from '@/
 import { markHeroSceneFailed } from '@/hooks/useExperienceMode';
 import { HeroAssetsGate, HeroReady, preloadHeroAssets } from '@/components/gl/heroAssets';
 import FrameDriver from '@/components/gl/FrameDriver';
+import BufferDepth from '@/components/gl/BufferDepth';
 import { AdaptiveDprMonitor, useAdaptiveDpr } from '@/components/gl/AdaptiveDpr';
 import { useGpuTier } from '@/motion/gpuTier';
 import { useDeviceProfile } from '@/hooks/useDeviceProfile';
@@ -48,6 +51,7 @@ export default function ExperienceCanvas() {
   // ... and while the hero's exit plays after leaving Mission (MOT-05, src/motion/phoneHandover.ts).
   const heroExiting = useHeroExiting();
   const shownOnPhone = onMission || onConnect || heroExiting;
+  const composer = useRef<Composer>(null);
   // Every device starts at the original's quality (src/motion/gpuTier.ts); the pixel ratio steps down once the canvas
   // has failed to hold 30 fps for 2 s and back up when it holds 50 fps (AdaptiveDpr).
   const { tier, budget } = useGpuTier();
@@ -100,7 +104,8 @@ export default function ExperienceCanvas() {
         <ModelBoundary key={`connect-${variant}`} canvas="vision" model="connect">
           <ConnectGL deck={variant} />
         </ModelBoundary>
-        <EffectComposer multisampling={budget.multisampling}>
+        <BufferDepth composer={composer} phone={phone} jellyfish={onConnect} shown={!phone || shownOnPhone} />
+        <EffectComposer ref={composer} multisampling={budget.multisampling}>
           <>{budget.fluidSimRes !== null && <Fluid simRes={budget.fluidSimRes} />}</>
         </EffectComposer>
       </Canvas>

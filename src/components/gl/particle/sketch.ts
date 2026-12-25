@@ -60,7 +60,6 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   mayRest = false;
   steps = 1;
   private owed = 0;
-  private drawnAt = Number.NEGATIVE_INFINITY;
 
   private readonly pixelDensity: number;
   private readonly node: HTMLElement;
@@ -248,17 +247,16 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   /** One animation frame: draw if one is due (or once more after noLoop), then ask for the next while looping. */
   private frame = (timestamp?: number) => {
     const now = timestamp || window.performance.now();
-    if (!this.looping || now - this.lastTargetFrameTime >= TARGET_FRAME_MS - FRAME_SLACK_MS) {
-      this.owed += 1;
-      if (!this.looping || !this.mayRest || !restsThisFrame(this.drawnAt, now)) {
-        this.steps = this.owed;
-        this.owed = 0;
-        this.drawnAt = now;
-        this.redraw();
-        this.steps = 1;
-      }
-      this.lastTargetFrameTime = Math.max(this.lastTargetFrameTime + TARGET_FRAME_MS, now);
+    const due = !this.looping || now - this.lastTargetFrameTime >= TARGET_FRAME_MS - FRAME_SLACK_MS;
+    if (due) this.owed += 1;
+    // At rest the frames drawn are the ones every loop draws in, which on a fast screen need not be this one's own.
+    if (this.owed && (!this.looping || !this.mayRest || !restsThisFrame())) {
+      this.steps = this.owed;
+      this.owed = 0;
+      this.redraw();
+      this.steps = 1;
     }
+    if (due) this.lastTargetFrameTime = Math.max(this.lastTargetFrameTime + TARGET_FRAME_MS, now);
     if (this.looping) this.requestId = window.requestAnimationFrame(this.frame);
   };
 

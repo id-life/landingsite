@@ -41,6 +41,9 @@ second: the 3D by time, so at the same speed; Portfolio's particles moved twice 
 those they drew before, to the last bit (`test/calm-pace.test.mjs`). A touch brings back every frame at once. The adaptive
 pixel ratio judges this pace by its own limits. The laptop deck always draws every frame.
 
+The START button's ripples are part of it (`playAtCalmPace`): written 60 times a second, they alone kept the phone putting
+the whole page together at that rate. All of these loops leave out the same frames (`restsThisFrame`).
+
 ## Invisible savings kept
 
 - **The phone dragon's ripple is computed at the vertices** (`glassRipple.ts`), on a mesh whose long edges are cut
@@ -48,6 +51,10 @@ pixel ratio judges this pace by its own limits. The laptop deck always draws eve
   (428 x 926 at ratio 3, the time and the swing held) against the build before it: at most 0.8 % of the hero's pixels
   differ by more than 4 of 255, at most 0.2 % by more than 12. On an iPhone 13 Pro Max the noise was 6 of the 17 ms of a
   frame.
+- **The buffer the scene is drawn into** (`BufferDepth.tsx`), four samples a pixel in every frame. Its depth is no longer
+  resolved into a plain buffer that nothing read (both decks). The phone's hero, once it lies untouched, is drawn into 8
+  bits a channel (sRGB) instead of 16: with the time held, at most 0.02 % of its pixels differ by more than 4 of 255 in any
+  of the six looks. The jellyfish keeps 16: in 8, 1.8 % of the picture differed by more than 4, its bright parts darker.
 - **The jellyfish's glass does the arithmetic its samples share once** (`jellyfishGlass.ts`, both decks): the same
   picture (phone and laptop, the time held: the pixels that differ from the library's are as many as between two shots of
   the library's own, 0.02 %). On an iPhone 13 Pro Max Connect ran at 39 fps with this glass as the library draws it and
