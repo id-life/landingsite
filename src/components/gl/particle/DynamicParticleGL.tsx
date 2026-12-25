@@ -50,6 +50,8 @@ const DynamicParticleGL = ({
         resolution: IS_MOBILE ? 15 : 5,
       };
       let activeAnim = false;
+      // The logos wander for as long as they are shown.
+      instance.mayRest = true;
       const sourceImgInfos: {
         scaleNum?: number;
         resize?: number[];
@@ -275,6 +277,11 @@ const DynamicParticleGL = ({
         for (let readIndex = 0; readIndex < allParticles.length; readIndex++) {
           const particle = allParticles[readIndex];
 
+          // Every step but the last of a frame that stands for two: moved, not drawn.
+          for (let step = instance.steps; step > 1; step--) {
+            particle.move();
+            particle.blend();
+          }
           particle.move();
           particle.draw();
 

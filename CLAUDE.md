@@ -232,7 +232,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Rendering (MOT-03).** Every `<Canvas>` has `frameloop="never"` and a `FrameDriver`: it renders from the GSAP ticker
   and only while the canvas can be seen (hide a canvas with opacity 0 or visibility hidden and it stops drawing in the
   same frame). `src/motion/runtime.ts` pauses everything (ticker, particle sketches, held animation frames) after 60 s
-  without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. Particle sketches loop only
+  without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. On the phone deck, 4 s after
+  the last touch or section change (`isCalm`), the canvases and Portfolio's particles are drawn 30 times a second instead
+  of 60, at the same speed, so an open page does not heat the phone; the next touch brings back every frame. A new loop
+  there asks `restsThisFrame`, and moves by time or by the frames left out, never by frames drawn. Particle sketches loop only
   while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
   The pointer's ink (`fluid/Fluid.tsx`) runs its solver once on the canvas's first frame, behind the loader, so its
   eight programs are not compiled by the visitor's first touch; while the phone's hero flies out it only lets the ink

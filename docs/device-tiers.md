@@ -31,6 +31,16 @@ compilation and the intro run before it) and judges 5 s windows: when 75 % of a 
 rate floor it steps the pixel ratio down by 0.25 (never below 1), and back up on recovery, never above the start; it
 stops after three direction changes. The canvas wrapper exposes `data-tier` and `data-dpr`.
 
+## The phone left alone
+
+Nothing on the phone deck needs 60 frames a second while nobody touches it, but the hero, Portfolio and Connect never stop
+moving, and drawing them at 60 kept the GPU of an iPhone 13 Pro Max busy 11 to 16 ms of every 16.7 for as long as the page
+lay open: it grew hot, slowed its own clock, and page turns then stuttered too (2026-12-25). Four seconds after the last
+touch or section change, and once the intro has played (`isCalm`, `src/motion/runtime.ts`), these are drawn 30 times a
+second: the 3D by time, so at the same speed; Portfolio's particles moved twice for each picture, so each picture is one of
+those they drew before, to the last bit (`test/calm-pace.test.mjs`). A touch brings back every frame at once. The adaptive
+pixel ratio judges this pace by its own limits. The laptop deck always draws every frame.
+
 ## Invisible savings kept
 
 - **The phone dragon's ripple is computed at the vertices** (`glassRipple.ts`), on a mesh whose long edges are cut

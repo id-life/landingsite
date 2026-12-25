@@ -4,6 +4,7 @@ import { useThree } from '@react-three/fiber';
 import gsap from 'gsap';
 import { useEffect } from 'react';
 import { isReducedMotion, onReducedMotionChange } from '@/motion/preference';
+import { restsThisFrame } from '@/motion/runtime';
 
 /** Longest step a frame may take, so a canvas that was paused or hidden resumes smoothly instead of jumping. */
 const MAX_STEP_S = 0.1;
@@ -33,7 +34,8 @@ function isShown(el: HTMLElement) {
  * - when the experience pauses (60 s idle, hidden tab: src/motion/runtime.ts) the ticker sleeps and so does every
  *   canvas.
  * A visible canvas renders every frame, as frameloop "always" did: the hero's idle swing, the glass distortion and
- * the jellyfish move continuously ("demand" rendering would need the designer to accept a still idle frame).
+ * the jellyfish move continuously ("demand" rendering would need the designer to accept a still idle frame). On the
+ * phone deck, left alone for a few seconds, it renders 30 times a second, at the same speed (runtime.ts, isCalm).
  */
 export default function FrameDriver() {
   const advance = useThree((state) => state.advance);
@@ -69,6 +71,7 @@ export default function FrameDriver() {
     });
     const tick = () => {
       const now = performance.now();
+      if (!reduced && restsThisFrame(last, now)) return;
       const step = Math.min((now - last) / 1000, MAX_STEP_S);
       last = now;
       const shown = isShown(canvas);

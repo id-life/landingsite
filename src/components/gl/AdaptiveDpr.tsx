@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { globalLoadedAtom } from '@/atoms/geo';
 import { INTRO, shouldSkipIntro } from '@/components/gl/model/vision/intro';
 import type { TierBudget } from '@/motion/gpuTier';
+import { isCalm } from '@/motion/runtime';
 import { createDprGovernor } from './dprGovernor';
 
 const STEP = 0.25;
@@ -55,7 +56,7 @@ export function AdaptiveDprMonitor({
   }, [loaded]);
   useFrame(() => {
     if (!judging) return;
-    const step = governor.current.frame(performance.now(), dpr > 1, dpr < max);
+    const step = governor.current.frame(performance.now(), dpr > 1, dpr < max, isCalm());
     if (step === 'down') decline();
     else if (step === 'up') incline();
   });

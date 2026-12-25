@@ -1,3 +1,4 @@
+import { restsThisFrame } from '@/motion/runtime';
 import type { SketchColor } from './sketch-color';
 
 /**
@@ -16,6 +17,7 @@ import type { SketchColor } from './sketch-color';
  * - the primitives: point() is a filled circle of the stroke weight in the stroke colour (p5's point is arc + fill), and
  *   ellipse() a filled ellipse, with p5's arithmetic for the centre and radii and its rules for a zero weight and for
  *   the empty style.
+ * One thing p5 did not have: a sketch that says so (mayRest) is drawn at half the rate while the phone lies untouched.
  * Animation frames are requested through window.requestAnimationFrame at each call, so the motion runtime's hold on
  * frames (MOT-03, src/motion/runtime.ts) applies to sketches as it applied to p5.
  */
@@ -51,6 +53,14 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   mouseY = 0;
   mouseIsPressed = false;
   canvas: HTMLCanvasElement | null = null;
+  /**
+   * Set by a sketch whose particles never rest: while the phone lies untouched (runtime.ts, isCalm) it is drawn every
+   * other frame. `steps` is then how many frames the one being drawn stands for: the particles move that many times.
+   */
+  mayRest = false;
+  steps = 1;
+  private owed = 0;
+  private drawnAt = Number.NEGATIVE_INFINITY;
 
   private readonly pixelDensity: number;
   private readonly node: HTMLElement;
@@ -239,7 +249,14 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   private frame = (timestamp?: number) => {
     const now = timestamp || window.performance.now();
     if (!this.looping || now - this.lastTargetFrameTime >= TARGET_FRAME_MS - FRAME_SLACK_MS) {
-      this.redraw();
+      this.owed += 1;
+      if (!this.looping || !this.mayRest || !restsThisFrame(this.drawnAt, now)) {
+        this.steps = this.owed;
+        this.owed = 0;
+        this.drawnAt = now;
+        this.redraw();
+        this.steps = 1;
+      }
       this.lastTargetFrameTime = Math.max(this.lastTargetFrameTime + TARGET_FRAME_MS, now);
     }
     if (this.looping) this.requestId = window.requestAnimationFrame(this.frame);
