@@ -51,7 +51,9 @@ export default function ScrollButton({ className }: ScrollButtonProps) {
 
     return () => {
       gsap.killTweensOf([ripple1, ripple2, ripple3]);
-      gsap.set([ripple1, ripple2, ripple3], { clearProps: 'all' });
+      // (Not on ripples that have left the page with the button: clearing reads each one's computed style.)
+      const left = [ripple1, ripple2, ripple3].filter((ripple) => ripple.isConnected);
+      if (left.length) gsap.set(left, { clearProps: 'all' });
     };
   }, [reduced]);
 

@@ -53,13 +53,14 @@ function outsideRoom(side: keyof Reach, pill: Box, area: Box, others: Box[], vie
 /**
  * How far the touch area of `button` reaches past each of its edges. `pill` is the player's own box; `siblings` are
  * the player's other buttons (they share the pill: each takes half the gap between them); `others` every other
- * control on the page; the viewport is nobody's to its edges.
+ * control on the page, or null when they are not known: the area then keeps to the pill, which is the player's own
+ * whatever lies around it; the viewport is nobody's to its edges.
  */
 export function tapReach(
   button: Box,
   pill: Box,
   siblings: Box[],
-  others: Box[],
+  others: Box[] | null,
   viewport: { width: number; height: number },
 ): Reach {
   const needY = Math.max(0, TARGET - (button.bottom - button.top));
@@ -109,7 +110,7 @@ export function tapReach(
           : side === 'left'
             ? button.left - inside <= pill.left + 0.5
             : button.right + inside >= pill.right - 0.5;
-    return touchesPillEdge ? inside + outsideRoom(side, pill, area, others, viewport) : inside;
+    return touchesPillEdge && others ? inside + outsideRoom(side, pill, area, others, viewport) : inside;
   };
   const room = { top: limit('top'), bottom: limit('bottom'), left: limit('left'), right: limit('right') };
   // Share what one side cannot take with the opposite side, where there is room.

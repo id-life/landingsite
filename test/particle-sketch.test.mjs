@@ -108,10 +108,13 @@ function fakeBrowser({ readyState = 'complete', devicePixelRatio = 2, box = { le
     },
     fillStyle: '#000000',
     scale: () => {},
-    setTransform: () => {},
+    setTransform: (...args) => (context.transform = args),
     save: () => {},
     restore: () => {},
-    clearRect: () => calls.push(['clear']),
+    clearRect: (...args) => {
+      context.cleared = args;
+      calls.push(['clear']);
+    },
     beginPath: () => {},
     closePath: () => {},
     arc: (...args) => calls.push(['arc', ...args]),
@@ -299,6 +302,50 @@ describe('the pointer (the Portfolio logos push away from it and pull towards it
     expect(browser.pending()).toBe(1);
     stillInstance.remove();
     expect(browser.pending()).toBe(0);
+  });
+});
+
+describe("a canvas for the part of the sketch that can be seen (the phone's Portfolio)", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+  afterEach(() => vi.unstubAllGlobals());
+
+  const setUp = (options) => {
+    const browser = fakeBrowser({ devicePixelRatio: 3, ...options });
+    const { sketch, make } = countingSketch();
+    new ParticleSketch(make, { appendChild: () => {} }, { pointer: true });
+    return { browser, instance: sketch.instance };
+  };
+
+  it('stores that part only; the sketch keeps its size, and a point falls on the same device pixel', () => {
+    const { browser, instance } = setUp({});
+    const { width, height } = instance;
+    instance.setView({ x: 293.4, y: 10, width: 428, height: 400 });
+    expect([instance.width, instance.height]).toEqual([width, height]);
+    // Widened to whole device pixels: 293.4 px is 880.2 of them.
+    expect([instance.canvas.width, instance.canvas.height]).toEqual([1285, 1200]);
+    const [a, , , d, e, f] = browser.context.transform;
+    expect([a, d]).toEqual([3, 3]);
+    // The canvas begins 880 device pixels into the sketch: a point at x lies at 3x there, at 3x - 880 here.
+    expect([e, f]).toEqual([-880, -30]);
+    expect(instance.canvas.style.transform).toBe(`translate(${880 / 3 - width / 2}px, ${10 - height / 2}px)`);
+    instance.clear();
+    expect(browser.context.cleared).toEqual([880 / 3, 10, 1285 / 3, 400]);
+  });
+
+  it("gives the pointer in the sketch's units, whatever part is held", () => {
+    const { browser, instance } = setUp({ box: { left: 0, top: 100, width: 428, height: 400 } });
+    instance.setView({ x: 300, y: 12, width: 428, height: 400 });
+    browser.fire('touchstart', { touches: [{ clientX: 50, clientY: 140 }], changedTouches: [] });
+    expect([instance.mouseX, instance.mouseY]).toEqual([350, 52]);
+  });
+
+  it('all of the sketch is the canvas it always was, where the stylesheet puts it', () => {
+    const { instance } = setUp({});
+    const whole = [instance.canvas.width, instance.canvas.height];
+    instance.setView({ x: 300, y: 12, width: 428, height: 400 });
+    instance.setView({ x: 0, y: 0, width: instance.width, height: instance.height });
+    expect([instance.canvas.width, instance.canvas.height]).toEqual(whole);
+    expect(instance.canvas.style.transform).toBe('');
   });
 });
 

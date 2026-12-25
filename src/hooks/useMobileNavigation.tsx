@@ -15,17 +15,24 @@ import { MENU_SECTION_DELAY_MS } from '@/motion/menu';
 import gsap from 'gsap';
 import { useCallback, useEffect } from 'react';
 import { noteLeftInnerPage } from '@/motion/phoneHandover';
+import { noteSectionShown } from '@/motion/entranceHold';
+import { startAfterStall } from '@/motion/stall';
 import { isSectionMounted, wantSection, whenSectionMounted, type DeferredSection } from '@/motion/deckSections';
 
 /** Show a section on the phone tree (the visible change; the URL is the controller's). */
 function show(item: NavItem) {
+  // What this change animates starts with the first frame drawn after it, however long the change takes (stall.ts).
+  startAfterStall();
+  noteSectionShown();
   // The section being left keeps showing its own inner page during its exit (MOT-05, src/motion/phoneHandover.ts).
   noteLeftInnerPage(jotaiStore.get(innerPageIndexAtom));
   jotaiStore.set(mobileCurrentPageAtom, item);
   jotaiStore.set(innerPageIndexAtom, 0); // 切换页面时重置内页索引
   if (item.id !== NAV.connect_page.id) {
-    // Connect is the one section that scrolls: leaving it returns the page to the top.
-    gsap.to(window, { scrollTo: 0, ...PHONE.connectLeave });
+    // Connect is the one section that scrolls: leaving it returns the page to the top. Only when the page is not
+    // there already: the tween read the page's scroll position on every frame of its 0.5 s, on every section change,
+    // and each reading laid the page out in the middle of the entrance being played.
+    if (window.scrollY !== 0) gsap.to(window, { scrollTo: 0, ...PHONE.connectLeave });
     jotaiStore.set(innerPageTotalAtom, 0);
   }
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { onPhoneDeck } from './entranceHold';
 
 /**
  * The experience's motion runtime (MOT-03): one switch that pauses every loop of the experience at once.
@@ -110,6 +111,55 @@ let installs = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let lastInput = 0;
 
+/**
+ * Calm (the phone deck): nobody has touched the page for CALM_AFTER_MS, no section has been asked for in that time and
+ * the intro has played. What still moves then moves by itself, slowly: the hero's swing, the jellyfish, the drift of
+ * Portfolio's particles. Drawing those 60 times a second kept the phone's GPU busy for as long as the page lay open:
+ * an iPhone 13 Pro Max grew hot, and then too slow for the page turns as well (owner, 2026-12-25). While calm they are
+ * drawn 30 times a second, at the same speed: half the work. The first touch brings back every frame, before what it
+ * starts is drawn.
+ *
+ * The wait is longer than any section's entrance on the phone (Connect's, the longest, is over in 3 s).
+ */
+export const CALM_AFTER_MS = 4000;
+const CALM_FRAME_MS = 1000 / 30;
+/** Screens' frames do not come at exact times: one this much early or late is on time. */
+const CALM_SLACK_MS = 5;
+let introPlayedAt = Number.POSITIVE_INFINITY;
+
+/** The intro has played (or there was none): calm is counted from here at the earliest. */
+export function noteIntroPlayed() {
+  introPlayedAt = Math.min(introPlayedAt, performance.now());
+}
+
+export function isCalm() {
+  return installs > 0 && performance.now() - Math.max(lastInput, introPlayedAt) >= CALM_AFTER_MS && onPhoneDeck();
+}
+
+let paceFrame = Number.NaN;
+let paceDueAt = Number.NEGATIVE_INFINITY;
+let paceRests = false;
+
+/**
+ * Whether the loops leave this frame out. Asked by each of them in every frame, and answered once a frame for all: two
+ * loops resting in turns would still have the phone put the whole page together 60 times a second. Never on a screen
+ * already slower than the calm pace; and one between the two paces is drawn 30 times a second as well: a frame that
+ * comes late does not put off the next (counted from the last frame drawn, 40 frames a second became 20, and 36 became
+ * 18, which also took the pixel ratio down; review of 2026-12-25).
+ */
+export function restsThisFrame() {
+  // The frame's own time: the same for everything that runs in it.
+  const frame = Number(document.timeline?.currentTime ?? performance.now());
+  if (frame !== paceFrame) {
+    paceFrame = frame;
+    const late = frame - paceDueAt;
+    paceRests = late < -CALM_SLACK_MS && isCalm();
+    // On time, not calm, or behind by a whole frame: the next is due a frame from here. Else from when this one was due.
+    if (!paceRests) paceDueAt = (late > CALM_SLACK_MS && late < CALM_FRAME_MS ? paceDueAt : frame) + CALM_FRAME_MS;
+  }
+  return paceRests;
+}
+
 function armIdleTimer() {
   clearTimeout(timer);
   timer = setTimeout(() => setPaused(true), IDLE_MS);
@@ -138,6 +188,7 @@ function onVisibility() {
     clearTimeout(timer);
     setPaused(true);
   } else {
+    lastInput = performance.now();
     setPaused(false);
     armIdleTimer();
   }
@@ -151,6 +202,7 @@ export function installMotionRuntime() {
     for (const type of INPUT_EVENTS) window.addEventListener(type, onInput, { capture: true, passive: true });
     for (const type of SHOW_EVENTS) window.addEventListener(type, onShowEvent, { capture: true, passive: true });
     document.addEventListener('visibilitychange', onVisibility);
+    lastInput = performance.now();
     armIdleTimer();
   }
   return () => {

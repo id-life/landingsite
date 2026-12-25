@@ -24,7 +24,7 @@ import { gsap } from 'gsap';
 import { cn } from '@/utils';
 import { motion, useAnimation } from 'motion/react';
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { useStaggerAnimation } from '@/hooks/useStaggerAnimation';
 import { trackTwin, twinModelId } from '@/lib/analytics/twin';
 import { reportError } from '@/lib/report';
@@ -72,8 +72,10 @@ export default function SwitchModel({ deck }: { deck: TwinDeck }) {
   const setCurrentAnatomyCamera = useSetAtom(currentAnatomyCameraAtom);
   const setBorderAnimationState = useSetAtom(mobileBorderAnimationStateAtom);
   const desktopPage = useAtomValue(currentPageAtom);
-  const phonePage = useAtomValue(mobileCurrentPageAtom);
-  const onTwin = (phone ? phonePage : desktopPage).id === 'twin_page';
+  const phoneShown = useAtomValue(phoneSectionShownAtom('twin_page'));
+  // (Not the phone's current page itself: this block has a layout animation, and each render of it, on every page turn
+  // of the deck, made motion lay the whole page out in the task that turns the page.)
+  const onTwin = phone ? phoneShown : desktopPage.id === 'twin_page';
   const avatar1Controls = useAnimation();
   const avatar2Controls = useAnimation();
   const avatar3Controls = useAnimation();

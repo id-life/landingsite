@@ -29,6 +29,18 @@ function verticalScroller(target: Element | null): Element | null {
 }
 
 /**
+ * Where a scroller is, between its two ends. iOS reports positions past an end while the content bounces there (a
+ * negative scrollTop at the top, more than the range at the bottom), and a swipe against an end always bounces: read
+ * raw, every such swipe "scrolled", and a section whose content scrolls could not be left by a swipe at all (Insights
+ * on a short phone, Connect; owner, 2026-12-24).
+ */
+const within = (position: number, range: number) => Math.min(Math.max(0, range), Math.max(0, position));
+const elementTop = (el: Element) => within(el.scrollTop, el.scrollHeight - el.clientHeight);
+const pageTop = () => within(window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
+/** Content this close to its end (px) is at it: a swipe towards that end changes section. */
+const AT_END_PX = 8;
+
+/**
  * Vertical swipes move through the phone experience like the arrow buttons. (Before, only the two
  * 40 px arrows, the START pill and the menu could change sections.) Content that scrolls on its
  * own (the Connect section) scrolls first; a swipe past its edge changes section.
@@ -71,8 +83,8 @@ export function useMobileSwipe(enabled = true) {
       startY = touch.clientY;
       horizontalZone = Boolean(target?.closest(HORIZONTAL_ZONE));
       scroller = verticalScroller(target);
-      scrollerTop = scroller?.scrollTop ?? 0;
-      pageY = window.scrollY;
+      scrollerTop = scroller ? elementTop(scroller) : 0;
+      pageY = pageTop();
       tracking = true;
     };
     const onEnd = (event: TouchEvent) => {
@@ -86,9 +98,16 @@ export function useMobileSwipe(enabled = true) {
       if (Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * (horizontalZone ? 2 : 1.3)) return;
       const dir = dy < 0 ? 'down' : 'up';
       // The swipe scrolled content (or the page): it was a scroll, not a section change. A swipe
-      // against content already at its edge moves nothing, so it changes section.
+      // against content already at its end moves nothing (but its bounce), so it changes section; so does one that
+      // began within AT_END_PX of that end (the few pixels left are no scroll to the visitor).
+      const moved = (from: number, to: number, range: number) => {
+        if (Math.abs(to - from) <= 2) return false;
+        const left = dir === 'down' ? range - from : from;
+        return left > AT_END_PX;
+      };
       const scrolled =
-        Math.abs(window.scrollY - pageY) > 2 || (scroller !== null && Math.abs(scroller.scrollTop - scrollerTop) > 2);
+        moved(pageY, pageTop(), document.documentElement.scrollHeight - window.innerHeight) ||
+        (scroller !== null && moved(scrollerTop, elementTop(scroller), scroller.scrollHeight - scroller.clientHeight));
       if (scrolled) return;
       if (pageRef.current.id === 'connect_page' && dir === 'down') return; // last section
       stepRef.current(dir === 'up', 'swipe');

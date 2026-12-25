@@ -525,6 +525,14 @@ html[data-webgl='0'] header[data-experience-header] {
   }
 }
 
+/* The phone's Insights: the pages of a row that are out of sight are not laid out until they come near (68 pages in
+   three rows, 1,400 elements: laying them all out as the section was entered held the turn up by about 0.1 s on an
+   iPhone 13 Pro Max). A page keeps its size, and stays in the page for the keyboard, a screen reader and a search.
+   Not the page shown: its height is the row's. */
+#insights_page.page-container-mobile .swiper-slide:not(.swiper-slide-active) {
+  content-visibility: auto;
+}
+
 /*
  * Insights on a short laptop window (RWD-03): the column fits between the nav and the footer slogan, continuously, with
  * no step at any height. Kept here, in the one style sheet the layout loads: a style sheet imported by the component

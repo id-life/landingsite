@@ -1,9 +1,10 @@
 import { RefObject, useEffect } from 'react';
 import { jotaiStore } from '@/atoms';
 import { sectionStateAtom } from '@/motion/sectionController';
+import { entranceLeft } from '@/motion/entranceHold';
 import { onInnerPageChange } from '@/motion/innerPages';
 import { COARSE_POINTER_QUERY } from '@/styles/device-classes';
-import { tapReach, type Box } from './tapRoom';
+import { tapReach, type Box, type Reach } from './tapRoom';
 
 const CONTROLS = 'a[href], button, input:not([type=hidden]), textarea, select, [role="button"], [role="link"], [role="tab"]';
 const box = (r: DOMRect): Box => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
@@ -49,11 +50,17 @@ function reachablePart(el: Element, r: DOMRect, pill: Box, pillEl: Element): Box
 }
 
 /**
- * A change has settled when what is around the player (its own box and every reachable neighbour, to the pixel) has
- * not moved for this many frames; a section's or card's entrance can ease out slowly. Never longer than MAX_FRAMES.
+ * A change has settled when what is around the player (its own box and every reachable neighbour, to the pixel) is the
+ * same at two looks LOOK_MS apart; a section's or card's entrance can ease out slowly. Never more than MAX_LOOKS.
+ *
+ * Not every frame. A look reads the box of every control on the page and tests points under the pill, which makes the
+ * browser lay the page out in the middle of the frame; looked at every frame until ten frames agreed, that ran through
+ * the whole entrance of every section the phone deck turned to, and took a quarter to a third of the main thread's
+ * time while the entrance played (owner, 2026-12-24: "the phone's animations stutter"). And not during a phone
+ * section's entrance at all (ENTRANCE_HOLD_MS after the section is shown): three looks still fell into it.
  */
-const STABLE_FRAMES = 10;
-const MAX_FRAMES = 120;
+const LOOK_MS = 200;
+const MAX_LOOKS = 15;
 
 /**
  * Sizes the touch areas of the player's buttons (marked `player-tap`) to the room around the pill (tapRoom.ts), on
@@ -61,14 +68,28 @@ const MAX_FRAMES = 120;
  * ends; when an inner page changes; on a resize or rotation (a change of version mounts the player again); when the
  * playlist opens or closes; when fonts finish loading; and when a control comes into or leaves the strip around the
  * player (an IntersectionObserver on that strip: content that arrives after its section settled, such as Connect's
- * form, or a box that slides in). After each of these the room is measured frame by frame until it has stopped
+ * form, or a box that slides in). After each of these the room is measured every LOOK_MS until it has stopped
  * changing, then nothing runs until the next change.
  */
 export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playlistOpen: boolean) {
   useEffect(() => {
     const coarse = window.matchMedia(COARSE_POINTER_QUERY);
     let frame = 0;
-    let lastKey = '';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    /**
+     * While a phone section's entrance plays nothing is measured (a look lays the page out in the middle of a frame).
+     * The areas keep to the player's own pill meanwhile, so none of them can lie over a control of the section coming
+     * in, and each button is still as easy to hit as the pill allows (as last measured: the pill does not move).
+     */
+    const withinPill = new Map<HTMLElement, Reach>();
+    const setReach = (b: HTMLElement, reach: Reach) => {
+      b.style.setProperty('--tap-t', `${reach.top}px`);
+      b.style.setProperty('--tap-r', `${reach.right}px`);
+      b.style.setProperty('--tap-b', `${reach.bottom}px`);
+      b.style.setProperty('--tap-l', `${reach.left}px`);
+    };
+    const keepToPill = () => withinPill.forEach((reach, b) => setReach(b, reach));
 
     /** One measurement; returns a key of what it saw (the boxes around the player), so a settle can tell when it stops. */
     const measure = () => {
@@ -99,38 +120,35 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
       const boxes = buttons.map((b) => box(b.getBoundingClientRect()));
       const px = (b: Box) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`;
       let key = `${px(pillBox)}|${others.map(px).join('|')}|`;
+      const viewport = { width: innerWidth, height: innerHeight };
+      withinPill.clear();
       buttons.forEach((b, i) => {
-        const reach = tapReach(
-          boxes[i],
-          pillBox,
-          boxes.filter((_, j) => j !== i),
-          others,
-          { width: innerWidth, height: innerHeight },
-        );
+        const siblings = boxes.filter((_, j) => j !== i);
+        const reach = tapReach(boxes[i], pillBox, siblings, others, viewport);
+        withinPill.set(b, tapReach(boxes[i], pillBox, siblings, null, viewport));
         key += `${reach.top},${reach.right},${reach.bottom},${reach.left};`;
-        b.style.setProperty('--tap-t', `${reach.top}px`);
-        b.style.setProperty('--tap-r', `${reach.right}px`);
-        b.style.setProperty('--tap-b', `${reach.bottom}px`);
-        b.style.setProperty('--tap-l', `${reach.left}px`);
+        setReach(b, reach);
       });
       return key;
     };
 
-    /** Measure now and on each frame after until the room has not changed for STABLE_FRAMES frames. */
+    /** Measure on the next frame (after an entrance being played), then every LOOK_MS until two looks in a row agree. */
     const settle = () => {
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
       if (!coarse.matches) return;
-      let same = 0;
-      let count = 0;
-      lastKey = measure();
-      const step = () => {
+      let looks = 0;
+      let last: string | null = null;
+      const look = () => {
         const key = measure();
-        same = key === lastKey ? same + 1 : 0;
-        lastKey = key;
-        count += 1;
-        if (same < STABLE_FRAMES && count < MAX_FRAMES) frame = requestAnimationFrame(step);
+        const settled = key === last;
+        last = key;
+        looks += 1;
+        if (!settled && looks < MAX_LOOKS) timer = setTimeout(() => (frame = requestAnimationFrame(look)), LOOK_MS);
       };
-      frame = requestAnimationFrame(step);
+      const wait = entranceLeft();
+      if (wait > 0) timer = setTimeout(() => (frame = requestAnimationFrame(look)), wait);
+      else frame = requestAnimationFrame(look);
     };
 
     // The strip a touch area could reach: the pill and 44 px around it. Controls entering or leaving it start a settle.
@@ -208,8 +226,14 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
 
     buildStrip();
     settle();
+    let section = jotaiStore.get(sectionStateAtom).index;
     const offSection = jotaiStore.sub(sectionStateAtom, () => {
-      if (jotaiStore.get(sectionStateAtom).phase === 'idle') settle();
+      const state = jotaiStore.get(sectionStateAtom);
+      if (state.phase !== 'idle') return;
+      // The phone deck has just shown the section and its entrance begins (on the laptop deck it has just ended).
+      if (state.index !== section && entranceLeft() > 0 && coarse.matches) keepToPill();
+      section = state.index;
+      settle();
     });
     const offInner = onInnerPageChange(() => settle());
     window.addEventListener('resize', onResize);
@@ -219,6 +243,7 @@ export function usePlayerTapAreas(pillRef: RefObject<HTMLElement | null>, playli
     void document.fonts?.ready.then(settle);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
       offSection();
       offInner();
       window.removeEventListener('resize', onResize);

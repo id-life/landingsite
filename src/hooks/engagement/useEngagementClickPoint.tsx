@@ -7,10 +7,10 @@ import {
 } from '@/atoms/engagement';
 import { jotaiStore } from '@/atoms/store';
 import { useAtom } from 'jotai';
-import { useThrottle } from '../useThrottle';
 import { useCallback } from 'react';
 import { slugId, track } from '@/lib/analytics/track';
 import { MAP_BOOK_DOTS, MAP_SPONSOR_DOTS, WORLD_MAP_DOTS } from '@/constants/engagement';
+import { hoverByVisitor } from '@/motion/visitorHover';
 
 export type EngagementClickPointType = 'meeting' | 'book' | 'sponsor';
 
@@ -88,31 +88,36 @@ export function useEngagementClickPoint(needTrack = true) {
     [setActiveMeetingDot, setActiveBookDot, setActiveSponsorDot, trackEngagementEvent],
   );
 
-  const handleMouseEnterCallback = useCallback(
+  // Every hover is answered. (Entering and leaving were each let through once per 400 ms per point: a hover held back
+  // while the view moved (visitorHover) used that one up without opening anything, so leaving the point and coming
+  // straight back found no card. Opening and closing set a value that is already there when repeated.)
+  const handleMouseEnter = useCallback(
     (e: React.MouseEvent, index: number, type: EngagementClickPointType) => {
       e.stopPropagation();
-      if (type === 'meeting') {
-        setActiveMeetingDot(index);
-        setActiveBookDot(null);
-        setActiveSponsorDot(null);
-        trackEngagementEvent(type, index, 'hover');
-      } else if (type === 'book') {
-        setActiveBookDot(index);
-        setActiveMeetingDot(null);
-        setActiveSponsorDot(null);
-        trackEngagementEvent(type, index, 'hover');
-      } else if (type === 'sponsor') {
-        setActiveSponsorDot(index);
-        setActiveMeetingDot(null);
-        setActiveBookDot(null);
-        trackEngagementEvent(type, index, 'hover');
-      }
+      // Only a hover the visitor made opens a card, not the map sliding in under a resting pointer (visitorHover).
+      hoverByVisitor(e.currentTarget as Element, () => {
+        if (type === 'meeting') {
+          setActiveMeetingDot(index);
+          setActiveBookDot(null);
+          setActiveSponsorDot(null);
+          trackEngagementEvent(type, index, 'hover');
+        } else if (type === 'book') {
+          setActiveBookDot(index);
+          setActiveMeetingDot(null);
+          setActiveSponsorDot(null);
+          trackEngagementEvent(type, index, 'hover');
+        } else if (type === 'sponsor') {
+          setActiveSponsorDot(index);
+          setActiveMeetingDot(null);
+          setActiveBookDot(null);
+          trackEngagementEvent(type, index, 'hover');
+        }
+      });
     },
     [setActiveMeetingDot, setActiveBookDot, setActiveSponsorDot, trackEngagementEvent],
   );
-  const handleMouseEnter = useThrottle(handleMouseEnterCallback, 400);
 
-  const handleMouseLeaveCallback = useCallback(
+  const handleMouseLeave = useCallback(
     (e: React.MouseEvent, index: number, type: EngagementClickPointType) => {
       e.stopPropagation();
       // 检查鼠标是否移动到内容区域
@@ -142,8 +147,6 @@ export function useEngagementClickPoint(needTrack = true) {
     },
     [activeMeetingDot, activeBookDot, activeSponsorDot, setActiveMeetingDot, setActiveBookDot, setActiveSponsorDot],
   );
-
-  const handleMouseLeave = useThrottle(handleMouseLeaveCallback, 400);
 
   return {
     handleClickPoint,

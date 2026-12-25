@@ -196,7 +196,8 @@ export class Particle {
     this.noiseOffsetY += 0.01;
   }
 
-  public draw() {
+  /** The colour and size of the next frame, each a step nearer to where it is going. */
+  public blend() {
     const { closeEnoughTarget, particleSize } = this.config;
     this.currentColor = lerpColor(this.currentColor, this.endColor, this.colorBlendRate);
 
@@ -209,6 +210,10 @@ export class Particle {
     }
 
     this.currentSize = lerp(this.currentSize, targetSize, 0.1);
+  }
+
+  public draw() {
+    this.blend();
     this.sketch.point(this.x, this.y, this.currentSize, this.currentColor);
   }
 

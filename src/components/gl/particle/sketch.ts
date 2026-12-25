@@ -1,3 +1,4 @@
+import { restsThisFrame } from '@/motion/runtime';
 import type { SketchColor } from './sketch-color';
 
 /**
@@ -16,6 +17,7 @@ import type { SketchColor } from './sketch-color';
  * - the primitives: point() is a filled circle of the stroke weight in the stroke colour (p5's point is arc + fill), and
  *   ellipse() a filled ellipse, with p5's arithmetic for the centre and radii and its rules for a zero weight and for
  *   the empty style.
+ * One thing p5 did not have: a sketch that says so (mayRest) is drawn at half the rate while the phone lies untouched.
  * Animation frames are requested through window.requestAnimationFrame at each call, so the motion runtime's hold on
  * frames (MOT-03, src/motion/runtime.ts) applies to sketches as it applied to p5.
  */
@@ -33,19 +35,31 @@ type PointerSource = {
   changedTouches?: TouchList;
 };
 
+/** A part of a sketch, in its own (CSS px) units. */
+export type SketchView = { x: number; y: number; width: number; height: number };
+
 export class ParticleSketch<Props extends SketchProps = SketchProps> {
   setup?: () => void;
   draw?: () => void;
   updateWithProps?: (props: Props) => void;
 
-  /** CSS size of the canvas, as given to createCanvas (not rounded). */
+  /** CSS size of the sketch, as given to createCanvas (not rounded). */
   width = 100;
   height = 100;
+  /** The part of it the canvas element stands for (setView), in the sketch's own units. */
+  private view: SketchView = { x: 0, y: 0, width: 100, height: 100 };
   /** The pointer in canvas units; 0, 0 until the first event, as in p5. */
   mouseX = 0;
   mouseY = 0;
   mouseIsPressed = false;
   canvas: HTMLCanvasElement | null = null;
+  /**
+   * Set by a sketch whose particles never rest: while the phone lies untouched (runtime.ts, isCalm) it is drawn every
+   * other frame. `steps` is then how many frames the one being drawn stands for: the particles move that many times.
+   */
+  mayRest = false;
+  steps = 1;
+  private owed = 0;
 
   private readonly pixelDensity: number;
   private readonly node: HTMLElement;
@@ -73,24 +87,62 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
     }
   }
 
-  /** Creates the canvas in the sketch's node (setup calls it once). */
-  createCanvas(width: number, height: number) {
+  /**
+   * Creates the canvas in the sketch's node (setup calls it once). `view` is the part of the sketch the canvas starts
+   * with (setView); all of it when left out.
+   */
+  createCanvas(width: number, height: number, view: SketchView = { x: 0, y: 0, width, height }) {
     const canvas = document.createElement('canvas');
     this.node.appendChild(canvas);
     this.canvas = canvas;
     this.width = width;
     this.height = height;
-    canvas.width = width * this.pixelDensity;
-    canvas.height = height * this.pixelDensity;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     this.context = canvas.getContext('2d');
-    this.context?.scale(this.pixelDensity, this.pixelDensity);
+    this.applyView(view);
     // A context the browser lost comes back with its state reset: the fill style it holds is no longer the last one set.
     canvas.addEventListener('contextrestored', () => {
       this.fillStyle = '';
     });
     return canvas;
+  }
+
+  /**
+   * Has the canvas hold only this part of the sketch (its own units, kept to whole device pixels): what lies outside a
+   * clipping box around it is not stored, cleared or composited. The sketch's size, its particles and its pointer
+   * stay as they are, and every pixel of the part is the one the whole canvas had. For a sketch centred on its
+   * container (webgl.css, the grid cell's canvas): the element is moved to where the part lies.
+   */
+  setView(next: SketchView) {
+    const density = this.pixelDensity;
+    const whole = next.x <= 0 && next.y <= 0 && next.width >= this.width && next.height >= this.height;
+    const x = Math.floor(next.x * density) / density;
+    const y = Math.floor(next.y * density) / density;
+    const view = whole
+      ? { x: 0, y: 0, width: this.width, height: this.height }
+      : {
+          x,
+          y,
+          width: Math.ceil((next.x + next.width - x) * density) / density,
+          height: Math.ceil((next.y + next.height - y) * density) / density,
+        };
+    const now = this.view;
+    if (view.x === now.x && view.y === now.y && view.width === now.width && view.height === now.height) return;
+    this.applyView(view);
+    // The whole sketch lies where the stylesheet puts it.
+    if (this.canvas) this.canvas.style.transform = whole ? '' : `translate(${x - this.width / 2}px, ${y - this.height / 2}px)`;
+  }
+
+  private applyView(view: SketchView) {
+    const { canvas } = this;
+    if (!canvas) return;
+    this.view = view;
+    // Setting the size clears the canvas and puts its context back to the start, the fill style included.
+    canvas.width = view.width * this.pixelDensity;
+    canvas.height = view.height * this.pixelDensity;
+    canvas.style.width = `${view.width}px`;
+    canvas.style.height = `${view.height}px`;
+    this.fillStyle = '';
+    this.resetMatrix();
   }
 
   /** Resumes the frame loop; draws at once when a frame is due. */
@@ -134,7 +186,7 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
     if (!ctx) return;
     ctx.save();
     this.resetMatrix();
-    ctx.clearRect(0, 0, this.width, this.height);
+    ctx.clearRect(this.view.x, this.view.y, this.view.width, this.view.height);
     ctx.restore();
   }
 
@@ -179,8 +231,8 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   }
 
   private resetMatrix() {
-    this.context?.setTransform(1, 0, 0, 1, 0, 0);
-    this.context?.scale(this.pixelDensity, this.pixelDensity);
+    const density = this.pixelDensity;
+    this.context?.setTransform(density, 0, 0, density, -this.view.x * density, -this.view.y * density);
   }
 
   private start() {
@@ -195,10 +247,16 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   /** One animation frame: draw if one is due (or once more after noLoop), then ask for the next while looping. */
   private frame = (timestamp?: number) => {
     const now = timestamp || window.performance.now();
-    if (!this.looping || now - this.lastTargetFrameTime >= TARGET_FRAME_MS - FRAME_SLACK_MS) {
+    const due = !this.looping || now - this.lastTargetFrameTime >= TARGET_FRAME_MS - FRAME_SLACK_MS;
+    if (due) this.owed += 1;
+    // At rest the frames drawn are the ones every loop draws in, which on a fast screen need not be this one's own.
+    if (this.owed && (!this.looping || !this.mayRest || !restsThisFrame())) {
+      this.steps = this.owed;
+      this.owed = 0;
       this.redraw();
-      this.lastTargetFrameTime = Math.max(this.lastTargetFrameTime + TARGET_FRAME_MS, now);
+      this.steps = 1;
     }
+    if (due) this.lastTargetFrameTime = Math.max(this.lastTargetFrameTime + TARGET_FRAME_MS, now);
     if (this.looping) this.requestId = window.requestAnimationFrame(this.frame);
   };
 
@@ -241,10 +299,10 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
       else if (event.changedTouches) source = event.changedTouches[0];
     }
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.scrollWidth / this.width || 1;
-    const scaleY = canvas.scrollHeight / this.height || 1;
-    this.mouseX = (source.clientX - rect.left) / scaleX;
-    this.mouseY = (source.clientY - rect.top) / scaleY;
+    const scaleX = canvas.scrollWidth / this.view.width || 1;
+    const scaleY = canvas.scrollHeight / this.view.height || 1;
+    this.mouseX = (source.clientX - rect.left) / scaleX + this.view.x;
+    this.mouseY = (source.clientY - rect.top) / scaleY + this.view.y;
   }
 }
 

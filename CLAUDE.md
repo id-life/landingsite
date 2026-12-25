@@ -97,7 +97,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`lower-sections.tsx`, in HomeEntry's boundary) makes the first commit wait for the chunk on the laptop deck
   (ScrollSmoother's pins need every section laid out) and on any phone visit but one to / (a deep link, a hash, a
   return to a section). Otherwise the chunk is asked for after `revealIdle.ts` or the visitor's first move, and its
-  sections mount one per idle period, nearest first. A phone move to a section not mounted yet is shown once it has
+  sections mount one per idle period, nearest first, never while a section's entrance plays (`entranceHold.ts`;
+  read again when the idle period comes, which is asked for only once the code is in). A phone move to a section not mounted yet is shown once it has
   committed (`usePhoneSectionDriver`); a window that turns into the laptop deck keeps the phone deck until the chunk is
   in (`keepsPhoneDeck`). One chunk, not one per section: per-section chunks repeated the modules they share and added
   16 requests and about 50 kB to every first visit of / (PERF-09). Never make the loader wait for code asked for after
@@ -120,7 +121,7 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   stage `ready`, so a visitor who leaves in between still sends `load_abandon`, which carries the page load's id).
   `HeroPreloads` (in each section layout) preloads the hero model and wordmark textures.
 - **Later sections' files.** Images and lists of a section more than one past the landing section wait for
-  `useSectionAssets` (`src/hooks/useDeferredAssets.ts`): the visitor approaching it, or `revealIdle.ts` (the intro has
+  `useSectionAssets` (`src/hooks/useDeferredAssets.ts`; how far the visitor has come is kept by `Home`, `useTrackFurthestSection`): the visitor approaching it, or `revealIdle.ts` (the intro has
   revealed the UI, the bar has faded in and the page is idle). Images use `SectionImage`; Insights' three lists are
   held back in `src/hooks/insights/fetch.ts` (the rows' query keys through query defaults). Nothing a far section
   needs may be requested with the deck again. On a page loaded at /insights the NEWS & TALKS list starts at hydration
@@ -132,8 +133,14 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   at a time, pictures decoded and held; `promotePrefetch` puts what is being opened first). The Presence map cards use
   it (`src/hooks/engagement/mapPrefetchStart.ts`, started by HomeEntry once the hero is in, and `mapMedia.ts`): the
   photo, cover and logo each card opens with (about 1.4 MB) on the visitor's first move off the hero, the strips' other
-  photos at Insights; later on a 3G link, less with Save-Data. The cards' clips are not fetched ahead (owner, 2026-12-23, on the site's visit statistics): a card shows its cover at once and its clip when loaded, as on the original. A section change holds the queue for 1 s, so the section being entered gets the link first. Card photos are not `loading="lazy"` (a cached photo waited for layout, so a second
+  photos at Insights (what loads ahead of the visitor reads `knownTarget(state)`, not `target`: a wheel step counts
+  once it has landed, since a light touch goes back); later on a 3G link, less with Save-Data. The cards' clips are not fetched ahead (owner, 2026-12-23, on the site's visit statistics): a card shows its cover at once and its clip when loaded, as on the original. A section change holds the queue for 1 s, so the section being entered gets the link first. Card photos are not `loading="lazy"` (a cached photo waited for layout, so a second
   hover drew a blank card). A visit that stays on the hero pays nothing, and one that never nears the map only the first stage; keep it that way.
+  A map card opens only on a hover the visitor made (`src/motion/visitorHover.ts`): while the view moves, a point that
+  comes to lie under a resting pointer waits for the pointer's own next move (its card's photo strip keeps the wheel, so
+  a card opened by the page itself left the next swipes without effect). Every hover the visitor makes is answered: the
+  points' enter and leave handlers are not throttled, and a meeting card is inert while it fades out (it lies over its
+  own point).
 - **Fixed UI** (nav, arrows, player) is revealed from `fadeInAnimCompletedAtom`, not by imperative tweens; the intro
   tween in `DragonModel` only runs on a first visit. Each deck loads only its own music player (`next/dynamic` in
   `FixedUI.tsx`), and the playlist's code loads on intent or after the reveal (`src/components/audio/playlist.tsx`).
@@ -154,10 +161,23 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `phase`, `direction`; mirrored as `<html data-section-phase data-section-target>`); `isSectionMoving()`,
   `isLayoutRefreshing()` and `afterSectionSettles()` replace the old window flags. Each tree registers a driver: the
   desktop deck in `src/hooks/anim/useDesktopSections.ts` (wheel, keys, tablet touch; one gesture = one step, re-armed
-  after 200 ms of wheel silence; a wheel step moves the page's own scroll in the original's 2 s / 3 s and the smoother
-  follows with its 0.8 s lag, so the view ends in his glide; other neighbour steps tween the smoother's `scrollTop`
+  after 200 ms of wheel silence, on a turn, or when the stream's sizes rise again after fading: fingers pushing again
+  during the last swipe's momentum; a wheel step follows the fingers (owner, 2026-12-23): the gesture's travel is the
+  step's progress, 900 px from one rest to the next, put through the page's own scroll so the smoother trails it with
+  its 0.8 s lag, and once the swipe slows it settles on the next section from the speed it has, not following the
+  momentum to a stand, in `settleMin` to `settleMax` (0.6 to 0.7 s) however short the swipe was, so the view never
+  hangs between two sections (`src/motion/wheelDrag.ts`); a new gesture in the direction of a step that is settling
+  and is seen to have nearly arrived (`chainFrom` of the way as drawn, `chainAfterMs`) ends that step where it is and begins the next from there (a chained step,
+  `standingOn`); earlier it takes the same step up, so a hesitant swipe is one step; one against it takes the step back
+  with the fingers; a
+  stretch of the way with nothing on screen, between Spectrum and Presence, takes a tenth of its length of the travel
+  (`BLANK_BELOW`, `pathShare`); other
+  neighbour steps tween the smoother's `scrollTop`
   for `DURATION.section` (a key or swipe into Connect then glides the camera path for his 3 s at an even speed); far
-  jumps fade a cover; an opposite step reverses, anything else retargets; the nav is never dimmed), the phone in
+  jumps fade a cover; an opposite step reverses, anything else retargets; a wheel step tells the controller where it
+  is heading (`heading` on its move: null in the fingers, the section it left when it falls short), so a nav link, a
+  key or Back for the section it set out for takes over then instead of being taken for "already going there"; the nav
+  is never dimmed), the phone in
   `usePhoneSectionDriver` (`src/hooks/useMobileNavigation.tsx`). When a transition ends the controller writes the URL
   and title (push for explicit navigation, replace for scrolling, nothing for deep links) and calls
   `noteSectionView` exactly once; Back and Forward record one view. `useNavigation` and `useMobileNavigation` are thin
@@ -166,9 +186,26 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   running is not stopped but re-measured by its move's `relayout`, so it lands on its section's new rest.
 - **Phone.** No document scroll: sections switch through the controller from the arrows (`SectionPager.tsx`,
   which also owns the inner pages), the menu and `useMobileSwipe` (a swipe counts only if nothing scrolled and no
-  `aria-modal` dialog is open). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
-  arrow (or a second swipe) within that second waits and is taken when it has passed, so it never cuts the step
-  before it. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
+  `aria-modal` dialog is open; content at its end, or within 8 px of it, does not count as scrolled, whatever iOS
+  reports while it bounces there). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
+  arrow, or a swipe either way, within that second waits and is taken when it has passed, so it never cuts the step
+  before it (the tap of another arrow is ignored: `src/motion/phoneStep.ts`). The waiting step is dropped by whatever is
+  asked for after it (`goToSection`, a link, Back): what the visitor did last wins. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
+  A section's entrance is given to itself: what a change animates begins with the first frame drawn after it
+  (`src/motion/stall.ts`: the change is one long task on a phone, and GSAP had every entrance part of the way in by the
+  next frame; a frame that comes on time moves nothing), and what can wait is done once it has played
+  (`src/motion/entranceHold.ts`, 0.9 s from `show`: background mounts, the measuring of touch areas, Insights' further
+  covers, the map's picture queue; the map measures its cards in the pause before its tour). Insights' card pages out of
+  sight are not laid out (`content-visibility`, globals.css), and the jellyfish is made ready on the section before
+  Connect, in idle moments (`warmJellyfish.ts`). Never add work to the task or the first second of a phone section change: no
+  layout readings there (the page-top tween runs only when the page is not at the top; the Twin resets only when it is
+  left), no downloads, no renders of sections that are not on screen.
+  A page turn renders only the section left and the one entered: `Home` follows the current section for its hooks and
+  returns the same `DeckTree` element each time, and a section reads `phoneSectionShownAtom(id)`, never
+  `mobileCurrentPageAtom` (every section, hidden ones too, used to render on each turn and again as the theme's turn
+  began and ended: more than half of the time between the finger lifting and the next frame). An effect that puts a
+  section back when it is left must run when that section is left, not on every change of the current one. Particle
+  sketches are made one a frame (`ParticleCanvas`).
 - **URL and history.** `HashRouter` (loaded by `ExperienceRouter` in the root layout on the first experience URL, then
   never unmounted) applies the URL once per mount of the experience
   (`useExperienceLifecycle` bumps `experienceMountIdAtom`); `useSectionUrlSync` replaces the URL and title as the
@@ -185,7 +222,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   300 ms of its fallback, which delayed every first screen. Add any new hero resource to its cache keys.
 - **Experience canvas buffers.** The canvas has no antialias, depth or stencil buffer of its own: the composer draws
   every frame (the scene into its own multisampled buffer with its own depth), and the only draw to the canvas is its
-  last full-screen pass. Anything drawn straight to this canvas, or a frame that skips the composer, would be aliased
+  last full-screen pass. Its depth is never resolved, and on the phone the resting hero's buffer has 8 bits a channel;
+  the jellyfish needs 16 (`BufferDepth.tsx`). Anything drawn straight to this canvas, or a frame that skips the composer, would be aliased
   and have no depth test.
 - **Fail safe (ENG-02).** `HeroPreloads` runs an inline WebGL probe while the HTML is parsed (`window.__idlWebGL`,
   `__idlGpu`) and preloads the hero model only when WebGL works. `useExperienceMode` (`full` | `static` | `poster`):
@@ -196,8 +234,15 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Rendering (MOT-03).** Every `<Canvas>` has `frameloop="never"` and a `FrameDriver`: it renders from the GSAP ticker
   and only while the canvas can be seen (hide a canvas with opacity 0 or visibility hidden and it stops drawing in the
   same frame). `src/motion/runtime.ts` pauses everything (ticker, particle sketches, held animation frames) after 60 s
-  without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. Particle sketches loop only
+  without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. On the phone deck, 4 s after
+  the last touch or section change (`isCalm`), the canvases and Portfolio's particles are drawn 30 times a second instead
+  of 60 (a phone that gives 36 to 50 too: a frame is due by the clock, not by the last one drawn), at the same speed, so
+  an open page does not heat the phone; the next touch brings back every frame. A new loop
+  there asks `restsThisFrame` (one answer a frame for all, so that they rest together; `playAtCalmPace` for a GSAP loop), and moves by time or by the frames left out, never by frames drawn. Particle sketches loop only
   while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
+  The pointer's ink (`fluid/Fluid.tsx`) runs its solver once on the canvas's first frame, behind the loader, so its
+  eight programs are not compiled by the visitor's first touch; while the phone's hero flies out it only lets the ink
+  drift and fade (one pass a frame, not eight).
 - **Reduced motion (MOT-02, `src/motion/preference.ts`)**: the only reader of `prefers-reduced-motion` (plus the CSS
   guard in `globals.css`); the OS setting is its only input. There is no on-page motion control: the owner rejected
   the Motion switch (it clutters the header), so do not add one back. Read `isReducedMotion()` /
@@ -210,7 +255,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Quality tiers (MOT-06).** Every device starts at the original's quality (owner, 2026-11-16): `src/motion/gpuTier.ts`
   still detects low / mid / high, but `TIER_BUDGETS` holds the same original values on every tier, and the tier is only
   reported (GA4 `experience_ready`, Sentry tags). `AdaptiveDpr` steps DPR down on sustained drops; canvases expose
-  `data-tier` / `data-dpr`. The hero glass is one of six looks drawn at random once per page load, as on the original
+  `data-tier` / `data-dpr`. The phone dragon's ripple (twelve 3D noises a pixel, 6 of the 17 ms an iPhone 13 Pro Max's GPU
+  took for a frame of the hero) is computed at the vertices of a mesh cut finely enough for it (`glassRipple.ts`, which
+  rewrites drei's shader: `test/glass-ripple.test.mjs` fails when an update of drei changes it); the jellyfish's glass
+  does the arithmetic its samples share once (`jellyfishGlass.ts`, the same picture; `test/jellyfish-glass.test.mjs`). The hero glass is one of six looks drawn at random once per page load, as on the original
   (`heroGlass()` in `components/gl/config/visionGLConfig.ts`); there is no URL switch, so a pixel comparison fixes the
   look by stubbing `Math.random` for `heroGlass` in a Playwright init script. `docs/device-tiers.md`.
 - **Assets (PERF-05, PERF-14).** Particle logos read precomputed points (`scripts/precompute-particles.mjs` ->
@@ -307,7 +355,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `sketch-color.ts` p5's colour arithmetic and `noise.ts` a value noise of the same shape as p5's noise(); the
   particles keep p5's arithmetic to the operation, so a logo moves and looks exactly as it did (a seeded run matches
   p5's frames pixel for pixel). They mount through `src/components/gl/particle/ParticleCanvas.tsx` (one instance per
-  sketch, props through `updateWithProps`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB gzip (the
+  sketch, props through `updateWithProps`). On the phone each Portfolio canvas holds only the part of its 800 px sketch
+  that the page shows (`setView`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB gzip (the
   sketches are 8 KB) and took about twice as long a frame on the phone's Portfolio.
 - No `console.log` in src (ESLint `no-console`; `console.warn` and `console.error` are allowed for real problems).
   The drei `StatsGl` overlay loads only in development (`NEXT_PUBLIC_ENABLE_PREF=1 npm run dev`).
@@ -370,6 +419,10 @@ on history changes on, Scrolls off).
 
 - **Never submit the newsletter or Influence Network forms** against any build, local ones included: they write
   to the real Mailchimp list and the production API. Mock them (Playwright `route.fulfill`).
+- Emulation measures the main thread only. What a phone's GPU cannot keep up with shows on a phone alone, and three
+  things there decide a number: Low Power Mode (iOS holds every page's animation frames at about 24 a second), the glass
+  look drawn at random, and the phone's heat (the same page 59 fps cold, 30 warm). Compare builds alternately in one
+  sitting, with the look fixed.
 - Run browser checks against a local production build (`npm run build && npm start`) or a Vercel preview. Do not
   point automated browsers at www.id.life: Vercel's firewall challenges them, and it skews analytics.
 - The end-to-end suite (Playwright, laptop / phone / tablet / WebKit, guards and targets) lives outside this repo

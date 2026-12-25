@@ -36,4 +36,12 @@ describe('the player buttons reach no other control', () => {
     expect(play.top - r.top).toBeGreaterThanOrEqual(pill.top);
     expect(play.left - r.left).toBeGreaterThanOrEqual(pill.left);
   });
+  test('neighbours not known (a section is coming in): the areas keep to the pill, larger than the buttons', () => {
+    const r = tapReach(list, pill, [play], null, vp);
+    expect(list.top - r.top).toBe(pill.top);
+    expect(list.bottom + r.bottom).toBe(pill.bottom);
+    expect(list.right + r.right).toBeLessThanOrEqual(pill.right);
+    expect(play.right).toBeLessThanOrEqual(list.left - r.left);
+    expect(r.left + r.right).toBeGreaterThan(0);
+  });
 });

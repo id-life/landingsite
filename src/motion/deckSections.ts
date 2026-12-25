@@ -134,10 +134,13 @@ export function sectionsNotMounted() {
 export type IdleScheduler = (callback: () => void) => () => void;
 
 /**
- * Mounts the sections not mounted yet, one at a time: the nearest to the section on screen (read at each step, so a
- * visitor who moves pulls the order along), then, after its first commit, the next in a later idle period. `load`
- * fetches the sections' code (one chunk: the first call requests it, the others find it in); if it fails to arrive,
- * nothing more mounts here (a move to a section asks again, and its failure is then shown). Returns a cancel function.
+ * Mounts the sections not mounted yet, one at a time, each in an idle period of its own: the nearest to the section on
+ * screen (read as it mounts, so a visitor who moves pulls the order along), then, after its first commit, the next.
+ * `load` fetches the sections' code (one chunk: the first call requests it, the others find it in); if it fails to
+ * arrive, nothing more mounts here (a move to a section asks again, and its failure is then shown). The idle period is
+ * asked for once the code is in, so nothing stands between it and the mount: `idle` is where the caller keeps mounts
+ * out of a section's entrance, and code that arrived during one mounted its first section there. Returns a cancel
+ * function.
  */
 export function mountInIdleSlices({
   current,
@@ -150,19 +153,26 @@ export function mountInIdleSlices({
 }): () => void {
   let cancelled = false;
   let cancelStep: () => void = () => undefined;
-  const step = () => {
+  const mount = () => {
     if (cancelled) return;
     const next = mountOrder(current(), sectionsNotMounted())[0];
     if (!next) return;
+    wantSection(next, 'idle');
+    // (Mounted at once, the next step has already set its own cancel.)
+    let stepped = false;
+    const cancelWait = whenSectionMounted(next, () => {
+      stepped = true;
+      step();
+    });
+    if (!stepped) cancelStep = cancelWait;
+  };
+  const step = () => {
+    if (cancelled || !sectionsNotMounted().length) return;
     let live = true;
     cancelStep = () => void (live = false);
     load().then(
       () => {
-        if (!live || cancelled) return;
-        wantSection(next, 'idle');
-        cancelStep = whenSectionMounted(next, () => {
-          cancelStep = idle(step);
-        });
+        if (live && !cancelled) cancelStep = idle(mount);
       },
       () => undefined,
     );

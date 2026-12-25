@@ -2,6 +2,7 @@ import { createElement, startTransition, useEffect, useState } from 'react';
 import { jotaiStore } from '@/atoms/store';
 import { whenRevealedAndIdle } from '@/hooks/revealIdle';
 import { getSectionState, type SectionSource, sectionStateAtom } from '@/motion/sectionController';
+import { entranceLeft } from '@/motion/entranceHold';
 import {
   type DeferredPart,
   mountInIdleSlices,
@@ -74,13 +75,33 @@ export function DeckSection({ part, deck }: { part: DeferredPart; deck: Deck }) 
   );
 }
 
+/**
+ * Nothing mounts in the background while a section's entrance plays (entranceHold.ts). The hold is read again when
+ * the idle period comes: one asked for before the visitor moved came a few ms after the move.
+ * A move to a section not mounted yet does not wait for this: it asks for it at once (the phone driver).
+ */
 const idle = (callback: () => void) => {
-  if (typeof window.requestIdleCallback !== 'function') {
-    const timer = window.setTimeout(callback, 200);
-    return () => window.clearTimeout(timer);
-  }
-  const handle = window.requestIdleCallback(callback, { timeout: 2000 });
-  return () => window.cancelIdleCallback(handle);
+  let cancel: () => void = () => undefined;
+  const later = (run: () => void, ms: number) => {
+    const timer = window.setTimeout(run, ms);
+    cancel = () => window.clearTimeout(timer);
+  };
+  const whenIdle = () => {
+    const wait = entranceLeft();
+    if (wait > 0) later(whenIdle, wait);
+    else if (typeof window.requestIdleCallback !== 'function') later(run, 200);
+    else {
+      const handle = window.requestIdleCallback(run, { timeout: 2000 });
+      cancel = () => window.cancelIdleCallback(handle);
+    }
+  };
+  // The idle period has come: the visitor may have moved since it was asked for.
+  const run = () => {
+    if (entranceLeft() > 0) whenIdle();
+    else callback();
+  };
+  whenIdle();
+  return () => cancel();
 };
 
 const currentIndex = () => getSectionState().index;
@@ -90,8 +111,8 @@ const VISITOR_SOURCES = new Set<SectionSource>(['wheel', 'key', 'touch', 'nav', 
 
 /**
  * The phone deck's lower sections not mounted with its first screen mount after the intro has revealed the UI and the
- * page has been idle, or as soon as the visitor has moved to another section (the intro is over then), one per idle
- * period, the nearest to the section on screen first. Their code is asked for then, not with the hero: until then the
+ * page has been idle, or once the visitor has moved to another section and its entrance has played (ENTRANCE_HOLD_MS),
+ * one per idle period, the nearest to the section on screen first. Their code is asked for then, not with the hero: until then the
  * link belongs to the hero, the loader and the intro (the owner's answer 7A keeps them). Called from the phone deck's
  * Home; returns the cleanup.
  */
@@ -104,6 +125,8 @@ export function startDeferredSections(): () => void {
     if (stop) return;
     cancelReveal();
     unsubscribe();
+    // The code is asked for now; each section mounts in an idle period of its own, never while the entrance of the
+    // section the visitor has just moved to is playing (idle).
     stop = mountInIdleSlices({ current: currentIndex, load: loadLowerSections, idle });
   };
   unsubscribe = jotaiStore.sub(sectionStateAtom, () => {

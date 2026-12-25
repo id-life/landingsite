@@ -1,5 +1,5 @@
-import { NAV_LIST, NavItem } from '@/components/nav/nav';
-import { atom } from 'jotai';
+import { NAV_LIST, NavItem, type SectionId } from '@/components/nav/nav';
+import { atom, type Atom } from 'jotai';
 import { selectAtom } from 'jotai/utils';
 
 export const currentPageAtom = atom<NavItem>(NAV_LIST[0]);
@@ -35,3 +35,15 @@ export const mobileCurrentPageAtom = atom<NavItem>(NAV_LIST[0]);
 export const mobileCurrentPageIndexAtom = selectAtom(mobileCurrentPageAtom, (page) =>
   NAV_LIST.findIndex((item) => item.id === page.id),
 );
+
+const shownAtoms = new Map<SectionId, Atom<boolean>>();
+/**
+ * Whether the phone deck shows this section. A section reads this, not mobileCurrentPageAtom: it then renders again only
+ * when it is entered or left, not on every page turn anywhere in the deck. (All seven rendered on each turn, the hidden
+ * ones too, in the task between the finger lifting and the next frame.)
+ */
+export function phoneSectionShownAtom(id: SectionId): Atom<boolean> {
+  let shown = shownAtoms.get(id);
+  if (!shown) shownAtoms.set(id, (shown = atom((get) => get(mobileCurrentPageAtom).id === id)));
+  return shown;
+}
