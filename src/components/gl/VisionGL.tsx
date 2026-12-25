@@ -187,7 +187,7 @@ function PhoneVisionGL() {
     <group scale={scale}>
       <group ref={modelRef}>
         <CenterLogo deck="phone" />
-        <DragonModel deck="phone" />
+        <DragonModel deck="phone" fit={scale} />
       </group>
     </group>
   );
