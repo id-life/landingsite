@@ -114,6 +114,28 @@ const DynamicParticleGL = ({
         );
         return { scale: Math.max(scale, 0.1), known: true };
       };
+      /**
+       * Phone: the part of the sketch that can be seen. The sketch is 800 px wide on a tile in a window of 320 to 430 px,
+       * and the page clips it: more than half of each of the six canvases was drawn, stored and composited for nothing,
+       * each frame (an iPhone 13 Pro Max, 2026-12-25: with half the pixels, the frames of the turn to Portfolio took 2
+       * to 3 ms less). All of it where nothing clips it; null while the tile is not laid out.
+       */
+      const visiblePart = () => {
+        const tile = document.getElementById(id);
+        const clip = tile?.closest('.page2-fund');
+        const at = tile?.getBoundingClientRect();
+        if (!at?.width || !at.height) return null;
+        if (!clip) return { x: 0, y: 0, width: instance.width, height: instance.height };
+        // Both boxes move together with the panel's entrance, so what counts is where they are to each other.
+        const box = clip.getBoundingClientRect();
+        const left = at.left + at.width / 2 - instance.width / 2;
+        const top = at.top + at.height / 2 - instance.height / 2;
+        const x = Math.max(0, box.left - left);
+        const y = Math.max(0, box.top - top);
+        const width = Math.min(instance.width, box.right - left) - x;
+        const height = Math.min(instance.height, box.bottom - top) - y;
+        return width > 0 && height > 0 ? { x, y, width, height } : null;
+      };
       /** The logo now shown and the fit it was laid out with. */
       let shown: { idx: number; scale: number; known: boolean } | null = null;
       let frames = 0;
@@ -148,7 +170,8 @@ const DynamicParticleGL = ({
         const ratio = 1280 / 750;
         const width = IS_MOBILE ? 800 : 1280;
         const height = width / ratio;
-        canvas = instance.createCanvas(width, height);
+        // Phone: next to nothing until its tile is laid out (visiblePart, at the first frame drawn).
+        canvas = instance.createCanvas(width, height, IS_MOBILE ? { x: 0, y: 0, width: 1, height: 1 } : undefined);
         moveToContainer();
         // An index asked for before the canvas existed is applied now; desktop starts on the idle shape.
         if (pendingIdx !== null) setImageIdx(pendingIdx);
@@ -226,6 +249,8 @@ const DynamicParticleGL = ({
         // Phone: a logo laid out before its tile had a size (its page was hidden), or whose tile has changed size (a
         // page of four tiles, a turned phone), is laid out again for the tile as it is now. Read a few times a second.
         if (shown && (frames++ % 15 === 0 || isReducedMotion())) {
+          const part = visiblePart();
+          if (part) instance.setView(part);
           const points = pointSets?.[shown.idx];
           const now = points ? tileFit(points) : null;
           if (now?.known && (!shown.known || Math.abs(now.scale - shown.scale) > 0.02)) setImageIdx(shown.idx);

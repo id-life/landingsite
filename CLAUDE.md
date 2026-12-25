@@ -247,7 +247,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Quality tiers (MOT-06).** Every device starts at the original's quality (owner, 2026-11-16): `src/motion/gpuTier.ts`
   still detects low / mid / high, but `TIER_BUDGETS` holds the same original values on every tier, and the tier is only
   reported (GA4 `experience_ready`, Sentry tags). `AdaptiveDpr` steps DPR down on sustained drops; canvases expose
-  `data-tier` / `data-dpr`. The hero glass is one of six looks drawn at random once per page load, as on the original
+  `data-tier` / `data-dpr`. The phone dragon's ripple (twelve 3D noises a pixel, 6 of the 17 ms an iPhone 13 Pro Max's GPU
+  took for a frame of the hero) is computed at the vertices of a mesh cut finely enough for it (`glassRipple.ts`, which
+  rewrites drei's shader: `test/glass-ripple.test.mjs` fails when an update of drei changes it). The hero glass is one of six looks drawn at random once per page load, as on the original
   (`heroGlass()` in `components/gl/config/visionGLConfig.ts`); there is no URL switch, so a pixel comparison fixes the
   look by stubbing `Math.random` for `heroGlass` in a Playwright init script. `docs/device-tiers.md`.
 - **Assets (PERF-05, PERF-14).** Particle logos read precomputed points (`scripts/precompute-particles.mjs` ->
@@ -344,7 +346,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   `sketch-color.ts` p5's colour arithmetic and `noise.ts` a value noise of the same shape as p5's noise(); the
   particles keep p5's arithmetic to the operation, so a logo moves and looks exactly as it did (a seeded run matches
   p5's frames pixel for pixel). They mount through `src/components/gl/particle/ParticleCanvas.tsx` (one instance per
-  sketch, props through `updateWithProps`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB gzip (the
+  sketch, props through `updateWithProps`). On the phone each Portfolio canvas holds only the part of its 800 px sketch
+  that the page shows (`setView`). Do not bring p5 or `@p5-wrapper/react` back: p5 was 245 KB gzip (the
   sketches are 8 KB) and took about twice as long a frame on the phone's Portfolio.
 - No `console.log` in src (ESLint `no-console`; `console.warn` and `console.error` are allowed for real problems).
   The drei `StatsGl` overlay loads only in development (`NEXT_PUBLIC_ENABLE_PREF=1 npm run dev`).
@@ -407,6 +410,10 @@ on history changes on, Scrolls off).
 
 - **Never submit the newsletter or Influence Network forms** against any build, local ones included: they write
   to the real Mailchimp list and the production API. Mock them (Playwright `route.fulfill`).
+- Emulation measures the main thread only. What a phone's GPU cannot keep up with shows on a phone alone, and three
+  things there decide a number: Low Power Mode (iOS holds every page's animation frames at about 24 a second), the glass
+  look drawn at random, and the phone's heat (the same page 59 fps cold, 30 warm). Compare builds alternately in one
+  sitting, with the look fixed.
 - Run browser checks against a local production build (`npm run build && npm start`) or a Vercel preview. Do not
   point automated browsers at www.id.life: Vercel's firewall challenges them, and it skews analytics.
 - The end-to-end suite (Playwright, laptop / phone / tablet / WebKit, guards and targets) lives outside this repo

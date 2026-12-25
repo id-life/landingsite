@@ -33,6 +33,13 @@ stops after three direction changes. The canvas wrapper exposes `data-tier` and 
 
 ## Invisible savings kept
 
+- **The phone dragon's ripple is computed at the vertices** (`glassRipple.ts`), on a mesh whose long edges are cut
+  first, not at every pixel: a smooth noise, interpolated within 1 to 4 % of its size. Still frames of the six looks
+  (428 x 926 at ratio 3, the time and the swing held) against the build before it: at most 0.8 % of the hero's pixels
+  differ by more than 4 of 255, at most 0.2 % by more than 12. On an iPhone 13 Pro Max the noise was 6 of the 17 ms of a
+  frame.
+- **The phone's Portfolio canvases hold the part of each sketch the page shows** (`setView` in `sketch.ts`): 8.9 instead
+  of 20.2 million pixels for the six, every one the pixel it was.
 - **The fluid solver idles** 180 frames after the last pointer movement: the dye has faded by 0.96 per frame to
   under 0.1 % (below one 8-bit step), and the post pass reads only the dye.
 - **Hidden canvases draw nothing** (FrameDriver), and a reduced-motion visitor gets a still frame.
