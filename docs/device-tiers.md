@@ -38,6 +38,10 @@ stops after three direction changes. The canvas wrapper exposes `data-tier` and 
   (428 x 926 at ratio 3, the time and the swing held) against the build before it: at most 0.8 % of the hero's pixels
   differ by more than 4 of 255, at most 0.2 % by more than 12. On an iPhone 13 Pro Max the noise was 6 of the 17 ms of a
   frame.
+- **The jellyfish's glass does the arithmetic its samples share once** (`jellyfishGlass.ts`, both decks): the same
+  picture (phone and laptop, the time held: the pixels that differ from the library's are as many as between two shots of
+  the library's own, 0.02 %). On an iPhone 13 Pro Max Connect ran at 39 fps with this glass as the library draws it and
+  at 58 without it.
 - **The phone's Portfolio canvases hold the part of each sketch the page shows** (`setView` in `sketch.ts`): 8.9 instead
   of 20.2 million pixels for the six, every one the pixel it was.
 - **The fluid solver idles** 180 frames after the last pointer movement: the dye has faded by 0.96 per frame to

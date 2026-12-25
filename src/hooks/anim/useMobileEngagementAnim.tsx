@@ -7,7 +7,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect, useRef } from 'react';
-import { cardKey, fittedStop, measureCards, type CardKind } from './cardFit';
+import { cardHitBoxes, cardKey, fittedStop, measureCards, type CardKind } from './cardFit';
 import { DURATION, EASE } from '@/motion/tokens';
 import { isReducedMotion } from '@/motion/preference';
 import { isMotionPaused } from '@/motion/runtime';
@@ -107,8 +107,18 @@ export function useMobileEngagementAnim() {
     const prefix = open[0] === 'meeting' ? '' : `${open[0]}-`;
     const dot = document.querySelector<HTMLElement>(`.world-map-dot-${prefix}${open[1]}`);
     if (!scroller || !dot) return;
-    const stop = fittedStop(open[0], open[1], dot, scroller, scroller.scrollLeft);
-    if (Math.abs(stop - scroller.scrollLeft) >= 0.5) scroller.scrollTo({ behavior: 'smooth', left: stop });
+    let live = true;
+    const fit = () => {
+      if (!live) return;
+      const stop = fittedStop(open[0], open[1], dot, scroller, scroller.scrollLeft);
+      if (Math.abs(stop - scroller.scrollLeft) >= 0.5) scroller.scrollTo({ behavior: 'smooth', left: stop });
+    };
+    // Tapped before the section's entrance has played for the first time: the cards are measured now.
+    if (cardHitBoxes(...open)) fit();
+    else void measureCards().then(fit);
+    return () => {
+      live = false;
+    };
   }, [activeMeetingDot, activeBookDot, activeSponsorDot]);
 
   const stopAutoShowDot = useCallback(() => {
@@ -288,14 +298,16 @@ export function useMobileEngagementAnim() {
       stagger: 0.02,
     });
 
+    // Every card's width, so each pan ends where its card is whole: in the pause between the points' entrance and the
+    // tour. (It was asked for as the section was entered, and drew a copy of each of the cards in the task that turns
+    // the page, before the first frame of the map.) A card opened before that asks for it itself.
+    enterTL.add(() => void measureCards());
     enterTL.add(() => {
       startAutoDotShow();
     }, '+=0.3');
 
     const cleanup = setupEventListeners();
     setPresenceEntered(true);
-    // Every card's width, while the entrance runs (the tour starts after it): so each pan ends where its card is whole.
-    void measureCards();
 
     // Leaving the section stops the tour and closes its card. The tour used to run on behind the hidden panel, so a
     // return (by Back, Forward or the menu) showed the card it had reached for a moment before the entrance closed it.

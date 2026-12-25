@@ -194,7 +194,9 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   (`src/motion/stall.ts`: the change is one long task on a phone, and GSAP had every entrance part of the way in by the
   next frame; a frame that comes on time moves nothing), and what can wait is done once it has played
   (`src/motion/entranceHold.ts`, 0.9 s from `show`: background mounts, the measuring of touch areas, Insights' further
-  covers, the map's picture queue). Never add work to the task or the first second of a phone section change: no
+  covers, the map's picture queue; the map measures its cards in the pause before its tour). Insights' card pages out of
+  sight are not laid out (`content-visibility`, globals.css), and the jellyfish is made ready on the section before
+  Connect, in idle moments (`warmJellyfish.ts`). Never add work to the task or the first second of a phone section change: no
   layout readings there (the page-top tween runs only when the page is not at the top; the Twin resets only when it is
   left), no downloads, no renders of sections that are not on screen.
   A page turn renders only the section left and the one entered: `Home` follows the current section for its hooks and
@@ -249,7 +251,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   reported (GA4 `experience_ready`, Sentry tags). `AdaptiveDpr` steps DPR down on sustained drops; canvases expose
   `data-tier` / `data-dpr`. The phone dragon's ripple (twelve 3D noises a pixel, 6 of the 17 ms an iPhone 13 Pro Max's GPU
   took for a frame of the hero) is computed at the vertices of a mesh cut finely enough for it (`glassRipple.ts`, which
-  rewrites drei's shader: `test/glass-ripple.test.mjs` fails when an update of drei changes it). The hero glass is one of six looks drawn at random once per page load, as on the original
+  rewrites drei's shader: `test/glass-ripple.test.mjs` fails when an update of drei changes it); the jellyfish's glass
+  does the arithmetic its samples share once (`jellyfishGlass.ts`, the same picture; `test/jellyfish-glass.test.mjs`). The hero glass is one of six looks drawn at random once per page load, as on the original
   (`heroGlass()` in `components/gl/config/visionGLConfig.ts`); there is no URL switch, so a pixel comparison fixes the
   look by stubbing `Math.random` for `heroGlass` in a Playwright init script. `docs/device-tiers.md`.
 - **Assets (PERF-05, PERF-14).** Particle logos read precomputed points (`scripts/precompute-particles.mjs` ->

@@ -2,9 +2,11 @@ import { model2VisibleAtom } from '@/atoms/geo';
 import { currentPageIndexAtom, mobileCurrentPageIndexAtom } from '@/atoms/nav';
 import { NAV, NAV_LIST } from '@/components/nav/nav';
 import { ANIMAL_CONFIG } from '@/components/gl/config/animalConfig';
+import { computeSamplesOnce } from './jellyfishGlass';
+import { warmJellyfish } from './warmJellyfish';
 import { MeshDiscardMaterial, MeshTransmissionMaterial } from '@pmndrs/vanilla';
 import { useAnimations, useFBO, useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { atom, useAtomValue } from 'jotai';
 import { forwardRef, memo, Ref, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -42,6 +44,7 @@ const Animal2Model = forwardRef((props, ref: Ref<THREE.Group>) => {
           const material = new MeshTransmissionMaterial({ samples: 4, buffer: fboMain.texture as any });
           material.reflectivity = 0.04;
           material.anisotropy = 0.5;
+          computeSamplesOnce(material);
           child.material = material;
           meshRef.current.push(child);
         }
@@ -51,6 +54,16 @@ const Animal2Model = forwardRef((props, ref: Ref<THREE.Group>) => {
       }
     });
   }, [fboMain.texture, scene]);
+
+  // After the effect above, so the glass is the material that is made ready.
+  const gl = useThree((state) => state.gl);
+  const world = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  useEffect(() => {
+    const glass = meshRef.current[0];
+    const standIn = glass && { mesh: glass, material: discardMaterial };
+    return warmJellyfish(scene, { gl, scene: world, camera, standIn });
+  }, [scene, gl, world, camera, discardMaterial]);
 
   useEffect(() => {
     actions[names[animation]]?.reset().play();
