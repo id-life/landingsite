@@ -55,6 +55,34 @@ export function grayColor(gray: number, alpha?: number): SketchColor {
   return fromFractions(level, level, level, Math.max(Math.min(typeof alpha === 'number' ? alpha / 255 : 1, 1), 0));
 }
 
+/** Colours at most this far apart in each channel (of 255) cannot be told apart on a dot of a few pixels. */
+const NEAR_LEVELS = 3;
+
+/** Where a level stops when it is faded by lerpColor frame after frame: a step of less than half a level is none. */
+function settledLevel(from: number, to: number, amount: number) {
+  if (to > from) return Math.max(from, Math.floor(to - 0.5 / amount) + 1);
+  return Math.min(from, Math.floor(to + 0.5 / amount));
+}
+
+/**
+ * A number for the colour a fade from `from` to `to` ends in. Colours with the same number are near ones (isNearColor),
+ * so particles in its order are drawn with few changes of fill.
+ */
+export function settledColorKey(from: SketchColor, to: SketchColor, amount: number) {
+  const cell = (start: number, end: number) => Math.floor(settledLevel(start, end, amount) / (NEAR_LEVELS + 1));
+  return (cell(from.r, to.r) * 256 + cell(from.g, to.g)) * 256 + cell(from.b, to.b);
+}
+
+/** Whether one colour can be drawn for the other. */
+export function isNearColor(a: SketchColor, b: SketchColor) {
+  return (
+    a.alpha === b.alpha &&
+    Math.abs(a.r - b.r) <= NEAR_LEVELS &&
+    Math.abs(a.g - b.g) <= NEAR_LEVELS &&
+    Math.abs(a.b - b.b) <= NEAR_LEVELS
+  );
+}
+
 /**
  * p5's lerpColor(from, to, amount) in RGB mode. Returns `from` itself when the result is the same colour (the same
  * levels and the same alpha fraction, so the same string): a settled particle allocates nothing.

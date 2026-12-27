@@ -5,7 +5,7 @@
 // the pieces from drifting.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { noise2, resetNoise } from '@/components/gl/particle/noise';
-import { grayColor, lerpColor, rgbColor } from '@/components/gl/particle/sketch-color';
+import { grayColor, isNearColor, lerpColor, rgbColor, settledColorKey } from '@/components/gl/particle/sketch-color';
 import { ParticleSketch, random } from '@/components/gl/particle/sketch';
 import { StaticParticle, stepStaticParticles } from '@/components/gl/particle/static-particle';
 import reference from './fixtures/p5-particle-reference.json';
@@ -34,6 +34,12 @@ describe('the wander noise', () => {
     vi.spyOn(Math, 'random').mockImplementation(mulberry32(20261215));
     resetNoise();
     for (const { x, y, value } of reference.noise) expect(noise2(x, y), `noise(${x}, ${y})`).toBe(value);
+  });
+
+  it('is the same to a thousandth with its cosines from the table', () => {
+    vi.spyOn(Math, 'random').mockImplementation(mulberry32(20261215));
+    resetNoise();
+    for (const { x, y } of reference.noise) expect(Math.abs(noise2(x, y, true) - noise2(x, y))).toBeLessThan(0.0016);
   });
 
   it('draws its lattice from Math.random once, on first use, and shares it', () => {
@@ -76,6 +82,31 @@ describe('the colours', () => {
     let current = grayColor(0);
     for (let i = 0; i < 400; i += 1) current = lerpColor(current, to, 0.01);
     expect(lerpColor(current, to, 0.01)).toBe(current);
+  });
+});
+
+describe('the order of the dots at rest', () => {
+  const faded = (from, to, rate) => {
+    let current = from;
+    for (let next = lerpColor(current, to, rate); next !== current; next = lerpColor(current, to, rate)) current = next;
+    return current;
+  };
+
+  it('puts together the dots whose fades end in colours that cannot be told apart', () => {
+    const next = mulberry32(5);
+    const level = () => Math.floor(next() * 256);
+    const byKey = new Map();
+    for (let i = 0; i < 4000; i += 1) {
+      const from = i % 2 ? grayColor(0) : rgbColor(level(), level(), level());
+      const to = i % 3 ? rgbColor(200, 40 + (i % 9), 30) : rgbColor(level(), level(), level());
+      const rate = 0.01 + next() * 0.04;
+      const key = settledColorKey(from, to, rate);
+      const end = faded(from, to, rate);
+      const first = byKey.get(key);
+      if (first) expect(isNearColor(first, end), `${first.css} and ${end.css}`).toBe(true);
+      else byKey.set(key, end);
+    }
+    expect(byKey.size).toBeLessThan(3500);
   });
 });
 
@@ -246,6 +277,26 @@ describe('the frame loop', () => {
       ['fill', 'rgba(0,0,0,1)'],
       ['fill', 'rgba(0,0,0,1)'],
     ]);
+  });
+});
+
+describe('the fill at rest', () => {
+  beforeEach(() => vi.unstubAllGlobals());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is kept for a dot of a near colour when asked to be, and only then', () => {
+    const browser = fakeBrowser();
+    const { sketch, make } = countingSketch();
+    new ParticleSketch(make, { appendChild: () => {} });
+    const fills = (reuse) => {
+      browser.calls.length = 0;
+      for (const red of [100, 103, 104, 101]) sketch.instance.point(10, 20, 4, rgbColor(red, 50, 50), reuse);
+      return browser.calls.filter(([name]) => name === 'fill').map(([, style]) => style);
+    };
+    const own = ['rgba(100,50,50,1)', 'rgba(103,50,50,1)', 'rgba(104,50,50,1)', 'rgba(101,50,50,1)'];
+    expect(fills(false)).toEqual(own);
+    sketch.instance.point(10, 20, 4, grayColor(0));
+    expect(fills(true)).toEqual([own[0], own[0], own[2], own[2]]);
   });
 });
 

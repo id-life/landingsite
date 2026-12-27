@@ -9,6 +9,9 @@
  * - negative coordinates are mirrored.
  * The arithmetic, including the order of each addition, is p5's, so the same random lattice gives the same values to
  * the last bit and the particles take the same paths (test/particle-sketch.test.mjs holds values p5 returned).
+ *
+ * `light` reads the cosines from a table instead (each at most 0.0008 off): a fifth of the time, for the phone's logos
+ * while nobody touches them, where the noise was nine tenths of the arithmetic of a page that lies open.
  */
 const LATTICE_SIZE = 4096;
 const LATTICE_MASK = LATTICE_SIZE - 1;
@@ -24,13 +27,18 @@ function ease(t: number) {
   return 0.5 * (1 - Math.cos(t * Math.PI));
 }
 
+const EASE_STEPS = 1024;
+let easeTable: Float64Array | null = null;
+
 /** Noise at (x, y), in [0, 1) times the sum of the octave weights (0.9375). */
-export function noise2(x: number, y: number): number {
+export function noise2(x: number, y: number, light = false): number {
   if (!lattice) {
     lattice = new Float64Array(LATTICE_SIZE);
     for (let i = 0; i < LATTICE_SIZE; i += 1) lattice[i] = Math.random();
   }
+  if (light && !easeTable) easeTable = Float64Array.from({ length: EASE_STEPS + 1 }, (_, i) => ease(i / EASE_STEPS));
   const values = lattice;
+  const table = light ? easeTable : null;
   const px = x < 0 ? -x : x;
   const py = y < 0 ? -y : y;
   let cellX = Math.floor(px);
@@ -41,8 +49,8 @@ export function noise2(x: number, y: number): number {
   let weight = 0.5;
   for (let octave = 0; octave < OCTAVES; octave += 1) {
     const corner = cellX + cellY * ROW_STRIDE;
-    const easeX = ease(fracX);
-    const easeY = ease(fracY);
+    const easeX = table ? table[(fracX * EASE_STEPS + 0.5) | 0] : ease(fracX);
+    const easeY = table ? table[(fracY * EASE_STEPS + 0.5) | 0] : ease(fracY);
     let top = values[corner & LATTICE_MASK];
     top += easeX * (values[(corner + 1) & LATTICE_MASK] - top);
     let bottom = values[(corner + ROW_STRIDE) & LATTICE_MASK];

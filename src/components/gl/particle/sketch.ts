@@ -1,5 +1,5 @@
 import { restsThisFrame } from '@/motion/runtime';
-import type { SketchColor } from './sketch-color';
+import { isNearColor, type SketchColor } from './sketch-color';
 
 /**
  * A particle sketch on a plain 2D canvas (A9). The Portfolio and Spectrum logos were p5.js 1.11 sketches; p5 (245 KB
@@ -65,6 +65,8 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
   private readonly node: HTMLElement;
   private context: CanvasRenderingContext2D | null = null;
   private fillStyle = '';
+  /** The colour of the last point drawn, while the context still holds it. */
+  private fillColor: SketchColor | null = null;
   /** The context's line width as p5 left it (the canvas starts at 1). */
   private lineWidth = 1;
   private looping = true;
@@ -102,6 +104,7 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
     // A context the browser lost comes back with its state reset: the fill style it holds is no longer the last one set.
     canvas.addEventListener('contextrestored', () => {
       this.fillStyle = '';
+      this.fillColor = null;
     });
     return canvas;
   }
@@ -142,6 +145,7 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
     canvas.style.width = `${view.width}px`;
     canvas.style.height = `${view.height}px`;
     this.fillStyle = '';
+    this.fillColor = null;
     this.resetMatrix();
   }
 
@@ -196,14 +200,20 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
    * single precision in Chrome; any engine turns a radius into single precision on the path) and ignores a width that
    * is not a positive number, and p5 turned a zero weight into 0.0001. The same rules are applied here without the two
    * calls into the context per particle.
+   *
+   * `reuseFill`: a colour that cannot be told from the last one drawn is drawn in that one. Changing the fill was a
+   * quarter of the work of a resting phone page.
    */
-  point(x: number, y: number, weight: number, color: SketchColor) {
+  point(x: number, y: number, weight: number, color: SketchColor, reuseFill = false) {
     const ctx = this.context;
     if (!ctx) return;
     const width = weight === 0 ? 0.0001 : weight;
     if (width > 0 && width < Infinity) this.lineWidth = Math.fround(width);
     if (color.empty) return;
-    this.setFill(color.css);
+    if (!reuseFill || !this.fillColor || !isNearColor(color, this.fillColor)) {
+      this.setFill(color.css);
+      this.fillColor = color;
+    }
     ctx.beginPath();
     ctx.arc(x, y, this.lineWidth / 2, 0, TWO_PI, false);
     ctx.fill();
@@ -218,6 +228,7 @@ export class ParticleSketch<Props extends SketchProps = SketchProps> {
     const left = x - diameter * 0.5;
     const top = y - diameter * 0.5;
     this.setFill(color.css);
+    this.fillColor = color;
     ctx.beginPath();
     ctx.ellipse(left + diameter / 2, top + diameter / 2, diameter / 2, diameter / 2, 0, 0, 2 * Math.PI);
     ctx.closePath();

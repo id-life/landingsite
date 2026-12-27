@@ -237,7 +237,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   without input and in a hidden tab; `onMotionPause` / `useMotionPaused` for any new loop. On the phone deck, 4 s after
   the last touch or section change (`isCalm`), the canvases and Portfolio's particles are drawn 30 times a second instead
   of 60 (a phone that gives 36 to 50 too: a frame is due by the clock, not by the last one drawn), at the same speed, so
-  an open page does not heat the phone; the next touch brings back every frame. A new loop
+  an open page does not heat the phone; the next touch brings back every frame. Portfolio's particles then also take a
+  lighter arithmetic (`Particle.show`: one wander for the two steps of a picture, dots of a near colour in one fill). A new loop
   there asks `restsThisFrame` (one answer a frame for all, so that they rest together; `playAtCalmPace` for a GSAP loop), and moves by time or by the frames left out, never by frames drawn. Particle sketches loop only
   while active and on screen (`ParticleCanvas`), and the Spectrum one draws nothing once its particles have settled.
   The pointer's ink (`fluid/Fluid.tsx`) runs its solver once on the canvas's first frame, behind the loader, so its

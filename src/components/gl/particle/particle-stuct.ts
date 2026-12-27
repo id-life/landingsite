@@ -79,6 +79,13 @@ export type ParticleConfig = {
 };
 
 /**
+ * Where a step's wander comes from: p5's noise ('exact'); the same noise with its cosines from a table ('light'); the
+ * step before ('kept'), for the second step of a picture that stands for two. The wander turns over many frames, so a
+ * logo at rest moves alike with all three.
+ */
+export type Wander = 'exact' | 'light' | 'kept';
+
+/**
  * particle.js https://openprocessing.org/sketch/2097742
  * A particle that uses a seek behaviour to move to its target.
  */
@@ -106,6 +113,9 @@ export class Particle {
 
   noiseOffsetX: number;
   noiseOffsetY: number;
+  /** The wander of the last step computed. */
+  private wanderX = 0;
+  private wanderY = 0;
 
   constructor(x: number, y: number, sketch: SketchSurface, isMobile?: boolean, config?: ParticleConfig) {
     this.sketch = sketch;
@@ -126,16 +136,21 @@ export class Particle {
     this.noiseOffsetY = random(1000);
   }
 
-  public move() {
+  public move(wander: Wander = 'exact') {
     const { closeEnoughTarget, speed, scaleRatio, mouseSize } = this.config;
 
     // add a little noise to the particle
-    const noiseScale = 0.005; // noise scale
-    const noiseStrength = this.config.wander ?? 0.6; // noise strength
-    const wanderX = noise2(this.noiseOffsetX + this.x * noiseScale, this.y * noiseScale) * noiseStrength - noiseStrength / 2;
-    const wanderY = noise2(this.noiseOffsetY + this.y * noiseScale, this.x * noiseScale) * noiseStrength - noiseStrength / 2;
-    this.ax += wanderX || 0;
-    this.ay += wanderY || 0;
+    if (wander !== 'kept') {
+      const noiseScale = 0.005; // noise scale
+      const noiseStrength = this.config.wander ?? 0.6; // noise strength
+      const light = wander === 'light';
+      this.wanderX =
+        noise2(this.noiseOffsetX + this.x * noiseScale, this.y * noiseScale, light) * noiseStrength - noiseStrength / 2;
+      this.wanderY =
+        noise2(this.noiseOffsetY + this.y * noiseScale, this.x * noiseScale, light) * noiseStrength - noiseStrength / 2;
+    }
+    this.ax += this.wanderX || 0;
+    this.ay += this.wanderY || 0;
 
     const dx = this.targetX - this.x;
     const dy = this.targetY - this.y;
@@ -212,9 +227,24 @@ export class Particle {
     this.currentSize = lerp(this.currentSize, targetSize, 0.1);
   }
 
-  public draw() {
+  /**
+   * One picture: moved by the steps it stands for (sketch.ts, steps), then drawn. More than one means the phone lies
+   * untouched: the steps then share one wander, and dots of a near colour one fill.
+   */
+  public show(steps: number) {
+    const resting = steps > 1;
+    for (let step = steps; step > 1; step--) {
+      this.move(step === steps ? 'light' : 'kept');
+      this.blend();
+    }
+    this.move(resting ? 'kept' : 'exact');
+    this.draw(resting);
+  }
+
+  /** `reuseFill`: in the last particle's colour when the two cannot be told apart (sketch.ts, point). */
+  public draw(reuseFill = false) {
     this.blend();
-    this.sketch.point(this.x, this.y, this.currentSize, this.currentColor);
+    this.sketch.point(this.x, this.y, this.currentSize, this.currentColor, reuseFill);
   }
 
   /** Reduced motion (MOT-02): the particle as it rests at its target, without the flight there or the wander. */

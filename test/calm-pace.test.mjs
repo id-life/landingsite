@@ -162,12 +162,7 @@ describe("Portfolio's particles at the calm pace", () => {
           Object.assign(particle, { targetX: 520, targetY: 200, endColor: rgbColor(18, 49, 87) });
         };
         instance.draw = () => {
-          for (let step = instance.steps; step > 1; step--) {
-            particle.move();
-            particle.blend();
-          }
-          particle.move();
-          particle.draw();
+          particle.show(instance.steps);
           drawn.set(frame, [particle.x, particle.y, particle.currentSize, particle.currentColor.css]);
         };
       },
@@ -207,13 +202,37 @@ describe("Portfolio's particles at the calm pace", () => {
     expect(Math.abs(steps - 240)).toBeLessThanOrEqual(4); // moved 60 times a second
   });
 
-  test('are drawn half as often, each time exactly where they would have been', async () => {
-    const every = await run(false, 240);
-    const calm = await run(true, 240);
-    expect(every.size).toBe(240);
-    expect(calm.size).toBeGreaterThanOrEqual(119);
-    expect(calm.size).toBeLessThanOrEqual(121);
-    for (const [frame, state] of calm) expect(state, `frame ${frame}`).toEqual(every.get(frame));
+  // The wander is computed once for the two steps of a picture, its cosines from a table. Over 400 dots and 60 s that put
+  // a dot 0.1 px from its former path on average and 1.4 px at most, not growing with time; it wanders 1 to 4.5 px. This
+  // is one of them, from its flight in on.
+  test('are drawn half as often, each time close to where they would have been', async () => {
+    const every = await run(false, 1800);
+    const calm = await run(true, 1800);
+    expect(every.size).toBe(1800);
+    expect(Math.abs(calm.size - 900)).toBeLessThanOrEqual(1);
+    let sum = 0;
+    for (const [frame, [x, y, size, colour]] of calm) {
+      const [wasX, wasY, wasSize, wasColour] = every.get(frame);
+      const off = Math.hypot(x - wasX, y - wasY);
+      sum += off;
+      expect(off, `frame ${frame}`).toBeLessThan(1.5);
+      expect(Math.abs(size - wasSize), `frame ${frame}`).toBeLessThan(0.05);
+      expect(colour).toBe(wasColour);
+    }
+    expect(sum / calm.size).toBeLessThan(0.3);
+  });
+
+  test('compute the noise twice a picture at rest, not four times', async () => {
+    const noise = await import('@/components/gl/particle/noise');
+    const { Particle } = await import('@/components/gl/particle/particle-stuct');
+    const spy = vi.spyOn(noise, 'noise2');
+    const sketch = { width: 800, height: 468, mouseX: 0, mouseY: 0, mouseIsPressed: false, point: () => {} };
+    const particle = new Particle(400, 234, sketch, true);
+    particle.show(1);
+    expect(spy.mock.calls.map((call) => call[2])).toEqual([false, false]);
+    spy.mockClear();
+    particle.show(2);
+    expect(spy.mock.calls.map((call) => call[2])).toEqual([true, true]);
   });
 });
 

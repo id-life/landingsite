@@ -5,7 +5,7 @@ import { loadParticlePoints, loadStencilPixels, ParticlePoints, samplePixels } f
 import { isReducedMotion } from '@/motion/preference';
 import { particlePhoneBudget } from './particle-device';
 import { random, type ParticleSketch, type SketchProps } from './sketch';
-import { rgbColor } from './sketch-color';
+import { rgbColor, settledColorKey } from './sketch-color';
 
 type MySketchProps = SketchProps & {
   activeAnim: boolean;
@@ -242,6 +242,12 @@ const DynamicParticleGL = ({
             allParticles[index].endColor = BLACK;
           }
         }
+        // Phone: drawn in the order of the colours they will settle in, so that at rest most dots are drawn without a
+        // change of fill. Set here, once, not when the rest begins: dots that overlap would change places before one's eyes.
+        if (fit) {
+          const keys = new Map(allParticles.map((p) => [p, settledColorKey(p.currentColor, p.endColor, p.colorBlendRate)]));
+          allParticles.sort((a, b) => (keys.get(a) ?? 0) - (keys.get(b) ?? 0));
+        }
         // Reduced motion: ParticleCanvas does not loop; draw the settled logo once.
         if (isReducedMotion()) instance.redraw();
       }
@@ -277,13 +283,7 @@ const DynamicParticleGL = ({
         for (let readIndex = 0; readIndex < allParticles.length; readIndex++) {
           const particle = allParticles[readIndex];
 
-          // Every step but the last of a frame that stands for two: moved, not drawn.
-          for (let step = instance.steps; step > 1; step--) {
-            particle.move();
-            particle.blend();
-          }
-          particle.move();
-          particle.draw();
+          particle.show(instance.steps);
 
           if (!particle.isKilled && !particle.isOutOfBounds()) {
             if (writeIndex !== readIndex) {
