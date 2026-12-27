@@ -44,6 +44,7 @@ beforeEach(async () => {
   globalThis.getComputedStyle = () => ({ overflowY: 'visible' });
   globalThis.window = {
     scrollY: 0,
+    innerHeight: 0,
     addEventListener: (type, handler) => (handlers[type] = handler),
     removeEventListener: () => {},
   };
@@ -87,6 +88,48 @@ describe('phone swipe', () => {
     modal = null;
     swipe(new FakeElement([], body), 150, 450);
     expect(steps).toEqual([['up', 'swipe']]);
+  });
+
+  // A column that scrolls on its own (Insights on a short phone): 600 px of content in a 400 px box.
+  const scrollerWith = (scrollTop) => {
+    const column = new FakeElement([], body);
+    Object.assign(column, { scrollHeight: 600, clientHeight: 400, scrollTop });
+    globalThis.getComputedStyle = (el) => ({ overflowY: el === column ? 'auto' : 'visible' });
+    return column;
+  };
+  /** A swipe on `column` during which its position goes from where it is to `during` (read at the finger's lift). */
+  function swipeScrolling(column, during, y0 = 790, y1 = 600) {
+    handlers.touchstart({ touches: [{ clientX: 195, clientY: y0 }], target: new FakeElement([], column) });
+    column.scrollTop = during;
+    handlers.touchend({ changedTouches: [{ clientX: 195, clientY: y1 }] });
+  }
+
+  test('a swipe that scrolls a column is a scroll, not a section change', () => {
+    swipeScrolling(scrollerWith(0), 150);
+    expect(steps).toEqual([]);
+  });
+
+  test('at the column’s end a swipe on changes section, also while iOS bounces the content past the end', () => {
+    // No bounce (Android): the position stays at the end.
+    swipeScrolling(scrollerWith(200), 200);
+    // iOS: while the finger is down the position reads past the end (246 of 200).
+    swipeScrolling(scrollerWith(200), 246);
+    expect(steps).toEqual([
+      ['down', 'swipe'],
+      ['down', 'swipe'],
+    ]);
+  });
+
+  test('at the column’s top a swipe back changes section, also while iOS bounces (a negative position)', () => {
+    swipeScrolling(scrollerWith(0), -46, 400, 590);
+    expect(steps).toEqual([['up', 'swipe']]);
+  });
+
+  test('a few pixels from the end count as the end; further away the swipe scrolls first', () => {
+    swipeScrolling(scrollerWith(195), 200);
+    expect(steps).toEqual([['down', 'swipe']]);
+    swipeScrolling(scrollerWith(150), 200);
+    expect(steps).toEqual([['down', 'swipe']]);
   });
 
   test('a modal that opens while the finger is down keeps the swipe from changing section', () => {

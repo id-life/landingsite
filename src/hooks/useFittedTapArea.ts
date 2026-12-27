@@ -2,6 +2,7 @@
 
 import { fitTapArea, TAP_GOAL, type Box } from '@/utils/tap-area-fit';
 import { useEffect, useRef } from 'react';
+import { entranceLeft } from '@/motion/entranceHold';
 
 const CONTROLS = 'a[href], button, [role="button"], input, select, textarea, summary';
 
@@ -81,6 +82,23 @@ const onTouchStart = () => {
 };
 
 /**
+ * Fits the control on the next frame, or, while a phone section's entrance plays, once it has played: a fit lays the
+ * page out, and the phone's pager arrows mount, and change their look, as a section is shown. A touch before that fits
+ * every area first anyway (onTouchStart). Returns a cancel function.
+ */
+function fitSoon(element: HTMLElement) {
+  let frame = 0;
+  const run = () => (frame = requestAnimationFrame(() => fit(element)));
+  const wait = entranceLeft();
+  const timer = wait > 0 ? setTimeout(run, wait) : undefined;
+  if (timer === undefined) run();
+  return () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  };
+}
+
+/**
  * Keeps a small control's touch area (tap-area, ::before) to the space that is nobody's (fitTapArea), measured from
  * the page on mount, one and three seconds later, when its parent changes size, on every window resize, and at the
  * start of every touch, and when `refitKey` changes. Pair it with FITTED_TAP_AREA. Until it has measured, the area is the control's own box.
@@ -93,16 +111,15 @@ export function useFittedTapArea<T extends HTMLElement>(refitKey?: string) {
   useEffect(() => {
     const element = ref.current;
     if (refitKey === undefined || !element) return;
-    const frame = requestAnimationFrame(() => fit(element));
-    return () => cancelAnimationFrame(frame);
+    return fitSoon(element);
   }, [refitKey]);
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    let frame = 0;
+    let cancel: () => void = () => undefined;
     const refit = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => fit(element));
+      cancel();
+      cancel = fitSoon(element);
     };
     refit();
     const late = [setTimeout(refit, 1000), setTimeout(refit, 3000)];
@@ -112,7 +129,7 @@ export function useFittedTapArea<T extends HTMLElement>(refitKey?: string) {
     if (!fitted.size) window.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
     fitted.add(element);
     return () => {
-      cancelAnimationFrame(frame);
+      cancel();
       late.forEach(clearTimeout);
       observer.disconnect();
       window.removeEventListener('resize', refit);

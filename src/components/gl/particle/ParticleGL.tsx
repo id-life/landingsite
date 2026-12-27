@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import { useAtomValue } from 'jotai';
+import { atom, useAtomValue } from 'jotai';
 import { useSyncExternalStore } from 'react';
 import { currentPageIndexAtom, mobileCurrentPageIndexAtom } from '@/atoms/nav';
 
@@ -25,15 +25,16 @@ function subscribeIntent(listener: () => void) {
   return () => void intentListeners.delete(listener);
 }
 
+const pastHeroAtom = atom((get) => get(currentPageIndexAtom) > 0 || get(mobileCurrentPageIndexAtom) > 0);
+
 function useParticlesWanted() {
-  const desktop = useAtomValue(currentPageIndexAtom);
-  const mobile = useAtomValue(mobileCurrentPageIndexAtom);
+  const pastHero = useAtomValue(pastHeroAtom);
   const moved = useSyncExternalStore(
     subscribeIntent,
     () => intent,
     () => false,
   );
-  return moved || desktop > 0 || mobile > 0 || (typeof window !== 'undefined' && window.location.pathname !== '/');
+  return moved || pastHero || (typeof window !== 'undefined' && window.location.pathname !== '/');
 }
 
 // The sketches draw on a canvas in the browser only.

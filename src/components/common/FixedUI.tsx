@@ -2,7 +2,7 @@
 
 import FixedConnect from '@/app/connect/FixedConnect';
 import NewFixedConnect from '@/app/connect/NewFixedConnect';
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { isBePartOfItShowAtom } from '@/atoms/character-relation';
 import { fadeInAnimCompletedAtom } from '@/atoms/geo';
 import { CAROUSEL_ITEMS } from '@/constants/config';
@@ -42,11 +42,10 @@ const MobileAudioPlayer = dynamic(() => retryImport(() => import('@/components/a
  */
 export default function FixedUI({ deck }: { deck: 'desktop' | 'phone' }) {
   const desktopPage = useAtomValue(currentPageAtom);
-  const phonePage = useAtomValue(mobileCurrentPageAtom);
-  const currentPage = deck === 'desktop' ? desktopPage : phonePage;
+  const phoneOnHero = useAtomValue(phoneSectionShownAtom('vision_page'));
   // Visible from state; the intro tween only animates it on a first visit.
   const uiVisible = useAtomValue(fadeInAnimCompletedAtom);
-  const onHero = currentPage.id === NAV_LIST[0].id;
+  const onHero = deck === 'desktop' ? desktopPage.id === NAV_LIST[0].id : phoneOnHero;
 
   if (deck === 'phone') {
     return (

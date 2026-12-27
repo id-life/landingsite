@@ -52,6 +52,8 @@ let transitions;
 let hist;
 /** The immediate moves the driver made: deep links and layout re-snaps, as [section, source]. */
 let jumps;
+/** Wheel steps are the laptop deck's drag: they report their own heading. */
+let wheelFollows;
 
 beforeEach(async () => {
   vi.resetModules();
@@ -62,6 +64,7 @@ beforeEach(async () => {
   sv.onSectionView((v) => views.push(v.title));
   transitions = [];
   jumps = [];
+  wheelFollows = false;
   let at = 0;
   driver = {
     tree: 'desktop',
@@ -77,7 +80,13 @@ beforeEach(async () => {
       transitions.push(transition);
       transition.to = to;
       transition.relayouts = 0;
-      return { transition, reversible: true, relayout: () => transition.relayouts++ };
+      const move = { transition, reversible: true, relayout: () => transition.relayouts++ };
+      // A wheel step that follows the fingers says itself where it is heading (`heads`: a section, or null in the fingers).
+      if (wheelFollows && source === 'wheel') {
+        transition.heads = null;
+        move.heading = () => transition.heads;
+      }
+      return move;
     },
     settle: (index) => (at = index),
   };
@@ -154,6 +163,110 @@ describe('section controller', () => {
   test('the state is mirrored on <html> for tests and CSS', () => {
     ctl.stepSection(1, 'wheel');
     expect(document.documentElement.dataset).toMatchObject({ sectionPhase: 'moving', sectionTarget: 'portfolio_page' });
+  });
+});
+
+// The laptop deck's wheel step follows the fingers and settles by itself: on the section it set out for, or, when it
+// fell short, back on the one it left. The controller's state names the section it set out for all the while. A request
+// for that section while the step was going back was taken for "already going there" and dropped: a nav link clicked
+// 0.2 s after a light touch of the wheel did nothing, and Back after one left the deck on the page it was leaving.
+describe('a wheel step that steers itself', () => {
+  beforeEach(() => {
+    wheelFollows = true;
+  });
+
+  test('going back by itself: a nav click on the section it set out for takes over and lands there', () => {
+    ctl.stepSection(1, 'wheel');
+    transitions[0].heads = 0;
+    expect(ctl.goToSection('portfolio_page', 'nav')).toBe(true);
+    expect(transitions[0].killed).toBe(true);
+    expect(transitions).toHaveLength(2);
+    transitions[1].complete();
+    expect(ctl.getSectionState()).toMatchObject({ index: 1, phase: 'idle' });
+    expect(window.location.pathname).toBe('/portfolio');
+    expect(hist.map(([kind]) => kind)).toEqual(['push']);
+    expect(views).toHaveLength(1);
+  });
+
+  test('going back by itself: Back to the section it set out for is followed', () => {
+    ctl.goToSection('portfolio_page', 'nav');
+    transitions[0].complete();
+    ctl.stepSection(-1, 'wheel');
+    transitions[1].heads = 1;
+    window.location.pathname = '/'; // the browser's Back
+    ctl.goToSection('vision_page', 'history');
+    expect(transitions[1].killed).toBe(true);
+    transitions[2].complete();
+    expect(ctl.getSectionState()).toMatchObject({ index: 0, phase: 'idle' });
+    expect(window.location.pathname).toBe('/');
+    expect(hist.map(([kind]) => kind)).toEqual(['push']);
+  });
+
+  test('going back by itself: a request for the section it goes back to changes nothing', () => {
+    ctl.stepSection(1, 'wheel');
+    transitions[0].heads = 0;
+    ctl.goToSection('vision_page', 'nav');
+    expect(transitions).toHaveLength(1);
+    expect(transitions[0].killed).toBe(false);
+    expect(transitions[0].reversed).toBe(false);
+    transitions[0].reverseComplete();
+    expect(ctl.getSectionState()).toMatchObject({ index: 0, phase: 'idle' });
+    expect(window.location.pathname).toBe('/');
+  });
+
+  test('going back by itself: a key the way it set out takes over, a key the way it is going is absorbed', () => {
+    ctl.stepSection(1, 'wheel');
+    transitions[0].heads = 0;
+    ctl.stepSection(-1, 'key');
+    expect(transitions).toHaveLength(1);
+    expect(transitions[0].reversed).toBe(false);
+    ctl.stepSection(1, 'key');
+    expect(transitions[0].killed).toBe(true);
+    expect(transitions[1].to).toBe(1);
+  });
+
+  test('still in the fingers: a nav click or a key for the section it set out for takes over', () => {
+    ctl.stepSection(1, 'wheel');
+    ctl.goToSection('portfolio_page', 'nav');
+    expect(transitions[0].killed).toBe(true);
+    expect(transitions[1].to).toBe(1);
+    transitions[1].complete();
+    ctl.stepSection(1, 'wheel');
+    ctl.stepSection(1, 'key');
+    expect(transitions[2].killed).toBe(true);
+    expect(transitions[3].to).toBe(2);
+  });
+
+  test('still in the fingers: a key against it sends it back', () => {
+    ctl.stepSection(1, 'wheel');
+    ctl.stepSection(-1, 'key');
+    expect(transitions).toHaveLength(1);
+    expect(transitions[0].reversed).toBe(true);
+  });
+
+  test('let go and arriving: as any transition (absorbed, reversed, retargeted)', () => {
+    ctl.stepSection(1, 'wheel');
+    transitions[0].heads = 1;
+    ctl.goToSection('portfolio_page', 'nav');
+    ctl.stepSection(1, 'key');
+    expect(transitions).toHaveLength(1);
+    expect(transitions[0].killed).toBe(false);
+    ctl.stepSection(-1, 'key');
+    expect(transitions[0].reversed).toBe(true);
+  });
+});
+
+describe('the section the visitor is known to be going to', () => {
+  test('a wheel step counts once it has landed; any other change from its start', () => {
+    ctl.stepSection(1, 'wheel');
+    expect(ctl.knownTarget(ctl.getSectionState())).toBe(0);
+    transitions[0].complete();
+    expect(ctl.knownTarget(ctl.getSectionState())).toBe(1);
+    ctl.goToSection('engagement_page', 'nav');
+    expect(ctl.knownTarget(ctl.getSectionState())).toBe(4);
+    transitions[1].complete();
+    ctl.stepSection(1, 'key');
+    expect(ctl.knownTarget(ctl.getSectionState())).toBe(5);
   });
 });
 

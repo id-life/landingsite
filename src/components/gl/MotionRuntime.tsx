@@ -2,7 +2,9 @@
 
 import { useEffect } from 'react';
 import gsap from 'gsap';
-import { installMotionRuntime, onMotionPause } from '@/motion/runtime';
+import { useAtomValue } from 'jotai';
+import { fadeInAnimCompletedAtom } from '@/atoms/geo';
+import { installMotionRuntime, noteIntroPlayed, onMotionPause } from '@/motion/runtime';
 
 /** Mounts the experience's idle and hidden-tab pause (MOT-03) for as long as the experience is on screen. */
 export default function MotionRuntime() {
@@ -15,5 +17,9 @@ export default function MotionRuntime() {
       offTicker();
     };
   }, []);
+  const introPlayed = useAtomValue(fadeInAnimCompletedAtom);
+  useEffect(() => {
+    if (introPlayed) noteIntroPlayed();
+  }, [introPlayed]);
   return null;
 }

@@ -4,8 +4,8 @@ import { useEngagementClickPoint } from '@/hooks/engagement/useEngagementClickPo
 import { useEngagementDotInfo } from '@/hooks/engagement/useEngagementDotInfo';
 import { cn } from '@/utils';
 import { useAtom } from 'jotai';
-import { AnimatePresence, motion, Variants } from 'motion/react';
-import { MouseEvent, useEffect, useMemo, useRef } from 'react';
+import { AnimatePresence, motion, useIsPresent, Variants } from 'motion/react';
+import { type ComponentProps, MouseEvent, useEffect, useMemo, useRef } from 'react';
 import {
   PulseDot,
   ConferenceBadges,
@@ -249,7 +249,7 @@ export function WorldMapDotContent({
     // A measure copy stands grown in from its first frame (cardFit reads its grown boxes).
     <AnimatePresence mode="wait" initial={!measure}>
       {isActive && (
-        <div
+        <CardBox
           className={cn(
             !measure && `world-map-dot-content world-map-dot-content-${index}`,
             'pointer-events-none absolute z-30 flex flex-col overflow-visible',
@@ -309,8 +309,18 @@ export function WorldMapDotContent({
               </div>
             )}
           </div>
-        </div>
+        </CardBox>
       )}
     </AnimatePresence>
   );
+}
+
+/**
+ * The card's box. While the card fades out it takes no pointer (inert): its hover-out area lies over its own point, so
+ * a pointer that left and came straight back landed on the fading card, the point got no hover, and no card opened
+ * until the pointer had left and come back once more.
+ */
+function CardBox(props: ComponentProps<'div'>) {
+  const present = useIsPresent();
+  return <div {...props} inert={!present} />;
 }

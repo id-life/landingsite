@@ -10,6 +10,7 @@ import { Props } from './types';
 import { OPTS } from './constant';
 import { usePointer } from './hooks/usePointer';
 import { BlendFunction } from 'postprocessing';
+import { isHeroExiting } from '@/motion/phoneHandover';
 import { onReducedMotionChange } from '@/motion/preference';
 
 /** Frames after the last splat until the dye has faded out (0.96^180 is below 0.1 %). */
@@ -132,15 +133,52 @@ export const Fluid = ({
   // colour for about half a second (Portfolio → Mission). Ink left while the canvas could not be seen is dropped.
   const lastFrameRef = useRef(0);
 
+  // The solver's eight programs are compiled, and its buffers made, by the first frame that uses them. That was the
+  // frame of the visitor's first touch: on a phone, the swipe that leaves the hero, where compiling them held the page
+  // up as it began to turn. The first frame the canvas draws (behind the loader, with the hero's own programs) now
+  // runs the solver once on its empty buffers, with a splat of no strength: every pass is drawn, nothing is changed.
+  const warmedRef = useRef(false);
+
   useFrame(({ gl }) => {
     if (!meshRef.current || !postRef.current) return;
     const now = performance.now();
     const resumed = now - lastFrameRef.current > STALE_SPLATS_MS;
     lastFrameRef.current = now;
     if (resumed) clearSplats();
+    const warming = !warmedRef.current;
+    warmedRef.current = true;
+
+    // The phone's hero is flying out (1 s, over the next section's entrance): the ink the swipe left goes on drifting
+    // and fading, on the flow it has: one pass a frame. The seven passes that work the flow out anew, each into a
+    // buffer of its own, are left out; with them the GPU had about three times the work of any other page turn while
+    // the next section came in (owner, 2026-12-24: "the phone's page turn still stutters").
+    if (!warming && isHeroExiting()) {
+      clearSplats();
+      if (quietFramesRef.current >= SETTLE_FRAMES) return;
+      quietFramesRef.current += 1;
+      setShaderMaterial('advection');
+      setUniforms('advection', 'uVelocity', FBOs.velocity.read.texture);
+      setUniforms('advection', 'uSource', FBOs.density.read.texture);
+      setUniforms('advection', 'uDissipation', densityDissipation);
+      setRenderTarget('density');
+      gl.setRenderTarget(null);
+      gl.clear();
+      return;
+    }
+
+    if (warming) {
+      setShaderMaterial('splat');
+      setUniforms('splat', 'uTarget', FBOs.velocity.read.texture);
+      setUniforms('splat', 'uPointer', new Vector2(0.5, 0.5));
+      setUniforms('splat', 'uColor', new Vector3(0, 0, 0));
+      setUniforms('splat', 'uRadius', radius / 100.0);
+      setRenderTarget('velocity');
+      setUniforms('splat', 'uTarget', FBOs.density.read.texture);
+      setRenderTarget('density');
+    }
     if (splatStack.length) quietFramesRef.current = 0;
-    else if (quietFramesRef.current >= SETTLE_FRAMES) return;
-    quietFramesRef.current += 1;
+    else if (!warming && quietFramesRef.current >= SETTLE_FRAMES) return;
+    if (!warming || splatStack.length) quietFramesRef.current += 1;
 
     for (let i = splatStack.length - 1; i >= 0; i--) {
       const { mouseX, mouseY, velocityX, velocityY } = splatStack[i];

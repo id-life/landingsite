@@ -9,6 +9,7 @@ import { NAV_LIST } from '@/components/nav/nav';
 import { getElementOffsetTop } from '@/utils';
 import { FLY_IN_FROM, flyInHoldPose, INTRO, markIntro, shouldSkipIntro, whenElementMounted } from './intro';
 import { playOnVisibleTime } from '@/motion/visibleClock';
+import { computeRippleAtVertices, cutLongEdges, maxRippleEdge } from './glassRipple';
 import { useTransmissionBuffer } from './transmissionBuffer';
 import { useGSAP } from '@gsap/react';
 import { MeshTransmissionMaterial } from '@react-three/drei';
@@ -21,7 +22,7 @@ import { isReducedMotion } from '@/motion/preference';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 // Constants
@@ -268,7 +269,10 @@ function DesktopDragonModel() {
 
 const InitRotation = Math.PI / 2;
 
-function PhoneDragonModel(props: {}) {
+/** The dragon's size in the hero group (the group itself is scaled to the window: `fit`). */
+const PHONE_SCALE = 0.14;
+
+function PhoneDragonModel({ fit, ...props }: { fit: number }) {
   const { events } = useThree();
   const { budget } = useGpuTier();
   // Phase of the idle swing: it advances only while the dragon swings, so a drag pauses it (clock.stop() used to).
@@ -282,6 +286,20 @@ function PhoneDragonModel(props: {}) {
   const meshRef = useRef<THREE.Mesh>(null);
   // The same look as the desktop dragon for this page load (heroGlass draws once per page load).
   const glass = useMemo(() => heroGlass(), []);
+  // Its ripple is computed at the vertices (glassRipple.ts), on a mesh cut finely enough for it at this window's size.
+  // Cut again only when the size has changed by a step: every cut is some 20 ms.
+  const sizeStep = Math.ceil(fit * 10) / 10;
+  const cutGeometry = useMemo(() => {
+    const edge = maxRippleEdge(glass);
+    return geometry && edge !== null ? cutLongEdges(geometry, edge / (PHONE_SCALE * sizeStep)) : geometry;
+  }, [geometry, glass, sizeStep]);
+  useEffect(() => {
+    if (cutGeometry !== geometry) return () => cutGeometry.dispose();
+  }, [cutGeometry, geometry]);
+  useLayoutEffect(() => {
+    const material = meshRef.current?.material;
+    if (material && maxRippleEdge(glass) !== null) computeRippleAtVertices(material as THREE.Material);
+  }, [glass]);
   // The scene behind the glass, drawn as the original's drei 9 did (transmissionBuffer.ts).
   const transmissionBuffer = useTransmissionBuffer(meshRef, TRANSMISSION_RESOLUTION.phone, backgroundRef);
   const fixedUIHasTriggered = useRef(false);
@@ -440,10 +458,10 @@ function PhoneDragonModel(props: {}) {
       {...(bind() as any)}
       ref={modelRef}
       {...props}
-      scale={0.14}
+      scale={PHONE_SCALE}
       {...flyInHoldPose(!globalLoaded, [0, 0, 0], [0, InitRotation, 0])}
     >
-      <mesh ref={meshRef} geometry={geometry}>
+      <mesh ref={meshRef} geometry={cutGeometry}>
         <MeshTransmissionMaterial
           resolution={TRANSMISSION_RESOLUTION.phone}
           samples={budget.transmissionSamples}
@@ -461,6 +479,6 @@ function PhoneDragonModel(props: {}) {
  * desktop deck drives the background colour from the smoother, pauses the smoother while dragging and reveals the UI
  * at 50 % of the fly-in (scale 0.13); the phone deck reveals at 85 %, waits for the phone header, and uses scale 0.14.
  */
-export default function DragonModel({ deck }: { deck: 'desktop' | 'phone' }) {
-  return deck === 'phone' ? <PhoneDragonModel /> : <DesktopDragonModel />;
+export default function DragonModel({ deck, fit = 1 }: { deck: 'desktop' | 'phone'; fit?: number }) {
+  return deck === 'phone' ? <PhoneDragonModel fit={fit} /> : <DesktopDragonModel />;
 }

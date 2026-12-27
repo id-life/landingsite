@@ -8,6 +8,28 @@ import { ParticleSketch, type SketchProps } from './sketch';
 // the other props handed to instance.updateWithProps after every render, the instance removed on unmount, and no
 // re-render while the props are unchanged.
 
+/**
+ * Sketches are made one an animation frame. The phone's Portfolio has six, mounted together as the visitor first
+ * leaves the hero, each with a canvas of several megapixels to allocate: made in one go, that fell into the task that
+ * turns the page. A sketch starts from nothing (its particles fly in from the middle, growing), so a frame or a few
+ * between them does not show.
+ */
+const toMake: (() => void)[] = [];
+let making = 0;
+const makeNext = () => {
+  toMake.shift()?.();
+  making = toMake.length ? window.requestAnimationFrame(makeNext) : 0;
+};
+/** Runs `make` on an animation frame of its own; returns a cancel function. */
+function onItsOwnFrame(make: () => void) {
+  toMake.push(make);
+  if (!making) making = window.requestAnimationFrame(makeNext);
+  return () => {
+    const at = toMake.indexOf(make);
+    if (at >= 0) toMake.splice(at, 1);
+  };
+}
+
 type Sketch<Props extends SketchProps = SketchProps> = (instance: ParticleSketch<Props>) => void;
 
 // Props are passed through untyped: a sketch declares what it reads in updateWithProps.
@@ -40,14 +62,20 @@ function ParticleCanvasComponent({ sketch, pointer = false, ...props }: Particle
     else instance.noLoop();
   }, []);
 
+  const propsRef = useRef<SketchProps>(props);
   useEffect(() => {
-    if (!containerRef.current) return;
     instanceRef.current?.remove();
-    instanceRef.current = new ParticleSketch(sketch, containerRef.current, { pointer });
-    syncLoop();
+    instanceRef.current = null;
+    return onItsOwnFrame(() => {
+      if (!containerRef.current) return;
+      instanceRef.current = new ParticleSketch(sketch, containerRef.current, { pointer });
+      instanceRef.current.updateWithProps?.(propsRef.current);
+      syncLoop();
+    });
   }, [sketch, pointer, syncLoop]);
 
   useEffect(() => {
+    propsRef.current = props;
     loopState.current.active = active;
     instanceRef.current?.updateWithProps?.(props);
     syncLoop();

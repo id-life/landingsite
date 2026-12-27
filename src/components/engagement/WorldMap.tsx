@@ -2,7 +2,7 @@
 
 import { MapBookDotData, MapDotData, MapRegionDotData, MapSponsorDotData } from '@/constants/engagement';
 import { cn } from '@/utils';
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { activeBookDotAtom, activeMeetingDotAtom, activeSponsorDotAtom, mobileMapScrollProgressAtom } from '@/atoms/engagement';
 import { globalLoadedAtom } from '@/atoms/geo';
 import { useEngagementClickPoint } from '@/hooks/engagement/useEngagementClickPoint';
@@ -86,8 +86,8 @@ export const WorldMap = memo(function WorldMapComponent({
   const setActiveMeetingDot = useSetAtom(activeMeetingDotAtom);
   const setScrollProgress = useSetAtom(mobileMapScrollProgressAtom);
   const desktopPage = useAtomValue(currentPageAtom);
-  const phonePage = useAtomValue(mobileCurrentPageAtom);
-  const currentPage = phone ? phonePage : desktopPage;
+  const phoneShown = useAtomValue(phoneSectionShownAtom('engagement_page'));
+  const onMap = phone ? phoneShown : desktopPage?.id === NAV.engagement_page.id;
   const globalLoaded = useAtomValue(globalLoadedAtom);
   const [ref, { width: mapWidth, height: mapHeight }] = useMeasure<SVGSVGElement>();
   const [scrollLeft, setScrollLeft] = useState(0);
@@ -326,8 +326,8 @@ export const WorldMap = memo(function WorldMapComponent({
   // Leaving the section closes the open card.
   useEffect(() => {
     if (!globalLoaded) return;
-    if (currentPage?.id !== NAV.engagement_page.id) handleBackgroundClick();
-  }, [currentPage, handleBackgroundClick, globalLoaded]);
+    if (!onMap) handleBackgroundClick();
+  }, [onMap, desktopPage, handleBackgroundClick, globalLoaded]);
 
   const filterDefs = (
     <svg

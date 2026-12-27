@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { NAV_LIST } from '../nav/nav';
 import { EASE, LOOP } from '@/motion/tokens';
 import { useReducedMotionPref } from '@/motion/preference';
+import { playAtCalmPace } from '@/motion/calmPace';
 
 interface StartButtonProps {
   className?: string;
@@ -43,30 +44,38 @@ export default function StartButton({ className }: StartButtonProps) {
     // Reduced motion (MOT-02): the button without its ripple loop.
     if (!ripple1 || !ripple2 || !ripple3 || reduced) return;
 
+    const ripples = gsap.timeline({ paused: true });
     // 创建循环动画
     const createRippleAnim = (el: HTMLElement, delay: number) => {
-      gsap.to(el, {
-        width: '9.875rem',
-        height: '4.75rem',
-        opacity: 0,
-        duration: LOOP.ripple,
-        delay,
-        repeat: -1,
-        ease: EASE.linear,
-        onStart: () => {
-          gsap.set(el, { width: 0, height: 0, opacity: 1 });
+      ripples.to(
+        el,
+        {
+          width: '9.875rem',
+          height: '4.75rem',
+          opacity: 0,
+          duration: LOOP.ripple,
+          repeat: -1,
+          ease: EASE.linear,
+          onStart: () => {
+            gsap.set(el, { width: 0, height: 0, opacity: 1 });
+          },
         },
-      });
+        delay,
+      );
     };
 
     // 为每个波纹设置不同的延迟
     createRippleAnim(ripple1, 0);
     createRippleAnim(ripple2, 0.6);
     createRippleAnim(ripple3, 1.2);
+    const stop = playAtCalmPace(ripples);
 
     return () => {
-      gsap.killTweensOf([ripple1, ripple2, ripple3]);
-      gsap.set([ripple1, ripple2, ripple3], { clearProps: 'all' });
+      stop();
+      ripples.kill();
+      // (Not on ripples that have left the page with the button: clearing reads each one's computed style.)
+      const left = [ripple1, ripple2, ripple3].filter((ripple) => ripple.isConnected);
+      if (left.length) gsap.set(left, { clearProps: 'all' });
     };
   }, [reduced]);
 

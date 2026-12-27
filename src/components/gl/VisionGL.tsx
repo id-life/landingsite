@@ -166,6 +166,10 @@ function PhoneVisionGL() {
       if (timelineRef.current) {
         timelineRef.current.kill();
       }
+      // An exit cut short has ended too: its onComplete never comes. (A tablet turned while the hero flew out swaps this
+      // scene for the laptop deck's: the mark stayed set, and the canvas's ink was held back for the rest of the visit.)
+      exitingRef.current = false;
+      setHeroExiting(false);
     };
   }, [currentPage]);
 
@@ -183,7 +187,7 @@ function PhoneVisionGL() {
     <group scale={scale}>
       <group ref={modelRef}>
         <CenterLogo deck="phone" />
-        <DragonModel deck="phone" />
+        <DragonModel deck="phone" fit={scale} />
       </group>
     </group>
   );

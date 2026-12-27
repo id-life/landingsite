@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useAtomValue } from 'jotai';
 import { clsx } from 'clsx';
 import { useRef } from 'react';
-import { mobileCurrentPageAtom } from '@/atoms';
+import { phoneSectionShownAtom } from '@/atoms';
 import { globalLoadedAtom } from '@/atoms/geo';
 import { isSubscribeShowAtom } from '@/atoms/footer';
 import { CarouselItem } from '@/components/common/FixedUI';
@@ -26,7 +26,7 @@ export default function Vision() {
   const phone = useDeviceProfile()?.tree === 'phone';
   const wrapperRef = useRef<HTMLDivElement>(null);
   const globalLoaded = useAtomValue(globalLoadedAtom);
-  const current = useAtomValue(mobileCurrentPageAtom);
+  const shown = useAtomValue(phoneSectionShownAtom('vision_page'));
   const subscribeOpen = useAtomValue(isSubscribeShowAtom);
 
   // Elements, not selectors: inside a scope, '#vision_page' (the scope itself) and '#portfolio_page' (outside it)
@@ -48,11 +48,7 @@ export default function Vision() {
 
   if (phone) {
     return (
-      <div
-        ref={wrapperRef}
-        id={NAV.vision_page.id}
-        className={clsx('page-container-mobile', current.id !== NAV.vision_page.id && 'hidden')}
-      >
+      <div ref={wrapperRef} id={NAV.vision_page.id} className={clsx('page-container-mobile', !shown && 'hidden')}>
         <HeroWordmarkButton fixed />
         {globalLoaded && (
           <VerticalCarousel

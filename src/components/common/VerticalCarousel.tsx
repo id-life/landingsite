@@ -1,4 +1,4 @@
-import { mobileCurrentPageAtom } from '@/atoms';
+import { phoneSectionShownAtom } from '@/atoms';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { shuffle } from 'lodash-es';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -50,7 +50,7 @@ export default function VerticalCarousel({
     return cn('mobile:flex mobile:flex-col mobile:items-center mobile:justify-center', itemClassName);
   }, [itemClassName]);
   const isMobile = useIsMobile();
-  const mobileCurrentPage = useAtomValue(mobileCurrentPageAtom);
+  const phoneOnHero = useAtomValue(phoneSectionShownAtom('vision_page'));
 
   // A new order on every visit, as on the original (the owner's answer 1A). Shuffled after mounting, so the server
   // HTML and the first client render agree.
@@ -181,7 +181,7 @@ export default function VerticalCarousel({
     }
 
     // 如果当前页面不是首页，立即暂停动画
-    if (isMobile && mobileCurrentPage.id !== NAV_LIST[0]?.id) {
+    if (isMobile && !phoneOnHero) {
       tl.pause();
     }
   };
@@ -199,15 +199,13 @@ export default function VerticalCarousel({
 
   // 监听页面变化，控制动画
   useEffect(() => {
-    if (!isMobile || !tlRef.current || !mobileCurrentPage) return;
+    if (!isMobile || !tlRef.current) return;
 
-    const isCurrentlyActive = mobileCurrentPage.id === NAV_LIST[0].id;
-
-    if (isCurrentlyActive && !isActiveRef.current) {
+    if (phoneOnHero && !isActiveRef.current) {
       // 从非首页切换回首页时，重新创建动画以确保从头开始
       createAnimation();
       isActiveRef.current = true;
-    } else if (isCurrentlyActive && isActiveRef.current) {
+    } else if (phoneOnHero && isActiveRef.current) {
       // 在首页且之前也在首页，恢复动画
       tlRef.current.play();
       isActiveRef.current = true;
@@ -217,7 +215,7 @@ export default function VerticalCarousel({
       isActiveRef.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mobileCurrentPage, isMobile]);
+  }, [phoneOnHero, isMobile]);
 
   return (
     <div className={cn('overflow-hidden', className)} style={{ height: itemHeight }}>

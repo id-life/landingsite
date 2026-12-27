@@ -13,17 +13,34 @@ import {
   goToSection,
   isSectionMoving,
   registerSectionDriver,
+  type RunningMove,
   type SectionDriver,
   stepSection,
 } from '@/motion/sectionController';
 import { relayStepPath, type StepPath } from '@/motion/stepPath';
 import { sweepStops } from '@/motion/sweepStops';
 import { themeSource } from '@/motion/theme';
-import { DURATION, EASE, GSAP_DEFAULT, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
+import { DURATION, EASE, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
 import { SECTIONS } from '@/motion/original';
+import {
+  backSeconds,
+  dragProgress,
+  dragSpeed,
+  letGo,
+  newPushReader,
+  pathShare,
+  readPush,
+  releaseHeading,
+  settleSeconds,
+  WHEEL_DRAG,
+  wheelPixels,
+  type BlankStretch,
+  type DragSample,
+} from '@/motion/wheelDrag';
 import { coverHoldFor } from '@/motion/coverHold';
 import { SMOOTHER_LAG, THEME_TRANSITIONS } from '@/utils/gsap-config';
 import { getRestScroll } from '@/utils/section-step';
+import { drawnScrollTop } from '@/motion/visitorHover';
 
 /**
  * The desktop deck's side of the section controller (MOT-01), mounted once in Home: the driver (rest poses,
@@ -33,9 +50,11 @@ import { getRestScroll } from '@/utils/section-step';
  *   wheel events (GSAP Observer's onStop), or when it turns around, however long its momentum lasts and however
  *   long the transition takes. Input is never dropped: a gesture during a transition either continues it (same
  *   direction) or reverses it.
- * - The desktop wheel uses the original 2 s scroll (3 s around Digital Twin and Connect). Header links
- *   cut directly to the destination, with a cover only while waiting for that section's assets. Other
- *   neighbour moves use DURATION.section; other far jumps fade through a cover.
+ * - The wheel step follows the fingers: the travel of the gesture is the step's progress, put through the page's own
+ *   scroll so the smoother trails it, and when the gesture ends it settles on the next section from the speed it had
+ *   (src/motion/wheelDrag.ts). Header links cut directly to the destination, with a cover only while waiting for that
+ *   section's assets. Other neighbour moves (arrows, keys, touch) use DURATION.section; other far jumps fade through
+ *   a cover.
  * - The nav is never dimmed or disabled.
  */
 const GESTURE_GAP_MS = 200;
@@ -149,7 +168,6 @@ function jumpAfterRefresh(y: number) {
   jumpTo(y);
 }
 
-const PRESENCE = NAV_LIST.findIndex((item) => item.id === 'engagement_page');
 const TWIN = NAV_LIST.findIndex((item) => item.id === 'twin_page');
 const CONNECT = NAV_LIST.findIndex((item) => item.id === 'connect_page');
 
@@ -168,10 +186,250 @@ function glideEase(before: () => number) {
   };
 }
 
+/**
+ * The wheel step under way (src/motion/wheelDrag.ts), from its first wheel event until it has landed: the wheel handler
+ * feeds it every event's travel, towards the section it goes to (below 0: back towards the one it left).
+ */
+type WheelDrag = {
+  /** 1 when the step goes down the deck, -1 when it goes up. */
+  direction: -1 | 1;
+  /** The section it goes to. */
+  to: number;
+  /** Following the fingers, or let go and on its way: to the section it goes to ('arriving') or back ('returning'). */
+  state: () => 'following' | 'arriving' | 'returning';
+  /** How far it has got: 0 at the section it leaves, 1 at the one it goes to. */
+  progress: () => number;
+  /** Whether what is drawn (the smoother's content, which trails the scroll) has got WHEEL_DRAG.chainFrom of the way. */
+  seenNearlyThere: () => boolean;
+  /** When its first wheel event came (the events' own clock), or null before it. */
+  began: () => number | null;
+  /** One wheel event of gesture `gesture`. */
+  feed: (delta: number, at: number, gesture: number) => void;
+  /** The step ends here and now, as arrived, wherever the view is: a chained step begins from there. */
+  arrive: () => void;
+};
+let activeDrag: WheelDrag | null = null;
+/** The drag a step has just started (read through a call: the step sets it from inside the controller). */
+const startedDrag = () => activeDrag;
+/**
+ * The section a chained wheel step starts from, while the view is still on its way there (the step before it was
+ * ended where it was): the driver answers with it instead of the section nearest the scroll position.
+ */
+let standingOn: number | null = null;
+
+/**
+ * The scroll positions between which the screen shows nothing, on the way from a section to the one below it (the same
+ * stretch on the way back). Only Spectrum has one: its page scrolls off after its pin, and the map below starts to
+ * fade in only once its own page is pinned, so from the moment Spectrum's last band has left the top of the window to
+ * the start of Presence's pin the screen is its background alone. Read from the layout, not as numbers: the band's
+ * place and both pins move with the window.
+ */
+const BLANK_BELOW: Partial<Record<SectionId, () => [number, number] | null>> = {
+  spectrum_page: () => {
+    const leaving = ScrollTrigger.getById('spectrum-trigger');
+    const entering = ScrollTrigger.getById('engagement-scroll-trigger');
+    const page = document.getElementById('spectrum_page');
+    const last = page?.querySelector('.spectrum-fund');
+    if (!leaving || !entering || !page || !last) return null;
+    const gone = leaving.end + (last.getBoundingClientRect().bottom - page.getBoundingClientRect().top);
+    return entering.start > gone ? [gone, entering.start] : null;
+  },
+};
+
+/** That stretch as shares of a step's path from `start` to `end` (wheelDrag's pathShare), or null when there is none. */
+function blankOn(from: number, to: number, start: number, end: number): BlankStretch | null {
+  const span = Math.abs(to - from) === 1 ? BLANK_BELOW[NAV_LIST[Math.min(from, to)].id as SectionId]?.() : null;
+  if (!span || end === start) return null;
+  return { from: (span[0] - start) / (end - start), to: (span[1] - start) / (end - start) };
+}
+
+/** A wheel step that follows the fingers, then settles (src/motion/wheelDrag.ts says why and how). */
+function wheelDragMove(to: number, from: number, end: number): RunningMove {
+  let path: StepPath = { start: null, end, leftRest: restOf(from) };
+  let blank: BlankStretch | null = null;
+  const step = { progress: 0 };
+  const stepSeconds = Math.max(to, from) >= TWIN ? 3 : 2;
+  const samples: DragSample[] = [];
+  /** Where the step began: 0, or below 0 for a chained step (the way still to go to the section it starts from). */
+  let lead = 0;
+  let travel = 0;
+  let events = 0;
+  let following = false;
+  let ended = false;
+  /** Where the last settle went; 0 before any, so a light touch goes back. */
+  let heading: 0 | 1 = 0;
+  /** The travel when the fingers took the step up, the gesture that did, and the fastest it has been since. */
+  let grabTravel = 0;
+  let grabGesture: number | null = null;
+  let beganAt: number | null = null;
+  let peak = 0;
+  let speedSign = 0;
+  /** A light touch went back: the gesture that made it may take the step up again. */
+  let lightReturn = false;
+  let tween: gsap.core.Tween | null = null;
+  let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+  const callbacks: { onComplete: (() => void) | null; onReverseComplete: (() => void) | null } = {
+    onComplete: null,
+    onReverseComplete: null,
+  };
+  // The page's own scroll, so the smoother trails it with its lag: the damping.
+  const placeOf = () => (path.start === null ? null : path.start + (path.end - path.start) * pathShare(step.progress, blank));
+  const place = () => {
+    const y = placeOf();
+    if (y !== null) window.scrollTo(0, y);
+  };
+  const stop = () => {
+    following = false;
+    clearTimeout(releaseTimer);
+    tween?.kill();
+    tween = null;
+  };
+  const finish = (at: 0 | 1) => {
+    stop();
+    ended = true;
+    if (activeDrag === drag) activeDrag = null;
+    (at ? callbacks.onComplete : callbacks.onReverseComplete)?.();
+  };
+  const settle = (target: 0 | 1, seconds: number, ease: string = WHEEL_DRAG.settleEase) => {
+    stop();
+    heading = target;
+    if (step.progress === target) return finish(target);
+    tween = gsap.to(step, { progress: target, duration: seconds, ease, onUpdate: place, onComplete: () => finish(target) });
+  };
+  const settleOn = (speed: number) => settle(1, settleSeconds(step.progress, Math.max(0, speed), stepSeconds, events));
+  const settleBack = (speed: number) => settle(0, backSeconds(step.progress, Math.max(0, -speed), stepSeconds));
+  // No wheel event for releaseMs: the fingers have stopped, or left without momentum.
+  const release = () => {
+    if (!following) return;
+    const speed = dragSpeed(samples, WHEEL_DRAG.velocityMs);
+    const before = heading;
+    if (releaseHeading(grabTravel, travel, heading)) return settleOn(speed);
+    lightReturn = before === 0 && Math.abs(travel - grabTravel) < WHEEL_DRAG.commit;
+    settleBack(speed);
+  };
+  const grab = (at: number, gesture: number) => {
+    stop();
+    travel = step.progress * WHEEL_DRAG.full;
+    grabTravel = travel;
+    grabGesture = gesture;
+    events = 0;
+    peak = 0;
+    speedSign = 0;
+    lightReturn = false;
+    samples.length = 0;
+    samples.push({ at, travel });
+    following = true;
+  };
+  const drag: WheelDrag = {
+    // Back to the section's own rest from off it (the footer below Connect): the way the view has to go. (It was
+    // always "down": the events of a swipe up from the footer then cancelled the first one, and the view stayed.)
+    direction: (to === from ? end >= window.scrollY : to > from) ? 1 : -1,
+    to,
+    state: () => (following ? 'following' : heading ? 'arriving' : 'returning'),
+    progress: () => step.progress,
+    seenNearlyThere: () => {
+      const drawn = drawnScrollTop();
+      if (drawn === null || path.start === null || path.end === path.start) return false;
+      return (drawn - path.start) / (path.end - path.start) >= pathShare(WHEEL_DRAG.chainFrom, blank);
+    },
+    began: () => beganAt,
+    feed(delta, at, gesture) {
+      if (ended) return;
+      if (!following) {
+        // Let go: what is left of the same gesture is its momentum, which is not followed; a light touch that went
+        // back may go on. A new gesture takes the step up where it is.
+        if (gesture === grabGesture && !lightReturn) return;
+        grab(at, gesture);
+      }
+      grabGesture ??= gesture;
+      beganAt ??= at;
+      travel = Math.max(Math.min(0, lead) * WHEEL_DRAG.full, travel + delta);
+      // Taken back to where the step starts: it ends there, on the section's rest (never past it, between two sections).
+      const back = delta < 0 && grabTravel > 0 && travel <= 0;
+      if (back) travel = 0;
+      // The fingers take the step as far as followMax; the settle makes the landing.
+      const landingAt = Math.max(WHEEL_DRAG.followMax * WHEEL_DRAG.full, grabTravel);
+      const lands = delta > 0 && travel >= landingAt;
+      if (lands) travel = landingAt;
+      events += 1;
+      samples.push({ at, travel });
+      if (samples.length > 60) samples.shift();
+      step.progress = dragProgress(travel, lead);
+      place();
+      if (back) return finish(0);
+      const speed = dragSpeed(samples);
+      if (lands) return settleOn(speed);
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(release, WHEEL_DRAG.releaseMs);
+      // Slowing: the settle takes over from the speed the swipe still has, before its momentum crawls to a stand.
+      if (Math.sign(speed) !== speedSign) {
+        speedSign = Math.sign(speed);
+        peak = 0;
+      }
+      peak = Math.max(peak, Math.abs(speed));
+      const moved = travel - grabTravel;
+      if (letGo(speed, peak, events) && Math.abs(moved) >= WHEEL_DRAG.commit && Math.sign(moved) === Math.sign(speed)) {
+        if (speed > 0) settleOn(speed);
+        else settleBack(speed);
+      }
+    },
+    arrive: () => finish(1),
+  };
+  return {
+    transition: {
+      play: () => {
+        const y = window.scrollY;
+        const left = restOf(from);
+        // A chained step: the view has not reached the section the step starts from. The path is that section's own
+        // (rest to rest), and the step begins before its start, so going back lands on that section.
+        const chained = standingOn === from && to !== from && left !== null && left !== end;
+        path.start = chained ? left : y;
+        lead = chained ? Math.min(0, (y - left) / (end - left)) : 0;
+        blank = blankOn(from, to, path.start, path.end);
+        travel = lead * WHEEL_DRAG.full;
+        grabTravel = travel;
+        step.progress = lead;
+        samples.length = 0;
+        activeDrag = drag;
+        following = true;
+        releaseTimer = setTimeout(release, WHEEL_DRAG.releaseMs);
+      },
+      // An opposite step from a key or an arrow: back to the section it left.
+      reverse: () => {
+        lightReturn = false;
+        settleBack(0);
+      },
+      kill: () => {
+        stop();
+        ended = true;
+        if (activeDrag === drag) activeDrag = null;
+      },
+      eventCallback: (type, callback) => {
+        callbacks[type] = callback;
+      },
+    },
+    reversible: true,
+    // In the fingers it is open; let go, it lands on the section it goes to, or goes back to the one it left.
+    heading: () => (following ? null : heading ? to : from),
+    relayout: () => {
+      const left = restOf(from);
+      const landing = restOf(to);
+      if (left === null || landing === null) return;
+      path = relayStepPath(path, { left, to: landing }, step.progress, AT_REST_PX).path;
+      blank = path.start === null ? null : blankOn(from, to, path.start, path.end);
+      jumpAfterRefresh(placeOf() ?? left);
+    },
+  };
+}
+
 const desktopDriver: SectionDriver = {
   tree: 'desktop',
-  current: viewIndex,
+  current: () => standingOn ?? viewIndex(),
   stepTarget(dir) {
+    if (standingOn !== null) {
+      const chained = standingOn + dir;
+      return chained >= 0 && chained < NAV_LIST.length ? chained : null;
+    }
     const index = viewIndex();
     const rest = restOf(index);
     const y = window.scrollY;
@@ -217,55 +475,37 @@ const desktopDriver: SectionDriver = {
         },
       };
     }
+    // The wheel (a trackpad's swipe, a mouse wheel's notch) follows the fingers, then settles.
+    if (!reduced && Math.abs(to - from) <= 1 && source === 'wheel') return wheelDragMove(to, from, y);
     if (!reduced && Math.abs(to - from) <= 1) {
-      // The wheel moves the page's own scroll position, as the original's step did (gsap.to(window, scrollTo)): the
-      // smoother follows it with its 0.8 s lag, so the view and the scrubbed entrances trail the step and come to
-      // rest in a glide about 0.4 s after it (0.3 s around Digital Twin and Connect). Other steps (arrows, keys,
-      // touch) tween the smoother's scrollTop (the arrows stay this quick 0.8 s scroll by the owner's choice of
-      // 2026-12-22, after trying his original cut, the wheel's step and slower glides on the test site): its setter renders the content at once, so the section rests when the
-      // tween ends. Either way the tween runs the step's eased progress and sets the position from it, so that a
-      // resize can move both ends of the path (relayout below) and the step carries on, with its own timing, to the
-      // destination's new rest. (A tween of scrollTop to y kept the old layout's y and ended there: at 125 % zoom
-      // during a step from Spectrum, about 2,800 px below Presence's rest.) The start is read when the tween first
-      // renders, as GSAP read scrollTop's own start: for the wheel the scroll position, not the view still gliding.
-      const trails = source === 'wheel';
-      const place = (at: number) => {
-        if (trails) window.scrollTo(0, at);
-        else smoother.scrollTop(at);
-      };
+      // The other steps (arrows, keys, touch) tween the smoother's scrollTop (the arrows stay this quick 0.8 s scroll
+      // by the owner's choice of 2026-12-22, after trying his original cut, the wheel's step and slower glides on the
+      // test site): its setter renders the content at once, so the section rests when the tween ends. The tween runs
+      // the step's eased progress and sets the position from it, so that a resize can move both ends of the path
+      // (relayout below) and the step carries on, with its own timing, to the destination's new rest. (A tween of
+      // scrollTop to y kept the old layout's y and ended there: at 125 % zoom during a step from Spectrum, about
+      // 2,800 px below Presence's rest.) The start is read when the tween first renders, as GSAP read scrollTop's own.
+      const place = (at: number) => smoother.scrollTop(at);
       let path: StepPath = { start: null, end: y, leftRest: restOf(from) };
       const step = { progress: 0 };
       // Into Connect by a key or a swipe: on the original these scrolled the page natively, and Connect, entered
       // without a scripted move, glided its camera along the whole path itself: 3 s at an even speed (ConnectGL's
       // onEnter, gsap.to(smoother, { scrollTop: end, duration: 3, ease: 'none' })). The step reaches the start of the
-      // camera path in its own time and ease, then glides the path in those 3 s. The wheel (its own 3 s step) and the
-      // arrows never glided on the original.
-      const glides = !trails && to === CONNECT && from === TWIN && (source === 'key' || source === 'touch');
+      // camera path in its own time and ease, then glides the path in those 3 s. The arrows never glided on the original.
+      const glides = to === CONNECT && from === TWIN && (source === 'key' || source === 'touch');
       const tween = gsap.to(step, {
         progress: 1,
-        duration:
-          source === 'wheel'
-            ? Math.max(to, from) >= TWIN
-              ? 3
-              : 2
-            : glides
-              ? DURATION.section + SECTIONS.connectGlide
-              : DURATION.section,
-        // Presence → Digital Twin by wheel plays the original's ease for that step (it named none: GSAP's own
-        // power1.out, which starts moving at once). Ease-in-out over 3 s moved only ~3 % in the first 0.6 s, so the
-        // wheel seemed to do nothing and the step felt 0.5–1 s slower than the others.
+        duration: glides ? DURATION.section + SECTIONS.connectGlide : DURATION.section,
         ease: glides
           ? glideEase(() => {
               const camera = ScrollTrigger.getById('connect-page1-scroll-trigger');
               if (!camera || path.start === null || path.end === path.start) return 0;
               return Math.min(1, Math.max(0, (camera.start - path.start) / (path.end - path.start)));
             })
-          : source === 'wheel' && from === PRESENCE && to === TWIN
-            ? GSAP_DEFAULT.ease
-            : EASE.inOut,
+          : EASE.inOut,
         paused: true,
         onStart: () => {
-          path.start = trails ? window.scrollY : smoother.scrollTop();
+          path.start = smoother.scrollTop();
         },
         onUpdate: () => {
           if (path.start !== null) place(path.start + (path.end - path.start) * step.progress);
@@ -369,29 +609,83 @@ export function useDesktopSections(enabled = true) {
     let armed = true;
     let consumed = false;
     let travelled = 0;
+    // Gestures are counted: a step knows the one that began it, and the one that last took it up.
+    let gesture = 0;
+    let stepGesture = -1;
+    let turned = 0;
+    const pushes = newPushReader();
     const onWheel = (event: WheelEvent) => {
       if (event.defaultPrevented || event.ctrlKey) return; // ctrl + wheel is a trackpad pinch (zoom)
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.deltaY === 0) return; // horizontal swipes
       const target = event.target instanceof Element ? event.target : null;
       if (modalOpen() || target?.closest(MODAL) || scrollsInside(target, event.deltaY)) return;
-      const sign = Math.sign(event.deltaY);
+      const sign = Math.sign(event.deltaY) as -1 | 1;
       // The event's own timestamp, not the time the handler runs: on a busy main thread a continuous stream can
       // reach the handler in bursts with long gaps that are not in the gesture.
       const now = event.timeStamp;
-      if (now - lastWheelAt >= GESTURE_GAP_MS || sign !== gestureSign) {
+      const pixels = wheelPixels(event.deltaY, event.deltaMode, window.innerHeight);
+      // A stray event against a running stream (fingers lifting, the end of a momentum) is not a turn: a turn has
+      // WHEEL_DRAG.turnPx of travel.
+      const paused = now - lastWheelAt >= GESTURE_GAP_MS;
+      if (!paused && gestureSign !== 0 && sign !== gestureSign) {
+        turned += Math.abs(pixels);
+        if (turned < WHEEL_DRAG.turnPx) {
+          if (activeDrag || consumed) event.preventDefault();
+          return;
+        }
+      }
+      turned = 0;
+      // A gesture begins after a pause, on a turn, or when fingers push again inside a stream that never paused
+      // (the last swipe's momentum still running).
+      const fresh = paused || sign !== gestureSign;
+      const begins = readPush(pushes, Math.abs(pixels), fresh) || fresh;
+      if (begins) {
+        gesture += 1;
         armed = true;
-        consumed = canStepSection(sign as -1 | 1);
+        consumed = canStepSection(sign);
         travelled = 0;
       }
       lastWheelAt = now;
       gestureSign = sign;
+      const drag = activeDrag;
+      // A new gesture in the direction of a step that has been let go and has nearly arrived: that step ends where it
+      // is and this gesture begins the next one from there (below). Anything else belongs to the step under way: a
+      // gesture that comes earlier takes the same step up (a swipe begun with a small move and a pause is one swipe).
+      const chains =
+        drag !== null &&
+        drag.state() === 'arriving' &&
+        now - (drag.began() ?? now) >= WHEEL_DRAG.chainAfterMs &&
+        gesture !== stepGesture &&
+        sign === drag.direction &&
+        drag.to + sign >= 0 &&
+        drag.to + sign < NAV_LIST.length &&
+        restOf(drag.to + sign) !== null &&
+        !isReducedMotion() &&
+        // Last: it reads the content's style.
+        drag.seenNearlyThere();
+      if (drag && !chains) {
+        // A gesture that the step under way has taken gives no step of its own: one that takes the step all the way
+        // back has undone it, and goes no further.
+        armed = false;
+        event.preventDefault();
+        drag.feed(pixels * drag.direction, now, gesture);
+        return;
+      }
       if (!consumed) return; // nothing to step to (the footer below Connect): the browser scrolls
       event.preventDefault();
       if (!armed) return;
-      travelled += event.deltaY;
+      travelled += pixels;
       if (Math.abs(travelled) < WHEEL_TOLERANCE) return;
       armed = false;
-      stepSection(sign as -1 | 1, 'wheel');
+      stepGesture = gesture;
+      if (drag && chains) {
+        standingOn = drag.to;
+        drag.arrive();
+      }
+      stepSection(sign, 'wheel');
+      standingOn = null;
+      // The step has begun: it starts from the travel that began it.
+      startedDrag()?.feed(Math.abs(travelled), now, gesture);
     };
 
     // ---- keys ----

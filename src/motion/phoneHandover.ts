@@ -55,6 +55,9 @@ let heroExiting = false;
 const heroListeners = new Set<() => void>();
 
 /** The hero's exit has started (true) or ended or been cut short (false). */
+/** True while the phone's hero plays its exit (read by the canvas's frame loop, which does not re-render). */
+export const isHeroExiting = () => heroExiting;
+
 export function setHeroExiting(value: boolean) {
   if (heroExiting === value) return;
   heroExiting = value;

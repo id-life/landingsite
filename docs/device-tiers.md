@@ -31,8 +31,36 @@ compilation and the intro run before it) and judges 5 s windows: when 75 % of a 
 rate floor it steps the pixel ratio down by 0.25 (never below 1), and back up on recovery, never above the start; it
 stops after three direction changes. The canvas wrapper exposes `data-tier` and `data-dpr`.
 
+## The phone left alone
+
+Nothing on the phone deck needs 60 frames a second while nobody touches it, but the hero, Portfolio and Connect never stop
+moving, and drawing them at 60 kept the GPU of an iPhone 13 Pro Max busy 11 to 16 ms of every 16.7 for as long as the page
+lay open: it grew hot, slowed its own clock, and page turns then stuttered too (2026-12-25). Four seconds after the last
+touch or section change, and once the intro has played (`isCalm`, `src/motion/runtime.ts`), these are drawn 30 times a
+second: the 3D by time, so at the same speed; Portfolio's particles moved twice for each picture, so each picture is one of
+those they drew before, to the last bit (`test/calm-pace.test.mjs`). A touch brings back every frame at once. The adaptive
+pixel ratio judges this pace by its own limits. The laptop deck always draws every frame.
+
+The START button's ripples are part of it (`playAtCalmPace`): written 60 times a second, they alone kept the phone putting
+the whole page together at that rate. All of these loops leave out the same frames (`restsThisFrame`).
+
 ## Invisible savings kept
 
+- **The phone dragon's ripple is computed at the vertices** (`glassRipple.ts`), on a mesh whose long edges are cut
+  first, not at every pixel: a smooth noise, interpolated within 1 to 4 % of its size. Still frames of the six looks
+  (428 x 926 at ratio 3, the time and the swing held) against the build before it: at most 0.8 % of the hero's pixels
+  differ by more than 4 of 255, at most 0.2 % by more than 12. On an iPhone 13 Pro Max the noise was 6 of the 17 ms of a
+  frame.
+- **The buffer the scene is drawn into** (`BufferDepth.tsx`), four samples a pixel in every frame. Its depth is no longer
+  resolved into a plain buffer that nothing read (both decks). The phone's hero, once it lies untouched, is drawn into 8
+  bits a channel (sRGB) instead of 16: with the time held, at most 0.02 % of its pixels differ by more than 4 of 255 in any
+  of the six looks. The jellyfish keeps 16: in 8, 1.8 % of the picture differed by more than 4, its bright parts darker.
+- **The jellyfish's glass does the arithmetic its samples share once** (`jellyfishGlass.ts`, both decks): the same
+  picture (phone and laptop, the time held: the pixels that differ from the library's are as many as between two shots of
+  the library's own, 0.02 %). On an iPhone 13 Pro Max Connect ran at 39 fps with this glass as the library draws it and
+  at 58 without it.
+- **The phone's Portfolio canvases hold the part of each sketch the page shows** (`setView` in `sketch.ts`): 8.9 instead
+  of 20.2 million pixels for the six, every one the pixel it was.
 - **The fluid solver idles** 180 frames after the last pointer movement: the dye has faded by 0.96 per frame to
   under 0.1 % (below one 8-bit step), and the post pass reads only the dye.
 - **Hidden canvases draw nothing** (FrameDriver), and a reduced-motion visitor gets a still frame.

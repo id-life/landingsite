@@ -1,6 +1,6 @@
 'use client';
 
-import { currentPageAtom, mobileCurrentPageAtom } from '@/atoms';
+import { currentPageAtom, phoneSectionShownAtom } from '@/atoms';
 import { NAV_LIST } from '@/components/nav/nav';
 import { isLayoutRefreshing } from '@/motion/sectionController';
 import NewsAndTalksSection from '@/app/insights/_components/NewsAndTalksSection';
@@ -34,8 +34,7 @@ const insightsNavItem = NAV_LIST.find((item) => item.id === PAGE_ID)!;
 export default function Insights() {
   const phone = useDeviceProfile()?.tree === 'phone';
   const setCurrentPage = useSetAtom(currentPageAtom);
-  const currentPage = useAtomValue(mobileCurrentPageAtom);
-  const isVisible = currentPage?.id === PAGE_ID;
+  const isVisible = useAtomValue(phoneSectionShownAtom(PAGE_ID));
   const { enterAnimate, leaveAnimate } = useMobileInsightsAnim();
 
   // Desktop deck: the page is pinned for its share of the scroll (as every section).
