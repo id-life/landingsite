@@ -21,7 +21,8 @@ export default function YTBDemo({ deck }: { deck: TwinDeck }) {
 
   if (deck === 'phone') {
     return (
-      <div id="ytb-demo" className="absolute left-5 top-[22rem] z-20 grid cursor-pointer gap-5">
+      // 18.5rem: right under the headline (5rem + its 214 px; it was 22rem under the 270 px one that broke VISUALIZATION).
+      <div id="ytb-demo" className="absolute left-5 top-[18.5rem] z-20 grid cursor-pointer gap-5">
         <a
           href={DigitalTwinYoutubeLink}
           target="_blank"

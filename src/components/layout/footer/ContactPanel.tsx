@@ -61,7 +61,8 @@ export default function ContactPanel() {
           <motion.div
             key="expanded"
             // It sits above the row of the section arrows and the player (they were under its last line, so the
-            // Previous arrow could not be tapped). On a phone in landscape the panel is taller than the window: it
+            // Previous arrow could not be tapped). On a phone in landscape its content is in two columns
+            // (landscapeColumns) so that it fits; should it still be taller than the room (a very low window), it
             // stops at the header (whose height the header publishes) and scrolls, instead of running under it.
             ref={panelRef}
             initial={{ opacity: 0, y: 20 }}
@@ -70,7 +71,7 @@ export default function ContactPanel() {
             transition={CHROME.contactPanel}
             className="page-footer fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[102] border-2 border-white bg-white/20 p-5 backdrop-blur-xl shortScreen:max-h-[calc(100svh_-_var(--site-header-h,4.5rem)_-_4.75rem_-_env(safe-area-inset-bottom))] shortScreen:overflow-y-auto"
           >
-            <FooterContactContent />
+            <FooterContactContent landscapeColumns />
           </motion.div>
         ) : isConnectPage && !subscribeOpen ? (
           <motion.div

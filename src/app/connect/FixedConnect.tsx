@@ -3,10 +3,35 @@ import { CONNECT_BRIDGE_CN, CONNECT_EVANGELISM_CN } from '@/constants/display-st
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { cn } from '@/utils';
 import { useAtomValue } from 'jotai';
+import { useEffect, useRef } from 'react';
+
+/** The longest fade of the text box's lower edge (2.5rem), in px. */
+const CONNECT_FADE_PX = 40;
 
 // New: Single-page mobile layout component
 const MobileConnectSinglePage = () => {
   const isContactShow = useAtomValue(isMobileFooterContactShowAtom);
+  // The lower edge fades only as far as there is text below it: where everything fits (a 390 x 844 phone) a fixed
+  // 2.5rem fade lay over the last line itself, which read as nearly invisible though nothing was cut.
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || !isContactShow) return;
+    const measure = () => {
+      const below = Math.max(0, box.scrollHeight - box.clientHeight - box.scrollTop);
+      box.style.setProperty('--connect-fade', `${Math.min(CONNECT_FADE_PX, below)}px`);
+    };
+    // The box's own size (its bottom follows the panel) and its content's (fonts, a turned window).
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    for (const child of Array.from(box.children)) observer.observe(child);
+    box.addEventListener('scroll', measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      box.removeEventListener('scroll', measure);
+      box.style.removeProperty('--connect-fade');
+    };
+  }, [isContactShow]);
 
   return (
     // Scrolls on its own (a swipe past its end changes section): the headlines and their lines in normal flow. Two
@@ -18,6 +43,7 @@ const MobileConnectSinglePage = () => {
     // scroll origin).
     <div
       id="mobile-connect-content"
+      ref={boxRef}
       // Focusable, so keyboard users can scroll it too (axe scrollable-region-focusable).
       tabIndex={0}
       role="region"
@@ -29,9 +55,9 @@ const MobileConnectSinglePage = () => {
         // clipped its top once the contact panel pushed the text to the box's upper edge.
         'invisible fixed inset-x-0 top-[5rem] z-30 flex flex-col overflow-y-auto overscroll-contain px-4 pt-5 opacity-0 transition-[bottom] duration-300 ease-out',
         // With the contact panel open the box ends at the panel and scrolls: its lower edge fades, so the line it
-        // clips reads as more text below rather than text under the panel.
+        // clips reads as more text below rather than text under the panel (--connect-fade: how far, set above).
         isContactShow
-          ? 'bottom-[calc(var(--connect-panel-h,310px)+0.5rem)] [mask-image:linear-gradient(to_bottom,black_calc(100%_-_2.5rem),transparent)]'
+          ? 'bottom-[calc(var(--connect-panel-h,310px)+0.5rem)] [mask-image:linear-gradient(to_bottom,black_calc(100%_-_var(--connect-fade,0px)),transparent)]'
           : 'bottom-[5rem]',
       )}
     >
