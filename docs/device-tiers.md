@@ -37,9 +37,15 @@ Nothing on the phone deck needs 60 frames a second while nobody touches it, but 
 moving, and drawing them at 60 kept the GPU of an iPhone 13 Pro Max busy 11 to 16 ms of every 16.7 for as long as the page
 lay open: it grew hot, slowed its own clock, and page turns then stuttered too (2026-12-25). Four seconds after the last
 touch or section change, and once the intro has played (`isCalm`, `src/motion/runtime.ts`), these are drawn 30 times a
-second: the 3D by time, so at the same speed; Portfolio's particles moved twice for each picture, so each picture is one of
-those they drew before, to the last bit (`test/calm-pace.test.mjs`). A touch brings back every frame at once. The adaptive
-pixel ratio judges this pace by its own limits. The laptop deck always draws every frame.
+second: the 3D by time, so at the same speed; Portfolio's particles moved twice for each picture. A touch brings back every
+frame at once. The adaptive pixel ratio judges this pace by its own limits. The laptop deck always draws every frame.
+
+Drawing Portfolio half as often saved little: its 1,600 dots were still moved 60 times a second, and the noise they wander
+by was nine tenths of that arithmetic. At rest the two steps of a picture therefore share one wander, whose cosines come
+from a table (`Particle.show`, `noise2(…, light)`): a dot is 0.1 px from its former path on average and 1.4 px at most, does
+not stray further with time, and wanders as far as before (1 to 4.5 px about its place; `test/calm-pace.test.mjs`). The dots
+are kept in the order of the colours they settle in, and at rest a dot at most 3 of 255 from the last fill in each channel
+is drawn in it (`settledColorKey`, `isNearColor`): almost every dot used to change the fill.
 
 The START button's ripples are part of it (`playAtCalmPace`): written 60 times a second, they alone kept the phone putting
 the whole page together at that rate. All of these loops leave out the same frames (`restsThisFrame`).

@@ -74,8 +74,6 @@ export const WorldMap = memo(function WorldMapComponent({
   lineColor = color.accent,
 }: MapProps) {
   const phone = deck === 'phone';
-  // The card the visitor opened is kept in the history entry (NAV-02).
-  useKeptMapCard(phone);
   const svgRef = useRef<SVGSVGElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapContentRef = useRef<HTMLDivElement>(null);
@@ -90,6 +88,8 @@ export const WorldMap = memo(function WorldMapComponent({
   const onMap = phone ? phoneShown : desktopPage?.id === NAV.engagement_page.id;
   const globalLoaded = useAtomValue(globalLoadedAtom);
   const [ref, { width: mapWidth, height: mapHeight }] = useMeasure<SVGSVGElement>();
+  // The card the visitor opened is kept in the history entry (NAV-02).
+  useKeptMapCard(phone, mapWidth > 0);
   const [scrollLeft, setScrollLeft] = useState(0);
   // The layer of the points' tap areas, first in the map so every dot is drawn above it (MapPointHit).
   const [hitLayer, setHitLayer] = useState<HTMLDivElement | null>(null);
