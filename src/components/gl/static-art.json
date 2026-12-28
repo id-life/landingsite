@@ -1,0 +1,46 @@
+{
+  "heroDesktop": {
+    "src": "/imgs/static/hero-dragon-desktop.0eaf50fad5.webp",
+    "width": 2339,
+    "height": 1341,
+    "box": {
+      "left": 12.809,
+      "top": 10.35,
+      "width": 74.16,
+      "height": 67.05
+    }
+  },
+  "heroPhone": {
+    "src": "/imgs/static/hero-dragon-phone.b8d3f59fbf.webp",
+    "width": 577,
+    "height": 337,
+    "box": {
+      "left": 12.821,
+      "top": 38.152,
+      "width": 73.974,
+      "height": 19.964
+    }
+  },
+  "jellyfishDesktop": {
+    "src": "/imgs/static/connect-jellyfish-desktop.7c82889174.webp",
+    "width": 1436,
+    "height": 1160,
+    "box": {
+      "left": -37.556,
+      "top": -14.444,
+      "width": 79.778,
+      "height": 64.444
+    }
+  },
+  "jellyfishPhone": {
+    "src": "/imgs/static/connect-jellyfish-phone.a1439ba14a.webp",
+    "width": 1800,
+    "height": 1821,
+    "box": {
+      "left": -50,
+      "top": -38.916,
+      "width": 87.891,
+      "height": 88.916
+    }
+  }
+}

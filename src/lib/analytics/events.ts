@@ -96,6 +96,18 @@ export const EXPERIENCE_ERROR_KINDS = [
   'loader_timeout',
 ] as const;
 
+/** Why a file of the hero failed to load (asset-failure.ts). */
+export const ASSET_FAILURE_CLASSES = [
+  'http_error',
+  'network_error',
+  'csp_blocked',
+  'partial_response',
+  'empty_body',
+  'incomplete',
+  'parse_error',
+  'unknown',
+] as const;
+
 export const PODCAST_PLATFORMS = ['xiaoyuzhou', 'spotify', 'apple_podcasts'] as const;
 export const AUDIO_SOURCES = ['episode_page', 'site_player'] as const;
 
@@ -254,7 +266,18 @@ export const EVENTS = {
     fail_open: flag(
       'The loader gave up waiting (15 s of visible time, an asset error or a scene that cannot show) and revealed the UI',
     ),
-    gpu_tier: oneOf(['low', 'mid', 'high', 'none'], 'GPU quality tier the 3D ran at (MOT-06); none: no WebGL', {
+    gpu_tier: oneOf(
+      ['low', 'mid', 'high', 'none'],
+      'GPU quality tier the 3D ran at (MOT-06); none: no WebGL 2, or the canvas could not be created',
+      { optional: true },
+    ),
+    css_applied: num('The page has its styles: the mark the main stylesheet sets is in effect (1 = yes, 0 = no)', {
+      optional: true,
+    }),
+    css_sheets: num('Stylesheets the document links to whose request has ended (one still on its way is not counted)', {
+      optional: true,
+    }),
+    css_loaded: num('Of css_sheets, those that arrived with rules; fewer means a stylesheet failed or came back empty', {
       optional: true,
     }),
   }),
@@ -271,7 +294,59 @@ export const EVENTS = {
   ),
   experience_error: ev('A 3D failure, once per kind per document (asset_failed once per file)', {
     kind: oneOf(EXPERIENCE_ERROR_KINDS, 'What failed'),
-    detail: str('Canvas name or file name', { optional: true }),
+    detail: str(
+      'Canvas name or file name; webgl1_only on webgl_unavailable where the browser has WebGL 1 but not the WebGL 2 the experience needs',
+      { optional: true },
+    ),
+    model_timing_count: num('Hero model failure only: resource timing entries available at failure', { optional: true }),
+    model_duration_ms: num('Duration of the last model timing entry. Zero or a missing entry cannot prove a block', {
+      optional: true,
+      unit: 'ms',
+    }),
+    model_initiator: oneOf(['link', 'fetch'], 'Last model timing entry came from a preload (link) or a fetch', {
+      optional: true,
+    }),
+    browser_online: num('Browser network hint at model fetch failure (0 = offline, 1 = online). Not proof of reachability', {
+      optional: true,
+    }),
+    model_http_status: num('Last hero response status (0 if unavailable to the browser)', { optional: true }),
+    model_decoded_bytes: num('Last hero body size after HTTP decompression, before 3D parsing', {
+      optional: true,
+      unit: 'bytes',
+    }),
+    model_transfer_bytes: num('Last hero transfer size including headers, as reported by the browser', {
+      optional: true,
+      unit: 'bytes',
+    }),
+    hero_svg_loaded: num('Hero wordmark SVGs with nonempty timing entries at model failure (0 to 2)', { optional: true }),
+    failure_class: oneOf(
+      ASSET_FAILURE_CLASSES,
+      'Hero model failure only: csp_blocked requires an enforced policy on the exact model URL. network_error includes possible client blocks. partial_response means HTTP 206. incomplete means fewer bytes than the model header declares',
+      { optional: true },
+    ),
+    loader_stage: oneOf(
+      ['fetch', 'parse'],
+      'Hero model failure only: the loader had no body yet (fetch) or was handed one (parse)',
+      {
+        optional: true,
+      },
+    ),
+    loader_http_status: num("Hero model failure only: the status carried by the loader's own error, when it carries one", {
+      optional: true,
+    }),
+    error_name: str('Hero model failure only: class name of the error the loader threw (never its message)', {
+      optional: true,
+    }),
+    model_received_bytes: num('Hero model failure only: bytes handed to the parser', { optional: true, unit: 'bytes' }),
+    model_declared_bytes: num("Hero model failure only: length the file's own header declares (binary glTF)", {
+      optional: true,
+      unit: 'bytes',
+    }),
+    css_applied: num('Hero model failure only: the page has its styles, as on experience_ready (1 = yes, 0 = no)', {
+      optional: true,
+    }),
+    css_sheets: num('Hero model failure only: stylesheets whose request has ended, as on experience_ready', { optional: true }),
+    css_loaded: num('Hero model failure only: of css_sheets, those that arrived with rules', { optional: true }),
   }),
   layout_change: ev(
     'The page swapped between the desktop and the mobile tree (a resize or rotation across the phone tree query)',

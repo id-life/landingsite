@@ -1,4 +1,5 @@
 import { CONSENT_COOKIE, COUNT_EVERY_VISITOR, OPT_IN_COUNTRIES } from './config';
+import { HERO_MODEL_URL } from '@/components/gl/heroAssetUrls';
 import { PHONE_TREE_QUERY } from '@/styles/device-classes';
 
 /**
@@ -19,6 +20,8 @@ import { PHONE_TREE_QUERY } from '@/styles/device-classes';
  *     /api/t. A tab opened in the background and closed without being looked at sends nothing. The beacon is sent on
  *     the first hide, as a phone may never fire pagehide; a visitor who comes back to a finished load is told apart by
  *     the page load's id (__idl.lid), which every tracked event of the page also carries.
+ *  6. remembers an enforced CSP block of the hero fetch. It can fire before the application starts (preload).
+ *     Keep only the fact, never a blocked URL or policy. A report-only policy does not block anything.
  * No identifier is read or stored here: the page load id is random, made anew for every page load and kept nowhere.
  *
  * With COUNT_EVERY_VISITOR (the owner's decision, question 26, B) analytics storage is granted from the start for
@@ -35,6 +38,7 @@ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personali
 gtag('set','allow_google_signals',false);gtag('set','allow_ad_personalization_signals',false);gtag('set','ads_data_redaction',true);
 w.__landing={href:location.href,referrer:d.referrer,title:d.title,t0:Math.round(performance.now())};
 var I=w.__idl=w.__idl||{stage:'html'};
+d.addEventListener('securitypolicyviolation',function(e){if(e.isTrusted&&e.disposition==='enforce'&&e.effectiveDirective==='connect-src'&&e.blockedURI===location.origin+${JSON.stringify(HERO_MODEL_URL)})I.heroCsp=true;});
 I.experience=/^\\/(portfolio|insights|spectrum|presence|digitaltwin|connect)?\\/?$/.test(location.pathname);
 var wd=n.webdriver===true,hl=/Headless/i.test(n.userAgent||'');I.bot=wd||hl;
 I.off=/^\\/content-review(\\/|$)/.test(location.pathname);

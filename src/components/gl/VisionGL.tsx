@@ -1,6 +1,6 @@
 'use client';
 
-import { useThree, useLoader } from '@react-three/fiber';
+import { useThree } from '@react-three/fiber';
 import { PHONE } from '@/motion/original';
 import { useMemo, useRef, useEffect } from 'react';
 import CenterLogo from './model/vision/CenterLogo';
@@ -11,10 +11,10 @@ import * as THREE from 'three';
 import { Group } from 'three';
 import { useGSAP } from '@gsap/react';
 import { useLogoTextures } from '@/hooks/useLogoTextures';
-import { fitHeroScale, LOGO_PLANE_HEIGHT, PHONE_LOGO, svgInkSize } from './model/vision/heroFit';
+import { fitHeroScale, fitPhoneHeroScale, LOGO_PLANE_HEIGHT, PHONE_LOGO, svgInkSize } from './model/vision/heroFit';
 import { mobileCurrentPageAtom } from '@/atoms';
 import { useAtomValue } from 'jotai';
-import { SVGLoader } from 'three-stdlib';
+import { usePhoneSvg } from './heroAssets';
 import { setHeroExiting } from '@/motion/phoneHandover';
 import { getSectionState } from '@/motion/sectionController';
 
@@ -63,12 +63,9 @@ function PhoneVisionGL() {
 
   // Same frustum fit as the desktop tree, measured on the wordmark SVG MobileCenterLogo draws (the
   // loader cache returns the file it already loaded).
-  const logoSvg = useLoader(SVGLoader, PHONE_LOGO.url);
+  const logoSvg = usePhoneSvg(PHONE_LOGO.url);
   const logoInk = useMemo(() => svgInkSize(logoSvg), [logoSvg]);
-  const scale = useMemo(
-    () => fitHeroScale(size.width / size.height, logoInk.width * PHONE_LOGO.scale, logoInk.height * PHONE_LOGO.scale),
-    [size.width, size.height, logoInk],
-  );
+  const scale = useMemo(() => fitPhoneHeroScale(size.width, size.height, logoInk), [size.width, size.height, logoInk]);
 
   // The section shown before this one: the exit below plays only when leaving Mission (a load straight onto another
   // section never shows the hero).

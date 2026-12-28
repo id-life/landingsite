@@ -18,6 +18,7 @@ import {
   stepSection,
 } from '@/motion/sectionController';
 import { relayStepPath, type StepPath } from '@/motion/stepPath';
+import { GESTURE_GAP_MS, MODAL, WHEEL_TOLERANCE, modalOpen, scrollsInside, sectionKey } from '@/motion/sectionInput';
 import { sweepStops } from '@/motion/sweepStops';
 import { themeSource } from '@/motion/theme';
 import { DURATION, EASE, REDUCED_FADE, SECTION_COVER } from '@/motion/tokens';
@@ -57,20 +58,9 @@ import { drawnScrollTop } from '@/motion/visitorHover';
  *   a cover.
  * - The nav is never dimmed or disabled.
  */
-const GESTURE_GAP_MS = 200;
-const WHEEL_TOLERANCE = 10;
 const AT_REST_PX = 8;
 
-const MODAL = '[role="dialog"], [aria-modal="true"]';
-const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="textbox"]';
-const ACTIVATABLE = 'button, a[href], [role="button"], summary';
-
-const KEY_STEPS: Record<string, -1 | 1> = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
-
 const restOf = (index: number) => getRestScroll(NAV_LIST[index].id as SectionId);
-
-/** A modal dialog (the SUBSCRIBE popup) is open: the deck behind it takes no input. */
-const modalOpen = () => document.querySelector('[aria-modal="true"]') !== null;
 
 /** The section whose rest pose is nearest the current scroll position. */
 function viewIndex() {
@@ -87,19 +77,6 @@ function viewIndex() {
     }
   });
   return best;
-}
-
-/** The nearest ancestor that scrolls vertically and can still move in the direction of deltaY. */
-function scrollsInside(target: EventTarget | null, deltaY: number) {
-  let el = target instanceof Element ? target : null;
-  while (el && el !== document.body && el !== document.documentElement) {
-    const style = getComputedStyle(el);
-    if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1) {
-      if (deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-    }
-    el = el.parentElement;
-  }
-  return false;
 }
 
 /** True when the element (or an ancestor) scrolls vertically on its own. */
@@ -690,27 +667,12 @@ export function useDesktopSections(enabled = true) {
 
     // ---- keys ----
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (modalOpen() || target?.closest(EDITABLE) || target?.closest(MODAL)) return;
-      let handled = false;
-      if (event.key === 'Home') handled = goToSection(0, 'key');
-      else if (event.key === 'End') handled = goToSection(NAV_LIST.length - 1, 'key');
-      else {
-        let dir = KEY_STEPS[event.key];
-        if (!dir && event.key === ' ') {
-          // A key pressed on a focused control belongs to the control. Space activates a button; on a link it does
-          // nothing, as on the original (its default, scrolling the page, would move the deck).
-          if (target?.closest('a[href]')) {
-            event.preventDefault();
-            return;
-          }
-          if (target?.closest(ACTIVATABLE)) return;
-          dir = event.shiftKey ? -1 : 1;
-        }
-        if (!dir) return;
-        handled = stepSection(dir, 'key');
-      }
+      const action = sectionKey(event);
+      if (!action) return;
+      const handled =
+        typeof action === 'number'
+          ? stepSection(action, 'key')
+          : goToSection(action === 'Home' ? 0 : NAV_LIST.length - 1, 'key');
       if (handled) event.preventDefault();
     };
 

@@ -13,7 +13,7 @@ export const WIDTH_CLASS_QUERY = {
   large: '(min-width: 1200px)',
 } as const;
 
-const COMPACT_HEIGHT_MAX = 479.98;
+export const COMPACT_HEIGHT_MAX = 479.98;
 export const COMPACT_HEIGHT_QUERY = `(max-height: ${COMPACT_HEIGHT_MAX}px)`;
 
 /**

@@ -1,10 +1,12 @@
+import { heroTimedOutAtom } from '@/atoms/loading';
+import { jotaiStore } from '@/atoms/store';
 import { isReducedMotion } from '@/motion/preference';
 
 /**
  * The hero intro, as on the original site (the owner's answer 7A: "keep your full-screen loader and intro"). Every value
  * is the original's own (its DragonModel, MobileDragonModel, CenterLogo and ProgressLoader); they are not motion tokens,
- * because the intro is his and stays his whatever the tokens become. It plays on every visit; only a visitor whose
- * system asks for reduced motion gets the settled hero (the skip below).
+ * because the intro is his and stays his whatever the tokens become. Reduced motion and a scene that arrives after
+ * the loader timed out use the settled hero (the skip below).
  *
  * Sequence after the hero's assets are in: the loader's bar fills to the end (loaderFillSeconds, linear), the loader
  * fades out (loaderFadeSeconds), and only then does the intro start: the wordmark fades in (wordmarkFadeSeconds), and
@@ -47,9 +49,9 @@ export function markIntro(name: 'intro_fly_in_end' | 'intro_ui_shown') {
   }
 }
 
-/** True for a visitor whose system asks for reduced motion: no fly-in, the settled hero. Every other visit plays it. */
+/** A late scene replaces the visible still at rest. Flying in again would leave the hero empty during the swap. */
 export function shouldSkipIntro(): boolean {
-  return isReducedMotion();
+  return isReducedMotion() || jotaiStore.get(heroTimedOutAtom);
 }
 
 /**

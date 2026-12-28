@@ -9,7 +9,9 @@ import { PHONE, TILT } from '@/motion/original';
 import { announceEntrance, HANDOVER_TARGETS, leftInnerPage } from '@/motion/phoneHandover';
 import { isReducedMotion } from '@/motion/preference';
 import { activeAnimAtom, imageIdxAtom } from '@/atoms/portfolio';
+import { jotaiStore } from '@/atoms/store';
 import Toast from '@/components/common/Toast';
+import { HERO_POSTER_STAGE_ID, heroPosterScrubbedAtom } from '@/components/gl/heroPosterStage';
 import ParticleGL from '@/components/gl/particle/ParticleGL';
 import { NAV_LIST } from '@/components/nav/nav';
 import Contact from '@/components/portfolio/Contact';
@@ -117,7 +119,15 @@ function DesktopPortfolio() {
         },
       },
     });
-    tl.to('#vision-canvas', { zIndex: -1, opacity: 0, duration: beats(2) });
+    // The hero leaves over the first two beats. Without WebGL there is no canvas: the hero is the poster's stage
+    // (HeroPoster.tsx), which leaves over the same stretch of the scroll, so the titles keep their lead-in.
+    const canvas = document.getElementById('vision-canvas');
+    const poster = canvas ? null : document.getElementById(HERO_POSTER_STAGE_ID);
+    if (canvas) tl.to(canvas, { zIndex: -1, opacity: 0, duration: beats(2) });
+    else if (poster) tl.fromTo(poster, { opacity: 1 }, { opacity: 0, duration: beats(2) });
+    else tl.to({}, { duration: beats(2) });
+    // The poster hands its fade to this timeline only while the timeline holds it (HeroPoster.tsx).
+    if (poster) jotaiStore.set(heroPosterScrubbedAtom, true);
     // As the original: each line rises its own height (the fund a third, the contact a half), tilting in from 45 and 15
     // degrees.
     tl.fromTo(
@@ -149,6 +159,9 @@ function DesktopPortfolio() {
     // rest pose sits inside the pin rather than on its last pixel.
     tl.addLabel('rest');
     tl.to({}, { duration: beats(0.25) });
+    return () => {
+      if (poster) jotaiStore.set(heroPosterScrubbedAtom, false);
+    };
   }, []);
 
   const portfolioItems = useMemo(() => {

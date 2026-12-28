@@ -15,7 +15,7 @@ export type PhoneStep = { up: boolean; source: SectionSource };
  *   when it began.
  */
 export function waitsItsTurn(asked: PhoneStep, last: PhoneStep | null, moving: boolean) {
-  if (moving || asked.source === 'swipe') return true;
+  if (moving || asked.source === 'swipe' || asked.source === 'key' || asked.source === 'wheel') return true;
   return asked.source === 'arrow' && last?.source === 'arrow' && last.up === asked.up;
 }
 

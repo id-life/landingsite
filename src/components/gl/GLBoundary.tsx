@@ -6,22 +6,25 @@ import { type RootState, useThree } from '@react-three/fiber';
 import { probeWebGL, reportExperienceError, watchWebGLContext } from '@/lib/analytics/experience';
 import { reportError } from '@/lib/report';
 import { gpuReportTags } from '@/motion/gpuTier';
-import { markHeroSceneFailed, setContextLost } from '@/hooks/useExperienceMode';
+import { markCanvasFailed, setContextLost } from '@/hooks/useExperienceMode';
 
 /**
- * Error boundary of every WebGL canvas (DATA-06, ENG-02). A canvas that throws renders nothing: the hero poster
- * (HeroPoster, driven by the experience mode) stands in for the hero, and the rest of the page keeps working. The
- * error goes to Sentry (area=webgl, canvas) and to GA4 as experience_error webgl_render. It also runs the one-time
- * WebGL capability probe, which reports webgl_unavailable.
+ * Error boundary of every WebGL canvas (DATA-06, ENG-02). A canvas that throws renders nothing. When it is the
+ * experience's own canvas, every section's 3D went with it (the hero, Connect's jellyfish), so the experience turns
+ * static: the poster and the models' stand-ins take over, as on a browser without WebGL. The Twin supplies its own
+ * fallback from the desktop deck so its renderer can fail independently. The error goes to Sentry (area=webgl, canvas)
+ * and to GA4 as experience_error webgl_render. It also runs the one-time WebGL capability probe, which reports
+ * webgl_unavailable.
  */
-export default function GLBoundary({ canvas, children }: PropsWithChildren<{ canvas: string }>) {
+export default function GLBoundary({ canvas, onError, children }: PropsWithChildren<{ canvas: string; onError?: () => void }>) {
   useEffect(() => void probeWebGL(), []);
   return (
     <ErrorBoundary
       fallback={null}
       onError={(error) => {
         reportExperienceError('webgl_render', canvas, error);
-        if (canvas === 'vision') markHeroSceneFailed();
+        if (canvas === 'vision') markCanvasFailed();
+        onError?.();
       }}
     >
       {children}
