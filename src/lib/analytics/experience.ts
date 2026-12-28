@@ -1,6 +1,7 @@
 import { reportError } from '@/lib/report';
-import { HERO_MODEL_URL } from '@/components/gl/heroAssetUrls';
-import type { EXPERIENCE_ERROR_KINDS } from './events';
+import { HERO_MODEL_URL, HERO_SVG_URLS } from '@/components/gl/heroAssetUrls';
+import { type AssetFailureNote, classifyAssetFailure, errorClass } from './asset-failure';
+import type { EventParams, EXPERIENCE_ERROR_KINDS } from './events';
 import { advanceStage } from './stage';
 import { track } from './track';
 import { PHONE_TREE_QUERY } from '@/styles/device-classes';
@@ -84,6 +85,48 @@ function heroCacheState(): 'warm' | 'cold' | 'unknown' {
   }
 }
 
+/**
+ * Whether the page has its styles. A visit whose stylesheet failed draws an unstyled page whatever the 3D does, and a
+ * client that asks for the page's scripts but none of its other files shows the same: this is recorded, never used to
+ * drop a visit. css_applied reads the mark the main stylesheet sets on the root (globals.css: --idl-css); the counts
+ * say how many of the site's linked stylesheets have ended their request and how many of those arrived with rules (a
+ * failed or blocked request leaves no sheet or one that refuses its rules, an empty answer a sheet without rules; one
+ * still on its way is not counted).
+ */
+function stylesheetState(): { css_applied?: number; css_sheets?: number; css_loaded?: number } {
+  try {
+    const applied = getComputedStyle(document.documentElement).getPropertyValue('--idl-css').trim() === '1';
+    const ended = new Set(performance.getEntriesByType('resource').map((entry) => entry.name));
+    let sheets = 0;
+    let loaded = 0;
+    for (const link of Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"]'))) {
+      // Only the site's own stylesheets (all of them are): another origin's rules cannot be read, so whether it
+      // arrived whole cannot be said either way.
+      if (new URL(link.href, location.href).origin !== location.origin) continue;
+      let rules = 0;
+      try {
+        rules = link.sheet ? link.sheet.cssRules.length : 0;
+      } catch {
+        // A sheet that refuses its rules: Chrome answers so for one whose request was blocked or failed. Not loaded.
+        // (Taken as "there, only unreadable", every blocked stylesheet counted as loaded.)
+        rules = 0;
+      }
+      if (rules > 0) loaded += 1;
+      if (rules > 0 || link.sheet || ended.has(link.href)) sheets += 1;
+    }
+    return { css_applied: applied ? 1 : 0, css_sheets: sheets, css_loaded: loaded };
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The document is marked as having no WebGL: by the head's probe, or later because the experience's canvas could not
+ * be created (markCanvasFailed). The page then ran without any 3D, whatever the GPU, so its tier is 'none'.
+ */
+const markedWithoutWebGL = () =>
+  typeof document !== 'undefined' && document.documentElement?.getAttribute?.('data-webgl') === '0';
+
 let readyAt: number | null = null;
 
 export function reportExperienceReady({ failOpen, mountedAt }: { failOpen: boolean; mountedAt: number }) {
@@ -99,7 +142,8 @@ export function reportExperienceReady({ failOpen, mountedAt }: { failOpen: boole
       layout: window.matchMedia(PHONE_TREE_QUERY).matches ? 'mobile' : 'desktop',
       cache_state: heroCacheState(),
       fail_open: failOpen ? 1 : 0,
-      gpu_tier: probeWebGL() ? detectGpuTier() : 'none',
+      gpu_tier: probeWebGL() && !markedWithoutWebGL() ? detectGpuTier() : 'none',
+      ...stylesheetState(),
     },
     { once: 'experience_ready' },
   );
@@ -148,34 +192,116 @@ export function reportExperienceError(kind: Kind, detail?: string, error?: unkno
 }
 
 const failedAssets = new Set<string>();
-export function reportAssetFailed(url: string) {
+
+// An unknown cache state can mean no timing, an unreadable response or an empty file.
+// Keep zeros distinct from missing data. Read only the hero's existing timings, never retry here.
+function heroFailureTimings() {
+  try {
+    const entries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+    const models = entries.filter((e) => e.name.endsWith(HERO_MODEL_URL));
+    const last = models.at(-1);
+    const initiator = last?.initiatorType;
+    return {
+      model_timing_count: models.length,
+      model_duration_ms: last?.duration,
+      model_initiator: initiator === 'link' || initiator === 'fetch' ? initiator : undefined,
+      model_http_status: last?.responseStatus,
+      model_decoded_bytes: last?.decodedBodySize,
+      model_transfer_bytes: last?.transferSize,
+      hero_svg_loaded: HERO_SVG_URLS.filter((url) => entries.some((e) => e.name.endsWith(url) && e.decodedBodySize > 0)).length,
+    } satisfies Partial<EventParams<'experience_error'>>;
+  } catch {
+    return {};
+  }
+}
+
+// CSP violations are dispatched as tasks. In particular on a client navigation there may have been no preload
+// to tell us about the block before fetch rejects. Only the diagnostic waits, never the loader or its fallback.
+function sendHeroFailure(url: string, payload: EventParams<'experience_error'>) {
+  const runtime = typeof window !== 'undefined' ? window.__idl : undefined;
+  const ambiguous =
+    payload.loader_stage === 'fetch' &&
+    !payload.loader_http_status &&
+    !payload.model_http_status &&
+    (payload.failure_class === 'network_error' || payload.failure_class === 'unknown');
+  const send = () => {
+    if (ambiguous && runtime?.heroCsp) payload.failure_class = 'csp_blocked';
+    track('experience_error', payload, { once: `asset_failed:${url}` });
+  };
+  if (!ambiguous || !runtime || runtime.heroCsp || document.visibilityState !== 'visible') return send();
+  const flush = () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', flush);
+    window.removeEventListener('pagehide', flush);
+    send();
+  };
+  const timer = setTimeout(flush, 50);
+  document.addEventListener('visibilitychange', flush);
+  window.addEventListener('pagehide', flush);
+}
+
+/**
+ * A file of the experience failed to load (once per file). For the hero model the report says why, as far as it can be
+ * known: `note` is what the model's own loader saw (heroAssets.ts: the error, the status, the bytes it was handed), and
+ * the browser's resource timing and the page's stylesheets are read beside it. No text of the error is sent.
+ */
+export function reportAssetFailed(url: string, note?: AssetFailureNote | null) {
   if (!url || failedAssets.has(url)) return;
   failedAssets.add(url);
   const file = url.split('?')[0].split('/').pop() || url;
-  track('experience_error', { kind: 'asset_failed', detail: file }, { once: `asset_failed:${url}` });
+  if (!url.split('?')[0].endsWith(HERO_MODEL_URL)) {
+    track('experience_error', { kind: 'asset_failed', detail: file }, { once: `asset_failed:${url}` });
+    return;
+  }
+  const timings = heroFailureTimings();
+  const online = note?.stage === 'fetch' && typeof navigator !== 'undefined' ? navigator.onLine : undefined;
+  sendHeroFailure(url, {
+    kind: 'asset_failed',
+    detail: file,
+    ...timings,
+    browser_online: typeof online === 'boolean' ? Number(online) : undefined,
+    failure_class: classifyAssetFailure(note, timings.model_http_status),
+    loader_stage: note?.stage,
+    loader_http_status: note?.status,
+    error_name: errorClass(note?.name),
+    model_received_bytes: note?.received,
+    model_declared_bytes: note?.declared,
+    ...stylesheetState(),
+  });
 }
 
+/** The detail of webgl_unavailable on a browser that has WebGL 1 but not the WebGL 2 the experience draws with. */
+const WEBGL1_ONLY = 'webgl1_only';
+
 let probed: boolean | null = null;
-/** Whether this browser can create a WebGL context; a failure is reported once (webgl_unavailable). */
+/**
+ * Whether this browser can create the WebGL 2 context the experience draws with (three.js has no WebGL 1 renderer any
+ * more); a failure is reported once (webgl_unavailable, with the detail webgl1_only where WebGL 1 alone is there).
+ */
 export function probeWebGL() {
   if (probed !== null || typeof document === 'undefined') return probed ?? true;
   // HeroPreloads probed while the HTML was parsed (a client-side navigation skips that script).
-  const early = (window as Window & { __idlWebGL?: boolean }).__idlWebGL;
-  if (typeof early === 'boolean') {
-    probed = early;
-    if (!probed) reportExperienceError('webgl_unavailable');
+  const head = window as Window & { __idlWebGL?: boolean; __idlWebGL1?: boolean };
+  if (typeof head.__idlWebGL === 'boolean') {
+    probed = head.__idlWebGL;
+    if (!probed) reportExperienceError('webgl_unavailable', head.__idlWebGL1 ? WEBGL1_ONLY : undefined);
     return probed;
   }
+  let olderOnly = false;
   try {
-    const canvas = document.createElement('canvas');
-    const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null;
+    // Give each probe context back at once: browsers cap live WebGL contexts and the site needs its own.
+    const gl = document.createElement('canvas').getContext('webgl2');
     probed = Boolean(gl);
-    // Give the probe context back at once: browsers cap live WebGL contexts and the site needs its own.
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    if (!probed) {
+      const older = document.createElement('canvas').getContext('webgl');
+      olderOnly = Boolean(older);
+      older?.getExtension('WEBGL_lose_context')?.loseContext();
+    }
   } catch {
     probed = false;
   }
-  if (!probed) reportExperienceError('webgl_unavailable');
+  if (!probed) reportExperienceError('webgl_unavailable', olderOnly ? WEBGL1_ONLY : undefined);
   return probed;
 }
 

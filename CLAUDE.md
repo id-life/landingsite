@@ -228,9 +228,36 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **Fail safe (ENG-02).** `HeroPreloads` runs an inline WebGL probe while the HTML is parsed (`window.__idlWebGL`,
   `__idlGpu`) and preloads the hero model only when WebGL works. `useExperienceMode` (`full` | `static` | `poster`):
   without WebGL no canvas, loader or model mounts (`StaticReveal`); a lost hero context or a failed hero scene shows the
-  poster. `HeroPoster` (server-rendered by `HomeEntry`) is the DOM wordmark: first paint, the no-WebGL hero, the
-  stand-in during context loss. Each model sits in its own `ModelBoundary`; the UI is revealed from `OuterLoader`, never
+  poster, and so does a loader that gave up after 15 s before the hero drew (`heroTimedOutAtom`: the hero goes on
+  loading behind the poster and takes its place at rest, without the fly-in). A hero file that fails is seen from the
+  first request on (`heroLoadingManager.onError` in `heroAssets.ts`, the phone's wordmark SVGs included, which load
+  through `usePhoneSvg`). `HeroPoster` (server-rendered by `HomeEntry`) is the DOM wordmark: first paint, the no-WebGL
+  hero, the stand-in during context loss. A stand-in's moving layer sits in its own boundary and can only take itself
+  away: the still comes back (`onReadyChange`); a Twin whose renderer fails shows the avatar's picture. Each model sits in its own `ModelBoundary`; the UI is revealed from `OuterLoader`, never
   from a model. Canvases use `onCanvasCreated(name)` from `GLBoundary.tsx`.
+  **Without WebGL the site is still the whole design**, each 3D model replaced by pictures of itself: the glass dragon
+  over the poster's wordmark and Connect's jellyfish are photographs of the real scenes, taken frame by frame through
+  the model's own motion (`scripts/build-static-art.mjs` steps the scene's clock and writes `public/imgs/static/*.webp`
+  with `src/components/gl/static-art.json`, the stills, and `static-art-frames.json`, the frames; run it again after a
+  change to either scene), and the Twin's avatar is the phone deck's still (`TwinStage` in `DesktopParts.tsx`). The
+  still is drawn first; then the frames play on a 2D canvas (`FramePlayer.tsx`: the dragon's swing as the sine of the
+  time, the jellyfish's swim over its animation's length), under the rules of every loop (MOT-02, MOT-03). The
+  motion is the section's own, not a copy: on the laptop deck the poster's stage (`heroPosterStage.ts`) is faded by
+  Portfolio's scrubbed timeline where that timeline fades the canvas, and Connect's stand-in (`StaticConnect.tsx`, a
+  chunk only such a browser requests) builds the same timeline under the same id from the same pieces as `ConnectGL`
+  (`src/hooks/connectGL/connectDom.ts`, `phoneConnectTurn.ts`), with the jellyfish where the camera's flight is. Keep a
+  section's page motion in such a shared module, so the two cannot drift, and never let a stand-in's file or code be
+  requested by a visitor whose 3D works: the dragon's still is a CSS background named by a custom property
+  (`globals.css`, `data-art`), its swing a chunk asked for once the poster is drawn, the other pictures are
+  `SectionImage`s (`test/static-art.test.mjs`, `test/connect-fallback.test.mjs`).
+  The mode is 'static' where the WebGL 2 probe fails (WebGL 1 alone does not run three.js) and when the experience's own
+  canvas cannot be created (`markCanvasFailed`); a Twin whose avatar model fails shows the still too
+  (`twinAvatarFailedAtom`). The loader gives the scroll back whichever way it leaves.
+  The poster is the h1 of the document opened at /, for that document's whole life; its pictures never remount.
+  A failed hero model reports why (`failure_class` on `experience_error`, from what the model's loader itself saw:
+  `heroModelFailureNote()` in `heroAssets.ts`, `src/lib/analytics/asset-failure.ts`; never the error's text, which can
+  quote an address or the answer's body), and `experience_ready` says whether the page had its styles (`css_applied`,
+  the stylesheet's own mark `--idl-css`). These describe a visit; they are never a reason to leave one out of the count.
 - **Rendering (MOT-03).** Every `<Canvas>` has `frameloop="never"` and a `FrameDriver`: it renders from the GSAP ticker
   and only while the canvas can be seen (hide a canvas with opacity 0 or visibility hidden and it stops drawing in the
   same frame). `src/motion/runtime.ts` pauses everything (ticker, particle sketches, held animation frames) after 60 s
@@ -285,8 +312,8 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
 - **GSAP stays in the experience.** Plugins are registered in `src/utils/gsap-plugins.ts`, imported by the experience's
   entry points (HomeEntry, ClientNav, HashRouter), not by the root providers. Two plugins with one user each are
   registered by that user instead, so they load with the 3D canvas rather than in the experience pages' first-load
-  JavaScript: SplitText (`ConnectGL.tsx`) and MotionPathPlugin (Connect's camera path,
-  `useConnectCrossAnimations.ts`). Shared dialogs pause the smoother through `src/utils/smoother.ts`; never import
+  JavaScript: SplitText (the phone deck's turn into Chinese, `phoneConnectTurn.ts`) and MotionPathPlugin (Connect's
+  camera path, `useConnectCrossAnimations.ts`). Shared dialogs pause the smoother through `src/utils/smoother.ts`; never import
   `gsap/*` plugins from code that content pages load.
 
 ## Design tokens and type (VIS-02, VIS-07)

@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The stylesheet's own mark: the page's health report reads it to say whether the page has its styles
+   (css_applied, src/lib/analytics/experience.ts). Nothing draws from it. */
+:root {
+  --idl-css: 1;
+}
+
 /* Focus: no ring for mouse and touch, a visible ring for keyboard users (WCAG 2.4.7). */
 :focus:not(:focus-visible) {
   outline: none;
@@ -20,12 +26,48 @@ html[data-webgl='0'] #server-loader {
   display: none;
 }
 
-html[data-webgl='0'] #hero-poster {
+html[data-webgl='0'] #hero-poster[data-hero-route] {
   visibility: visible;
   opacity: 1;
 }
 html[data-webgl='0'] header[data-experience-header] {
   opacity: 1;
+}
+
+/* The glass dragon over the poster's wordmark (HeroPoster.tsx): a box fitted to the poster's layer exactly as the
+   wordmark's own drawing is (its composition's aspect, "meet"), holding the photograph at its place in the composition.
+   The file is named by a custom property and becomes a background only where the poster is drawn: before the page's
+   scripts run where the probe found no WebGL, afterwards once the poster has been shown (data-art). A visitor whose 3D
+   hero works never requests it. The box is sized in container units of the stage; a browser without them draws the
+   wordmark alone. */
+#hero-poster-stage {
+  container-type: size;
+}
+.hero-art {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, calc(100cqh * var(--hero-art-aspect)));
+  height: min(100cqh, calc(100cqw / var(--hero-art-aspect)));
+}
+.hero-art > span {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+/* Each deck's picture only in that deck's windows: the other deck's box is not displayed, but a browser may still
+   fetch the background of an element that is not (Chrome did, without JavaScript). */
+@media screen(notMobile) {
+  html[data-webgl='0'] #hero-poster[data-hero-route] .hero-art-desktop > span,
+  #hero-poster[data-art] .hero-art-desktop > span {
+    background-image: var(--hero-art-src);
+  }
+}
+@media screen(mobile) {
+  html[data-webgl='0'] #hero-poster[data-hero-route] .hero-art-phone > span,
+  #hero-poster[data-art] .hero-art-phone > span {
+    background-image: var(--hero-art-src);
+  }
 }
 
 .skip-link {

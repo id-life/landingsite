@@ -85,7 +85,8 @@ export function showTwinOpening(deck: TwinDeck) {
   showTwinDemo(deck, true);
   if (deck === 'desktop') {
     gsap.to(items, { left: twinOffstage(), ...TWIN.titlesReset });
-    gsap.to('#switch-skin', { bottom: skinRestBottom(), overwrite: 'auto' });
+    const skin = document.getElementById('switch-skin');
+    if (skin) gsap.to(skin, { bottom: skinRestBottom(), overwrite: 'auto' });
     return;
   }
   gsap.to(items, { left: u(-80), ...TWIN.titlesReset });

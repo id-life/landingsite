@@ -6,9 +6,13 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 const steps = [];
+const jump = vi.hoisted(() => vi.fn());
+vi.mock('@/motion/sectionController', () => ({ goToSection: jump }));
 vi.mock('react', () => ({ useEffect: (effect) => effect(), useRef: (current) => ({ current }) }));
 vi.mock('jotai', () => ({ useAtomValue: (atom) => atom.value }));
 vi.mock('@/atoms', () => ({
+  globalLoadedAtom: { value: true },
+  jotaiStore: { get: (atom) => atom.value },
   mobileNavOpenAtom: { value: false },
   mobileCurrentPageAtom: { value: { id: 'insights_page' } },
 }));
@@ -38,6 +42,7 @@ const body = new FakeElement();
 
 beforeEach(async () => {
   steps.length = 0;
+  jump.mockClear();
   handlers = {};
   modal = null;
   globalThis.Element = FakeElement;
@@ -56,6 +61,82 @@ beforeEach(async () => {
   vi.resetModules();
   const { useMobileSwipe } = await import('@/hooks/anim/useMobileSwipe');
   useMobileSwipe(true);
+});
+
+describe('wheel and keys in a narrow desktop window', () => {
+  const event = (options = {}) => ({
+    target: new FakeElement([], body),
+    deltaY: 120,
+    deltaMode: 0,
+    deltaX: 0,
+    timeStamp: 0,
+    preventDefault: vi.fn(),
+    ...options,
+  });
+
+  test('one gesture includes momentum and a stray reverse tick, a deliberate turn steps back', () => {
+    for (const [i, deltaY] of [3, 9, 48, 23, 13, -1, 12, 5, 2, 1].entries()) {
+      handlers.wheel(event({ deltaY, timeStamp: i * 40 }));
+    }
+    expect(steps).toEqual([['down', 'wheel']]);
+    handlers.wheel(event({ deltaY: -6, timeStamp: 380 }));
+    handlers.wheel(event({ deltaY: -6, timeStamp: 400 }));
+    handlers.wheel(event({ deltaY: 1, deltaMode: 1, timeStamp: 660 }));
+    expect(steps).toEqual([
+      ['down', 'wheel'],
+      ['up', 'wheel'],
+      ['down', 'wheel'],
+    ]);
+  });
+
+  test('a column keeps the gesture that reaches its edge, including the tail', () => {
+    const target = Object.assign(new FakeElement([], body), { scrollHeight: 300, clientHeight: 260 });
+    globalThis.getComputedStyle = () => ({ overflowY: 'auto' });
+    const first = event({ target });
+    handlers.wheel(first);
+    expect(first.preventDefault).not.toHaveBeenCalled();
+    handlers.keydown(event({ target, key: 'PageDown' }));
+    target.scrollTop = 40;
+    handlers.wheel(event({ target, timeStamp: 80 }));
+    expect(steps).toEqual([]);
+    handlers.wheel(event({ target, timeStamp: 400 }));
+    expect(steps).toEqual([['down', 'wheel']]);
+  });
+
+  test('no zoom, lateral scroll, typing, modal or menu event moves the page', () => {
+    handlers.wheel(event({ ctrlKey: true }));
+    handlers.wheel(event({ deltaX: 140, timeStamp: 300 }));
+    handlers.wheel(event({ target: new FakeElement(['input']), timeStamp: 600 }));
+    handlers.keydown(event({ key: 'ArrowUp', target: new FakeElement(['textarea']) }));
+    handlers.keydown(event({ key: ' ', target: new FakeElement(['button']) }));
+    handlers.keydown(event({ key: 'ArrowDown', repeat: true }));
+    modal = new FakeElement();
+    handlers.wheel(event({ timeStamp: 900 }));
+    handlers.keydown(event({ key: 'PageDown' }));
+    modal = null;
+    document.documentElement.dataset = { menuOpen: 'true' };
+    handlers.wheel(event({ timeStamp: 1200 }));
+    handlers.keydown(event({ key: 'End' }));
+    expect(steps).toEqual([]);
+    expect(jump).not.toHaveBeenCalled();
+  });
+
+  test('vertical keys use the inner pager and Home/End use the section controller', () => {
+    handlers.keydown(event({ key: 'ArrowDown' }));
+    handlers.keydown(event({ key: 'PageUp' }));
+    handlers.keydown(event({ key: ' ', shiftKey: true }));
+    expect(steps).toEqual([
+      ['down', 'key'],
+      ['up', 'key'],
+      ['up', 'key'],
+    ]);
+    handlers.keydown(event({ key: 'Home' }));
+    handlers.keydown(event({ key: 'End' }));
+    expect(jump.mock.calls).toEqual([
+      [0, 'key'],
+      [6, 'key'],
+    ]);
+  });
 });
 
 /** A one-finger swipe from y0 to y1 at x = 195 that starts on `target`. */

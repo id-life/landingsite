@@ -7,6 +7,9 @@ const up = (source) => ({ up: true, source });
 const down = (source) => ({ up: false, source });
 
 describe('a phone step asked for before the last one has played out', () => {
+  test.each(['wheel', 'key'])('a new %s gesture waits for a page turn, even when it reverses', (source) => {
+    expect(waitsItsTurn(up(source), down(source), false)).toBe(true);
+  });
   test('a swipe waits whichever way it goes: the same way, or straight back', () => {
     expect(waitsItsTurn(down('swipe'), down('swipe'), false)).toBe(true);
     expect(waitsItsTurn(up('swipe'), down('swipe'), false)).toBe(true);

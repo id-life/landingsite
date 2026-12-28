@@ -106,8 +106,7 @@ export default function Home({ deck }: { deck: Deck }) {
     if (desktop || !arrived || !screenCanShowDesktopTree(window.screen.width, window.screen.height)) return;
     return whenIdleAfterLoad(() => void loadDesktopParts().catch(() => {}));
   }, [arrived, desktop]);
-  // Each deck's driver for the section controller and its inputs (MOT-01): on the desktop deck wheel, keys and touch
-  // step one section; on the phone the arrows and vertical swipes do.
+  // Both decks accept wheel and keys. Phone-sized windows step through the same inner pages as taps and swipes.
   useDesktopSections(desktop);
   usePhoneSectionDriver(!desktop);
   useMobileSwipe(!desktop);
@@ -186,8 +185,9 @@ function DeckTree({ deck, webgl }: { deck: Deck; webgl: boolean }) {
       {desktop && <ScrollSmootherRoot />}
       <MotionRuntime />
       {webgl ? <OuterLoader /> : <StaticReveal />}
-      {/* The Digital Twin's 3D stage (canvas + controls), mounted once outside the scrolled content (RWD-02). */}
-      {desktop && webgl && (
+      {/* The Digital Twin's stage, mounted once outside the scrolled content (RWD-02): the 3D canvas and its controls,
+          or without WebGL the avatar's picture and the demo link (DesktopParts.tsx). Twin's timeline reveals either. */}
+      {desktop && (
         <TwinStageFrame>
           <TwinStagePart />
         </TwinStageFrame>

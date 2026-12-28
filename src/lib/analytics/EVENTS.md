@@ -276,7 +276,10 @@ The hero is ready and the 3D experience loader starts to leave, or fails open (o
 | `layout` | `desktop` \| `mobile` | yes | Tree that was shown |
 | `cache_state` | `warm` \| `cold` \| `unknown` | yes | Hero model came from the HTTP cache (warm) or the network |
 | `fail_open` | number | yes | The loader gave up waiting (15 s of visible time, an asset error or a scene that cannot show) and revealed the UI (1 = yes, 0 = no) |
-| `gpu_tier` | `low` \| `mid` \| `high` \| `none` | no | GPU quality tier the 3D ran at (MOT-06); none: no WebGL |
+| `gpu_tier` | `low` \| `mid` \| `high` \| `none` | no | GPU quality tier the 3D ran at (MOT-06); none: no WebGL 2, or the canvas could not be created |
+| `css_applied` | number | no | The page has its styles: the mark the main stylesheet sets is in effect (1 = yes, 0 = no) |
+| `css_sheets` | number | no | Stylesheets the document links to whose request has ended (one still on its way is not counted) |
+| `css_loaded` | number | no | Of css_sheets, those that arrived with rules; fewer means a stylesheet failed or came back empty |
 
 ### `loader_exit`
 
@@ -298,7 +301,24 @@ A 3D failure, once per kind per document (asset_failed once per file)
 | parameter | type | required | meaning |
 |---|---|---|---|
 | `kind` | `webgl_unavailable` \| `webgl_context_lost` \| `webgl_context_restored` \| `webgl_render` \| `asset_failed` \| `loader_timeout` | yes | What failed |
-| `detail` | string | no | Canvas name or file name |
+| `detail` | string | no | Canvas name or file name; webgl1_only on webgl_unavailable where the browser has WebGL 1 but not the WebGL 2 the experience needs |
+| `model_timing_count` | number | no | Hero model failure only: resource timing entries available at failure |
+| `model_duration_ms` | number (ms) | no | Duration of the last model timing entry. Zero or a missing entry cannot prove a block |
+| `model_initiator` | `link` \| `fetch` | no | Last model timing entry came from a preload (link) or a fetch |
+| `browser_online` | number | no | Browser network hint at model fetch failure (0 = offline, 1 = online). Not proof of reachability |
+| `model_http_status` | number | no | Last hero response status (0 if unavailable to the browser) |
+| `model_decoded_bytes` | number (bytes) | no | Last hero body size after HTTP decompression, before 3D parsing |
+| `model_transfer_bytes` | number (bytes) | no | Last hero transfer size including headers, as reported by the browser |
+| `hero_svg_loaded` | number | no | Hero wordmark SVGs with nonempty timing entries at model failure (0 to 2) |
+| `failure_class` | `http_error` \| `network_error` \| `csp_blocked` \| `partial_response` \| `empty_body` \| `incomplete` \| `parse_error` \| `unknown` | no | Hero model failure only: csp_blocked requires an enforced policy on the exact model URL. network_error includes possible client blocks. partial_response means HTTP 206. incomplete means fewer bytes than the model header declares |
+| `loader_stage` | `fetch` \| `parse` | no | Hero model failure only: the loader had no body yet (fetch) or was handed one (parse) |
+| `loader_http_status` | number | no | Hero model failure only: the status carried by the loader's own error, when it carries one |
+| `error_name` | string | no | Hero model failure only: class name of the error the loader threw (never its message) |
+| `model_received_bytes` | number (bytes) | no | Hero model failure only: bytes handed to the parser |
+| `model_declared_bytes` | number (bytes) | no | Hero model failure only: length the file's own header declares (binary glTF) |
+| `css_applied` | number | no | Hero model failure only: the page has its styles, as on experience_ready (1 = yes, 0 = no) |
+| `css_sheets` | number | no | Hero model failure only: stylesheets whose request has ended, as on experience_ready |
+| `css_loaded` | number | no | Hero model failure only: of css_sheets, those that arrived with rules |
 
 ### `layout_change`
 

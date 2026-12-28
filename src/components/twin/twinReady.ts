@@ -42,7 +42,21 @@ export function onFirstInput(target: EventTarget, run: () => void): () => void {
 export const TWIN_COVER_LIMIT_MS = 1100;
 
 let drawn = false;
+let failed = false;
 const waiters = new Set<() => void>();
+
+/**
+ * The avatar's model or renderer failed. The stage shows its picture instead (DesktopParts.tsx).
+ * Release the cover and the loader immediately without recording a drawn 3D frame.
+ */
+export function setTwinAvatarFailed() {
+  failed = true;
+  for (const wake of [...waiters]) wake();
+}
+
+export function isTwinAvatarFailed() {
+  return failed;
+}
 
 /** Set by the Twin's canvas: true once a frame with the avatar has been drawn, false when the canvas is released. */
 export function setTwinAvatarDrawn(value: boolean) {
@@ -58,11 +72,13 @@ export function isTwinAvatarDrawn() {
 /** Resolves 'drawn' once the avatar has been drawn (at once if it has), or 'timeout' after limitMs (Infinity: never). */
 export function whenTwinAvatarDrawn(limitMs: number): Promise<'drawn' | 'timeout'> {
   if (drawn) return Promise.resolve('drawn');
+  // A model that failed is not waited for.
+  if (failed) return Promise.resolve('timeout');
   return new Promise((resolve) => {
     const wake = () => {
       waiters.delete(wake);
       clearTimeout(timer);
-      resolve('drawn');
+      resolve(drawn ? 'drawn' : 'timeout');
     };
     // Infinity: no limit (setTimeout would read it as 0).
     const timer = Number.isFinite(limitMs)

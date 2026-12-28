@@ -2,12 +2,13 @@
 // load_abandon beacon stays off there; automated browsers send automation_visit instead of load_abandon.
 import { describe, expect, test, vi } from 'vitest';
 import { analyticsHeadScript } from '@/lib/analytics/head-script';
+import { HERO_MODEL_URL } from '@/components/gl/heroAssetUrls';
 
 function run(pathname, { visibility = 'visible', before, nav = {} } = {}) {
   const listeners = {};
   const docListeners = {};
   const w = {
-    location: { pathname, href: `https://example.invalid${pathname}` },
+    location: { pathname, origin: 'https://example.invalid', href: `https://example.invalid${pathname}` },
     addEventListener: (type, fn) => (listeners[type] = fn),
     sessionStorage: { getItem: () => 'SG', setItem: () => {} },
   };
@@ -34,13 +35,35 @@ function run(pathname, { visibility = 'visible', before, nav = {} } = {}) {
       }
     },
   );
-  before?.({ d, w, fire: (type) => docListeners[type]?.() });
+  before?.({ d, w, fire: (type, event) => docListeners[type]?.(event) });
   listeners.pagehide?.();
   const payloads = n.sendBeacon.mock.calls.map(([, blob]) => JSON.parse(blob.p[0]));
   return { idl: w.__idl, beacons: n.sendBeacon.mock.calls.length, payloads };
 }
 
 describe('analytics head script', () => {
+  test.each([
+    ['the enforced model block', {}, true],
+    ['a report-only policy', { disposition: 'report' }, undefined],
+    ['an unrelated resource', { blockedURI: 'https://example.invalid/img.png' }, undefined],
+    ['a different origin', { blockedURI: 'https://another.invalid' + HERO_MODEL_URL }, undefined],
+    ['a different directive', { effectiveDirective: 'img-src' }, undefined],
+    ['a synthetic event', { isTrusted: false }, undefined],
+  ])('only a real hero fetch restriction is remembered: %s', (_, override, expected) => {
+    const { idl } = run('/', {
+      before: ({ fire }) =>
+        fire('securitypolicyviolation', {
+          disposition: 'enforce',
+          effectiveDirective: 'connect-src',
+          isTrusted: true,
+          blockedURI: 'https://example.invalid' + HERO_MODEL_URL,
+          ...override,
+        }),
+    });
+    expect(idl.heroCsp).toBe(expected);
+    expect(JSON.stringify(idl)).not.toContain('.glb');
+  });
+
   test('a page left before the experience is ready sends one load_abandon beacon (opt-out region)', () => {
     const r = run('/portfolio');
     expect(r.beacons).toBe(1);

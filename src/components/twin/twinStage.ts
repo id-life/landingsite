@@ -1,9 +1,11 @@
 'use client';
 
-import { useAtomValue } from 'jotai';
+import { atom, useAtomValue } from 'jotai';
 import { useEffect, useState } from 'react';
 import { currentPageIndexAtom } from '@/atoms/nav';
 import { globalLoadedAtom } from '@/atoms/geo';
+import { jotaiStore } from '@/atoms/store';
+import { setTwinAvatarFailed } from './twinReady';
 import { NAV_LIST } from '@/components/nav/nav';
 import { sectionStateAtom } from '@/motion/sectionController';
 
@@ -15,6 +17,18 @@ import { sectionStateAtom } from '@/motion/sectionController';
  * canvas starts in, so a remount shows what the visitor would have seen.
  */
 export const TWIN = NAV_LIST.findIndex((item) => item.id === 'twin_page');
+
+/**
+ * The Twin's renderer failed or the opening avatar failed to load. The stage then draws the avatar's picture in
+ * place of the canvas, as it does without WebGL (TwinStage in DesktopParts.tsx): an empty stage with a picker of
+ * avatars that cannot be shown read as a broken page. For the rest of the page load; a clone's model that fails
+ * leaves only that clone out.
+ */
+export const twinAvatarFailedAtom = atom(false);
+export function markTwinAvatarFailed() {
+  setTwinAvatarFailed();
+  jotaiStore.set(twinAvatarFailedAtom, true);
+}
 
 /** How long the canvas outlives the last reason to keep it, so a quick step back does not remount it. */
 export const TWIN_STAGE_RELEASE_MS = 1000;

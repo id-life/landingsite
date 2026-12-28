@@ -57,16 +57,13 @@ export default function Vision() {
             scaleWithUnit
             duration={5}
             transition={0.6}
-            // On a short window (under 480 px tall) the slogans keep their centred column but sit just above the hero
-            // tagline (which the hero draws at 84 % of the window's height, measured), instead of under START: no
-            // slogan letter under START or over the tagline, and a slogan keeps its full width (at most two lines).
-            // Tied to the 3D scene: the tagline is PhoneCenterLogo's <Center position={[0, -2.6, 0]}> (CenterLogo.tsx)
-            // under the camera at z 10, fov 40 (ExperienceCanvas.tsx). If either moves, re-measure and move this bottom.
+            // Keep the carousel above START (28 bottom + 40 button + 16 gap + 20 half a slide). Short windows
+            // already place START lower. The phone scene fits above this strip in fitPhoneHeroScale.
             // Hidden while the SUBSCRIBE sheet is open: it lies under the sheet, whose background is 20 % black over a
             // backdrop blur. Where the blur is not drawn (Playwright's Linux WebKit; any engine that skips it) the
             // slogan read sharp through the sheet, as if on top of its heading and field.
             className={clsx(
-              'fixed-logo pointer-events-none fixed inset-x-0 top-[calc(60dvh_+_7.5rem)] w-auto -translate-y-1/2 transition-opacity duration-300 shortScreen:bottom-[calc(16.2svh_+_0.25rem)] shortScreen:top-auto shortScreen:translate-y-0',
+              'fixed-logo pointer-events-none fixed inset-x-0 top-[min(60dvh_+_7.5rem,100dvh_-_6.5rem)] w-auto -translate-y-1/2 transition-opacity duration-300 shortScreen:bottom-[calc(16.2svh_+_0.25rem)] shortScreen:top-auto shortScreen:translate-y-0',
               subscribeOpen && 'invisible opacity-0',
             )}
           >

@@ -1,5 +1,5 @@
 import { fadeInAnimCompletedAtom, globalLoadedAtom, isLoadingUIAtom } from '@/atoms/geo';
-import { heroReadyAtom, serverLoaderHandedOverAtom } from '@/atoms/loading';
+import { heroReadyAtom, heroTimedOutAtom, serverLoaderHandedOverAtom } from '@/atoms/loading';
 import { landingReadiness } from '@/motion/coverHold';
 import { jotaiStore } from '@/atoms/store';
 import { ensureDesktopUIVisible, ensureMobileUIVisible } from '@/utils/ui';
@@ -14,7 +14,7 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { experienceModeAtom, markHeroSceneFailed } from '@/hooks/useExperienceMode';
+import { experienceModeAtom } from '@/hooks/useExperienceMode';
 import { EASE } from '@/motion/tokens';
 import { INTRO } from '@/components/gl/model/vision/intro';
 import { PHONE_TREE_QUERY } from '@/styles/device-classes';
@@ -83,13 +83,21 @@ export const OuterLoader = memo(function OuterLoader() {
   // waits for a drawn frame), so a wall-clock deadline there failed open after 15 s and the visitor who came to the tab
   // later found the page without his loader and intro, while the load was reported as a 15 s timeout. Now the loader
   // waits, and a tab that is shown fills, fades and plays the intro as any other visit does.
-  useEffect(() => setVisibleTimeout(() => requestFailOpen('timeout'), LOADER_TIMEOUT_MS), [requestFailOpen]);
+  useEffect(() => {
+    if (show) return setVisibleTimeout(() => requestFailOpen('timeout'), LOADER_TIMEOUT_MS);
+  }, [show, requestFailOpen]);
+  useEffect(() => () => jotaiStore.set(heroTimedOutAtom, false), []);
   const sceneDown = mode !== 'full';
   useEffect(() => {
     if (!failOpen && !sceneDown) return;
     if (sceneDown) failReasonRef.current = 'scene';
     if (showRef.current) {
-      if (failReasonRef.current === 'timeout') reportExperienceError('loader_timeout');
+      if (failReasonRef.current === 'timeout') {
+        reportExperienceError('loader_timeout');
+        // A direct landing can also time out waiting for another section after the hero has drawn.
+        // Only cover an unfinished hero. Unlike a failed file, a late one can still reach HeroReady.
+        if (!jotaiStore.get(heroReadyAtom)) jotaiStore.set(heroTimedOutAtom, true);
+      }
       reportExperienceReady({ failOpen: true, mountedAt: mountedAtRef.current });
       reportLoaderExit({ failOpen: true });
       setIsLoadingUI(true);
@@ -110,7 +118,7 @@ export const OuterLoader = memo(function OuterLoader() {
   useEffect(() => {
     const unsubscribe = useProgress.subscribe((state, previous) => {
       const failed = state.errors.slice(previous.errors.length);
-      failed.forEach(reportAssetFailed);
+      failed.forEach((url) => reportAssetFailed(url));
       // A later-section asset that fails after the loader has left must not leave the UI hidden either.
       if (failed.length && !showRef.current) requestFailOpen('asset');
     });
@@ -131,16 +139,9 @@ export const OuterLoader = memo(function OuterLoader() {
         loaderRef.current?.animateTo(Math.min(shown + LOADER_CREEP.points, LOADING_MAX), LOADER_CREEP.seconds);
       loaderRef.current?.animateTo(shown, seconds, shown < LOADING_MAX ? creep : undefined);
     };
-    heroLoadingManager.onError = (url) => {
-      reportAssetFailed(url);
-      // The hero cannot draw without its own files: the poster stands in for it.
-      markHeroSceneFailed();
-      requestFailOpen('asset');
-    };
     return () => {
       unsubscribe();
       heroLoadingManager.onProgress = () => {};
-      heroLoadingManager.onError = () => {};
     };
   }, [requestFailOpen]);
 
@@ -172,15 +173,32 @@ export const OuterLoader = memo(function OuterLoader() {
     }
   }, [heroReady, setGlobalLoaded, setIsLoadingUI, show]);
 
+  // The deck does not scroll under the loader: while it is on screen and the hero is not ready, the smoother is
+  // paused. Only then: models for later sections load after the reveal and must not freeze scrolling. The pause is
+  // given back when the hero is ready and also when the loader goes any other way: a fail-open (the hero's model
+  // failed, or the 15 s limit) takes the loader away without the hero ever being ready, and the pause used to stay,
+  // so the wheel did nothing for the rest of the visit while keys and the navigation still moved the deck.
+  const pausedScroll = useRef(false);
   useEffect(() => {
-    // Only while the loader is on screen: models for later sections load after the reveal and must
-    // not freeze scrolling.
-    if (!show) return;
     const smoother = ScrollSmoother.get();
     if (!smoother) return;
-    smoother.paused(!heroReady);
-    if (!heroReady) setIsLoadingUI(true);
+    if (show && !heroReady) {
+      smoother.paused(true);
+      pausedScroll.current = true;
+      setIsLoadingUI(true);
+      return;
+    }
+    if (show) smoother.paused(false);
+    else if (pausedScroll.current) smoother.paused(false);
+    pausedScroll.current = false;
   }, [heroReady, setIsLoadingUI, show]);
+  // And when the loader is unmounted with its deck (a canvas that could not be created turns the experience static).
+  useEffect(
+    () => () => {
+      if (pausedScroll.current) ScrollSmoother.get()?.paused(false);
+    },
+    [],
+  );
 
   if (!show) return null;
 

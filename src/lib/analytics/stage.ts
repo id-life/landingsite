@@ -12,6 +12,8 @@ export type IdlRuntime = {
   stage: LoadStage;
   /** The page hosts the 3D experience (its loader mounted). */
   experience?: boolean;
+  /** An enforced connect-src policy blocked the same-origin hero model in this document. */
+  heroCsp?: boolean;
   /** navigator.webdriver or a headless user agent: no third-party analytics at all. */
   bot?: boolean;
   /** navigator.globalPrivacyControl: treated as a refusal everywhere. */

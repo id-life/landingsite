@@ -3,6 +3,9 @@ import { atom } from 'jotai';
 /** The hero (dragon model and wordmark textures) has loaded and committed: the loader may leave. */
 export const heroReadyAtom = atom<boolean>(false);
 
+/** The loader gave up before the hero drew. Keep its still on screen while the real scene finishes loading. */
+export const heroTimedOutAtom = atom<boolean>(false);
+
 /** The client's loader is in the document: the server's copy of it (ServerLoader) may leave. */
 export const serverLoaderHandedOverAtom = atom<boolean>(false);
 

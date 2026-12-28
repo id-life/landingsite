@@ -1,6 +1,7 @@
 'use client';
 
-import { useFrame, useLoader, type ThreeElements } from '@react-three/fiber';
+import { useFrame, type ThreeElements } from '@react-three/fiber';
+import { usePhoneSvg } from '@/components/gl/heroAssets';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { SVGLoader } from 'three-stdlib';
@@ -19,7 +20,7 @@ export default function MergedSvg({
   src: string;
   /** Multiplies each fill's own opacity (0: drawn invisible, as the original's hidden lockups). */ opacity?: number;
 } & ThreeElements['object3D']) {
-  const svg = useLoader(SVGLoader, src);
+  const svg = usePhoneSvg(src);
   const layers = useMemo(() => {
     const byFill = new Map<string, { color: string; opacity: number; shapes: THREE.Shape[] }>();
     for (const path of svg.paths) {

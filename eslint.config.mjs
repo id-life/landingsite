@@ -98,7 +98,7 @@ export const GSAP_LAYOUT_TWEEN_FILES = [
   // The comparison slider (width).
   'src/components/compare/compare.tsx',
   // Connect's contact band (bottom).
-  'src/hooks/connectGL/useConnectCrossAnimations.ts',
+  'src/hooks/connectGL/connectDom.ts',
 ];
 
 const isMotionRule = (rule) => /MOT-08/.test(rule.message);

@@ -17,7 +17,7 @@ import '@/utils/gsap-plugins';
 import type { Deck } from './Home';
 import { DesktopPartsGate, desktopPartsLoaded, loadDesktopParts } from './desktop-parts';
 import { DeckSectionsGate, firstCommitCode, keepsPhoneDeck, loadFirstCommitCode, subscribeDeckCode } from './lower-sections';
-import { PHONE_TREE_QUERY } from '@/styles/device-classes';
+import { DESKTOP_TREE_QUERY, PHONE_TREE_QUERY } from '@/styles/device-classes';
 
 import type ForcedErrorGate from '@/components/common/ForcedErrorGate';
 
@@ -159,16 +159,15 @@ export default function HomeEntry() {
     <>
       {/* Server-rendered: the page's h1, and the hero itself without WebGL (ENG-02, VIS-03). With WebGL it is not drawn:
           nothing of the first screen shows before the loader (owner's answer 7A). */}
-      <HeroPoster />
+      <HeroPoster phone={deck === 'phone'} />
       {/* His loader at first paint (PERF-03), until the client's loader takes over. */}
       <ServerLoader />
-      {/* Without JavaScript nothing would ever reveal them: draw the bar, and on the home route the poster (it is that
-          route's hero; elsewhere it would sit over the route's own text, RouteNoScript), from the first paint. */}
+      {/* Without JavaScript nothing would ever reveal them: draw the bar, and on the home route the poster with its
+          dragon (it is that route's hero; elsewhere it would sit over the route's own text, RouteNoScript), from the
+          first paint. */}
       <noscript>
         <style>
-          {
-            '#hero-poster[data-hero-route]{visibility:visible;opacity:1}header[data-experience-header]{opacity:1}#server-loader{display:none}'
-          }
+          {`#hero-poster[data-hero-route]{visibility:visible;opacity:1}@media ${DESKTOP_TREE_QUERY}{#hero-poster[data-hero-route] .hero-art-desktop>span{background-image:var(--hero-art-src)}}@media ${PHONE_TREE_QUERY}{#hero-poster[data-hero-route] .hero-art-phone>span{background-image:var(--hero-art-src)}}header[data-experience-header]{opacity:1}#server-loader{display:none}`}
         </style>
       </noscript>
       {!isNull(isMobile) && (

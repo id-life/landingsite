@@ -42,8 +42,14 @@ import Loader from '@/components/twin/Loader';
 import FrameDriver from '@/components/gl/FrameDriver';
 import { useGpuTier } from '@/motion/gpuTier';
 import GLBoundary, { ModelBoundary, onCanvasCreated, ReleaseOnUnmount } from '@/components/gl/GLBoundary';
-import { TWIN, useTwinStageWanted } from './twinStage';
-import { isTwinAvatarDrawn, setTwinAvatarDrawn, TWIN_COVER_LIMIT_MS, whenTwinAvatarDrawn } from './twinReady';
+import { markTwinAvatarFailed, TWIN, useTwinStageWanted } from './twinStage';
+import {
+  isTwinAvatarDrawn,
+  isTwinAvatarFailed,
+  setTwinAvatarDrawn,
+  TWIN_COVER_LIMIT_MS,
+  whenTwinAvatarDrawn,
+} from './twinReady';
 import { registerCoverHold } from '@/motion/coverHold';
 import { DeferredSettled, useDeferredAssets, useDeferredWarm, useFirstInputAfterReveal } from '@/hooks/useDeferredAssets';
 
@@ -317,7 +323,7 @@ export default function TwinThreeWrapper() {
           paddingRight: currentModel ? '10%' : '0%',
         }}
       >
-        <GLBoundary canvas="twin">
+        <GLBoundary canvas="twin" onError={markTwinAvatarFailed}>
           {stageWanted && (
             <Canvas
               id="model-canvas"
@@ -348,7 +354,7 @@ export default function TwinThreeWrapper() {
                 <View index={1} style={{ overflow: 'hidden', width: '100%', height: '100vh' }}>
                   <PerspectiveCamera makeDefault position={[0, 0, 15]} fov={TWIN_FOV} near={0.1} far={10000} />
                   {modelType === ModelType.Skin && (
-                    <ModelBoundary suspense={false} canvas="twin" model="Model0Out">
+                    <ModelBoundary suspense={false} canvas="twin" model="Model0Out" onError={markTwinAvatarFailed}>
                       <Model0Out />
                     </ModelBoundary>
                   )}
@@ -479,7 +485,8 @@ function AvatarDrawn() {
   const advance = useThree((state) => state.advance);
   useFrame(() => {
     frames.current += 1;
-    if (frames.current !== 2) return;
+    // Not when the avatar's model failed: these frames were drawn without it (its boundary left it out).
+    if (frames.current !== 2 || isTwinAvatarFailed()) return;
     setTwinAvatarDrawn(true);
     performance.mark('twin-avatar-drawn');
   });
