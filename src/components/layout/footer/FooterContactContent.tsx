@@ -18,6 +18,11 @@ import { clsx } from 'clsx';
 import { PrivacyChoicesLink } from '@/components/consent/PrivacyChoicesLink';
 import { SUBSCRIBE_PROMISE } from '@/content/subscribe';
 
+// Two columns only in a low window (the compact height of device-classes.ts) that is at least 600 px wide.
+const LANDSCAPE_GRID =
+  '[@media(max-height:479.98px)_and_(min-width:600px)]:grid [@media(max-height:479.98px)_and_(min-width:600px)]:grid-cols-2 [@media(max-height:479.98px)_and_(min-width:600px)]:items-center [@media(max-height:479.98px)_and_(min-width:600px)]:gap-x-10';
+const LANDSCAPE_NO_RULE = '[@media(max-height:479.98px)_and_(min-width:600px)]:hidden';
+
 /**
  * No hooks (PERF-10): on the news pages it renders on the server; the form is its one client island and channel links
  * are tracked by the page's delegated LinkTracker (data-channel). placement: 'connect' in the phone Connect contact panel, 'footer' at the foot of the news pages. */
@@ -27,8 +32,9 @@ export default function FooterContactContent({
 }: {
   placement?: NewsletterPlacement;
   /**
-   * The phone Connect panel on a phone held sideways (shortScreen): the channels and address on the left, the form on
-   * the right, so all of it fits the low window. In one column the panel was 69 px taller than the room it has on an
+   * The phone Connect panel on a phone held sideways (a low window at least 600 px wide): the channels and address on
+   * the left, the form on the right, so all of it fits the low window. A low window narrower than that keeps the one
+   * column and scrolls: its two columns lay over each other (a tap on MEDIAKIT reached the email field at 480 x 320). In one column the panel was 69 px taller than the room it has on an
    * 844 x 390 screen, and the email field and Submit were cut at its lower edge.
    */
   landscapeColumns?: boolean;
@@ -55,13 +61,7 @@ export default function FooterContactContent({
 
   return (
     // A named region (the phone panel is portalled outside <main>): axe region rule. Not "Connect": the section already has that name.
-    <section
-      aria-label="Contact and subscribe"
-      className={clsx(
-        'text-black',
-        landscapeColumns && 'shortScreen:grid shortScreen:grid-cols-2 shortScreen:items-center shortScreen:gap-x-10',
-      )}
-    >
+    <section aria-label="Contact and subscribe" className={clsx('text-black', landscapeColumns && LANDSCAPE_GRID)}>
       <div>
         <div className="flex items-baseline justify-between gap-4">
           <h3 className="font-display text-2xl/[1.875rem] font-bold uppercase">CONNECT</h3>
@@ -104,7 +104,7 @@ export default function FooterContactContent({
           </a>
         </address>
       </div>
-      <div className={clsx('my-4 h-px w-full bg-black/20', landscapeColumns && 'shortScreen:hidden')} />
+      <div className={clsx('my-4 h-px w-full bg-black/20', landscapeColumns && LANDSCAPE_NO_RULE)} />
       <div>
         <FooterContactForm placement={placement} />
         <div className="mt-3 flex gap-1.5 font-text text-xs/5 font-semibold text-ink-muted">
