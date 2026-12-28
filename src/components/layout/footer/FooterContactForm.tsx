@@ -61,10 +61,12 @@ export default function FooterContactForm({ placement }: { placement: Newsletter
       <label htmlFor={`${fieldId}-email`} className="sr-only">
         Email
       </label>
-      <div className={clsx('flex-center h-11 w-full border-2 px-3', errors.EMAIL ? 'border-accent' : 'border-black')}>
+      {/* min-w-0 (here and on the input): the field gives way to Submit in a narrow column. A text input's own minimum
+          width kept it from shrinking, and Submit was pushed out of the landscape panel's right column at 600 px. */}
+      <div className={clsx('flex-center h-11 w-full min-w-0 border-2 px-3', errors.EMAIL ? 'border-accent' : 'border-black')}>
         <input
           id={`${fieldId}-email`}
-          className="w-full bg-transparent font-text text-xs/5 font-semibold placeholder:text-tone-600 coarse:text-[16px]"
+          className="w-full min-w-0 bg-transparent font-text text-xs/5 font-semibold placeholder:text-tone-600 coarse:text-[16px]"
           placeholder="Please enter email"
           type="email"
           inputMode="email"
@@ -80,7 +82,7 @@ export default function FooterContactForm({ placement }: { placement: Newsletter
           }}
         />
       </div>
-      <div className="footer-submit-clip relative h-11 w-[5.625rem] bg-accent text-white">
+      <div className="footer-submit-clip relative h-11 w-[5.625rem] shrink-0 bg-accent text-white">
         {isSubmitting ? (
           <div className="absolute left-0 top-0 z-[20] flex h-full w-full items-center justify-center">
             <LoadingSVG className="w-6 animate-spin stroke-white stroke-[3]" />

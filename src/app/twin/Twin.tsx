@@ -243,6 +243,8 @@ function PhoneTwin({ avatar }: { avatar: TwinAvatar }) {
       <div className="twin-title-wrapper relative h-[31.25rem]">
         <YTBDemo deck="phone" />
         <h2 className="twin-title absolute left-5 top-20 w-screen">
+          {/* VISUALIZATION on one line: the original broke it after the T (VISUALIZAT / ION). The two black lines are his
+              letters at 93 %, which is what the word needs to fit the 335 px block; the red lines are untouched. */}
           {/* His lettering at its size; only in windows narrower than 355 px (his 20 px offset plus its 335 px), where his
               headline is cut at the right edge, no wider than the window less both 20 px margins. From 355 px up it is his
               to the pixel. */}

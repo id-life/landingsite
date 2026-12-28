@@ -4,6 +4,7 @@ import { Center, useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import { useAvatarLoop } from './useAvatarLoop';
+import { useSteadyCentre } from './useSteadyCentre';
 import * as THREE from 'three';
 import MODELS from '@/components/gl/models-manifest.json';
 
@@ -48,8 +49,11 @@ export default function Model0Out() {
     setResetAnimation((state) => state + 1);
   });
 
+  // The avatar stays where it was first centred, whatever is loaded beside it later (useSteadyCentre).
+  const onCentered = useSteadyCentre(scene);
+
   return (
-    <Center scale={5.5}>
+    <Center scale={5.5} onCentered={onCentered}>
       <primitive visible={true} object={scene} />
     </Center>
   );

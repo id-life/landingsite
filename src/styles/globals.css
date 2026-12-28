@@ -663,3 +663,25 @@ html[data-webgl='0'] header[data-experience-header] {
     }
   }
 }
+
+/*
+ * The contact pill stays in the middle wherever it fits above the section arrows. In both short layouts (a window up
+ * to 760 px tall, Portfolio.tsx, and the very wide one above) the column leaves the arrows' place free at its foot
+ * (their top is 5.25 units above the window's bottom, plus 0.75 clear), so the pill sits over them, centred, and is
+ * moved to their right only where the column no longer fits: header 5.53 + column 41.5 + 6 units, a window less than
+ * 52.8 units tall (1280 x 563). Before, every short window had the pill 140 px right of the middle, also where it
+ * was clear of the arrows, which read as a pill that was simply off centre.
+ */
+@media screen(notMobile) {
+  @media (min-height: calc(52.8 * 0.8333vw)) {
+    .portfolio-wide > .page2-contact {
+      left: 0;
+    }
+    /* The arrows' place, only where the column fits above it: in a lower window it would push the heading up. */
+    @media (max-height: 760px), (max-height: calc(54.84 * 0.8333vw)) {
+      .portfolio-wide {
+        padding-bottom: calc(var(--u) * 6);
+      }
+    }
+  }
+}

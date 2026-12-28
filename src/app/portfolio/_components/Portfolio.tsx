@@ -186,8 +186,9 @@ function DesktopPortfolio() {
             <div className="grid grid-cols-8 justify-items-center gap-y-8">{portfolioItems.secondRow}</div>
           </div>
         </div>
-        {/* On short windows the column reaches the bottom of the window, where the section arrows sit at its centre:
-            there the contact pill moves to the right of them instead of under them. */}
+        {/* On short windows the column leaves the section arrows' place free at its foot and the contact pill stays in
+            the middle, above them; only where the column no longer fits does the pill move to their right (globals.css,
+            "The contact pill stays in the middle"). */}
         <div className="page2-contact [@media(max-height:760px)]:relative [@media(max-height:760px)]:left-[140px]">
           <Contact />
         </div>
