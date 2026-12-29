@@ -117,6 +117,15 @@
       "fingerprint": "7ad75ca809750859",
       "ruling": "the owner's ruling of 2026-11-18 (answer 12j): delete the text that says which stage the fund invests in",
       "rulingAt": "2026-11-18"
+    },
+    "content/grants.ts[h2l]": {
+      "fingerprint": "4067fa4bc72c4d52",
+      "ruling": "the owner's ruling of 2026-12-28 (relayed in the team's note of that day): the new sponsorship of H2L goes on the site; described, as the site's maintainer decided on 2026-12-29, in the organisation's own words (https://h2l.ngo/)",
+      "rulingAt": "2026-12-28",
+      "source": {
+        "ref": "https://h2l.ngo/",
+        "note": "the organisation's own description of itself and of its first conference, read on 2026-12-29; that the fund sponsored it is the team's note of 2026-12-28. Not in the owner's site as proven: the record was added after that proof"
+      }
     }
   }
 }

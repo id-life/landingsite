@@ -15,8 +15,9 @@ describe("the phone deck's Spectrum pages", () => {
     expect(spectrumPhonePages(SPECTRUM_GRANTS.length).map(named)).toEqual([
       'translation-publishing',
       'evangelism + digital-twin',
-      'logos 0-10',
-      'logos 10-20',
+      'logos 0-7',
+      'logos 7-14',
+      'logos 14-21',
       'papers-reviews',
     ]);
   });
@@ -27,6 +28,16 @@ describe("the phone deck's Spectrum pages", () => {
       ({ group }) => group.id !== 'proudly-supporting',
     );
     expect([...groups].sort()).toEqual(withLinks.map(({ index }) => index));
+  });
+
+  test('twenty institutions are two pages of ten, and no page is left with a single logo', () => {
+    const sizes = (count) =>
+      spectrumPhonePages(count)
+        .filter((page) => page.kind === 'sponsors')
+        .map((page) => page.to - page.from);
+    expect(sizes(20)).toEqual([10, 10]);
+    expect(sizes(21)).toEqual([7, 7, 7]);
+    expect(sizes(11)).toEqual([6, 5]);
   });
 
   test.each([0, 1, 9, 10, 11, 20, 23])('show each of %i institutions once, at most ten to a page', (count) => {

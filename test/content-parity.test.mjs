@@ -18,7 +18,7 @@ vi.mock('@/components/svg', () => {
 const PENDING_OWNER_RULING = {
   // The Chinese profile's portfolio table lists 15 companies; the portfolio has 16.
   portfolioMissingFromProfileTable: ['EONARK'],
-  // Spectrum's "Proudly Supporting" list (20) and the profile's sponsorship list (21, llms.txt and the article).
+  // Spectrum's "Proudly Supporting" list (21) and the profile's sponsorship list (22, llms.txt and the article).
   sponsorsOnlyOnSpectrum: ['BioHackerDAO'],
   sponsorsOnlyInProfile: ['American Alzheimer Association', 'China Alzheimer Association'],
 };

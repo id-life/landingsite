@@ -16,9 +16,13 @@ const PAPERS_PAGE = [PAPERS_GROUP];
 const SPONSORS_PER_PAGE = 10;
 
 export function spectrumPhonePages(sponsorCount: number): SpectrumPhonePage[] {
+  // The institutions are shared out evenly over as few pages as hold them, at most ten to a page: twenty are two
+  // pages of ten, twenty-one three pages of seven (ten, ten and a page with one logo alone read as a mistake).
   const sponsorPages: SpectrumPhonePage[] = [];
-  for (let from = 0; from < sponsorCount; from += SPONSORS_PER_PAGE) {
-    sponsorPages.push({ kind: 'sponsors', from, to: Math.min(from + SPONSORS_PER_PAGE, sponsorCount) });
+  const pageCount = Math.ceil(sponsorCount / SPONSORS_PER_PAGE);
+  for (let page = 0; page < pageCount; page += 1) {
+    const from = Math.round((page * sponsorCount) / pageCount);
+    sponsorPages.push({ kind: 'sponsors', from, to: Math.round(((page + 1) * sponsorCount) / pageCount) });
   }
   return [
     ...INITIATIVE_PAGES.map((items): SpectrumPhonePage => ({ kind: 'groups', items })),

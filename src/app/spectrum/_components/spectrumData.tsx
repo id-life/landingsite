@@ -115,6 +115,9 @@ const SPONSOR_VIEW: Record<string, Required<Pick<SpectrumLinkData, 'icon' | 'siz
     mobileSize: 'h-8',
   },
   'timepie-longevity-forum': { icon: '/imgs/investments/sponsors/time-pie.webp', size: 'h-15', mobileSize: 'h-10.5' },
+  // White, as every logo on this wall: the organisation's own mark (https://h2l.ngo/img/logo.png) with its shape kept
+  // and its blue gloss filled white.
+  h2l: { icon: '/imgs/investments/sponsors/h2l.webp', size: 'h-15', mobileSize: 'h-10.5' },
 };
 
 const lab = (slug: string): SpectrumLinkData => {
