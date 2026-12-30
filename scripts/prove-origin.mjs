@@ -119,6 +119,23 @@ const RULINGS = {
     ruling: "the owner's ruling of 2026-11-18 (answer 12j): delete the text that says which stage the fund invests in",
     rulingAt: '2026-11-18',
     sets: { 'items[0].en': 'Partnering with startups under $100m valuations.', 'items[0].zh': '与估值1亿美元以下的企业合作' },
+  }, // A sponsorship made after the baseline: the record is new, so none of its words are in the origin.
+  'content/grants.ts[h2l]': {
+    ruling:
+      "the owner's ruling of 2026-12-28 (relayed in the team's note of that day): the new sponsorship of H2L goes on the site; described, as the site's maintainer decided on 2026-12-29, in the organisation's own words (https://h2l.ngo/)",
+    rulingAt: '2026-12-28',
+    // Where its words come from: stamped as the approval's source in place of the origin, which never held them.
+    source: {
+      ref: 'https://h2l.ngo/',
+      note: "the organisation's own description of itself and of its first conference, read on 2026-12-29; that the fund sponsored it is the team's note of 2026-12-28. Not in the owner's site as proven: the record was added after that proof",
+    },
+    sets: {
+      name: 'H2L',
+      'description.en':
+        'International Organization for Health, Happiness and Longevity, a Singapore organization working to extend the human healthspan by 10 years within three decades; Immortal Dragons supported its inaugural conference, held at the National University of Singapore in December 2026.',
+      'description.zh':
+        '国际健康、幸福与长寿组织，在新加坡注册，致力于在未来三十年内推动人类健康寿命延长10年；不朽真龙支持了其2026年12月在新加坡国立大学举办的首届大会。',
+    },
   },
 };
 
@@ -138,7 +155,12 @@ for (const [name, , data] of CONTENT_ENTRIES) {
     const setByRuling = (d) => ruling && ruling.sets[d.field] === d.text;
     if (texts.length > 0 && differing.length === 0) records[key] = fingerprint(record);
     else if (texts.length > 0 && differing.every(setByRuling))
-      rulings[key] = { fingerprint: fingerprint(record), ruling: ruling.ruling, rulingAt: ruling.rulingAt };
+      rulings[key] = {
+        fingerprint: fingerprint(record),
+        ruling: ruling.ruling,
+        rulingAt: ruling.rulingAt,
+        ...(ruling.source && { source: ruling.source }),
+      };
     else unproven.push({ key, differing: texts.length ? differing : [{ field: '-', text: '(no drawn text)' }] });
   });
 }

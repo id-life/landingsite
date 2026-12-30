@@ -249,10 +249,26 @@ export const GRANTS: Grant[] = byOrigin('content/grants.ts', [
     onSpectrum: false,
     approval: live(),
   },
+  {
+    // Added 2026-12-29: a new sponsorship (the team's note of 2026-12-28, on Boyang's word). The description says of
+    // the organisation only what its own site says (https://h2l.ngo/: its goal, its registration, its first conference).
+    slug: 'h2l',
+    name: 'H2L',
+    description: {
+      en: 'International Organization for Health, Happiness and Longevity, a Singapore organization working to extend the human healthspan by 10 years within three decades; Immortal Dragons supported its inaugural conference, held at the National University of Singapore in December 2026.',
+      zh: '国际健康、幸福与长寿组织，在新加坡注册，致力于在未来三十年内推动人类健康寿命延长10年；不朽真龙支持了其2026年12月在新加坡国立大学举办的首届大会。',
+    },
+    url: 'https://h2l.ngo/',
+    inProfile: true,
+    onSpectrum: true,
+    // Not live at the baseline: its words are approved by the ruling recorded for it in scripts/prove-origin.mjs
+    // and origin-proof.json (CON-10: no approval is written by hand here).
+    approval: { status: 'legacy', liveAt: 'www.id.life from 2026-12-29 (a new sponsorship)' },
+  },
 ]);
 
-/** The profile's list (llms.txt, the article): 21 entries at the baseline. */
+/** The profile's list (llms.txt, the article): 21 entries at the baseline, 22 with H2L (2026-12-29). */
 export const PROFILE_GRANTS = GRANTS.filter((grant) => grant.inProfile);
 
-/** Spectrum's "Proudly Supporting" list: 20 entries at the baseline. */
+/** Spectrum's "Proudly Supporting" list: 20 entries at the baseline, 21 with H2L (2026-12-29). */
 export const SPECTRUM_GRANTS = GRANTS.filter((grant) => grant.onSpectrum);

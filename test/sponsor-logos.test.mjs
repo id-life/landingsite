@@ -1,5 +1,5 @@
 // PERF: Spectrum's institution logos are lossless WebP made from their PNG sources (scripts/build-sponsor-logos.mjs),
-// never the PNGs (547 kB for nineteen). Each WebP has its PNG's own pixel size and draws exactly its pixels: the logos
+// never the PNGs (547 kB for the first nineteen). Each WebP has its PNG's own pixel size and draws exactly its pixels: the logos
 // are drawn in the layout unit, so on a wide retina screen a smaller file would be resampled up and look softer.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +22,7 @@ async function drawn(path) {
 
 describe('Spectrum institution logos', () => {
   test('every logo is named', () => {
-    expect(logos.length).toBe(20);
+    expect(logos.length).toBe(21);
   });
 
   test.each(logos)('%s is a WebP file that exists', (path) => {

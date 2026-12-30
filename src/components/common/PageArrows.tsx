@@ -1,18 +1,10 @@
 import ArrowDownSVG from '@/../public/svgs/arrow.svg?component';
-import {
-  currentPageAtom,
-  currentPageIndexAtom,
-  innerPageIndexAtom,
-  innerPageNavigateToAtom,
-  innerPageTotalAtom,
-  navigateToAtom,
-} from '@/atoms';
+import { currentPageAtom, currentPageIndexAtom, navigateToAtom } from '@/atoms';
 import { useThrottle } from '@/hooks/useThrottle';
 import { cn } from '@/utils';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { useCallback, useEffect, useMemo } from 'react';
-import { hasBlackArrow, hasInnerPage, NAV_LIST } from '../nav/nav';
-import { useConnectShowEvent } from '@/hooks/connectGL/useConnectShowEvent';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { useMemo } from 'react';
+import { hasBlackArrow, NAV_LIST } from '../nav/nav';
 import { sectionName } from './SectionPager';
 
 interface PageArrowsProps {
@@ -21,25 +13,10 @@ interface PageArrowsProps {
 
 export default function PageArrows({ className }: PageArrowsProps) {
   const currentPage = useAtomValue(currentPageAtom);
-  const innerPageIndex = useAtomValue(innerPageIndexAtom);
-  const [innerPageTotal, setInnerPageTotal] = useAtom(innerPageTotalAtom);
-
-  const getTotal = useCallback(() => {
-    if (!hasInnerPage(currentPage.id)) return 0;
-    // PC版这些页面没有内页切换，返回0让箭头直接导航到下一页
-    if (currentPage.id === 'insights_page' || currentPage.id === 'portfolio_page' || currentPage.id === 'spectrum_page') {
-      return 0;
-    }
-    return 0; // 目前所有页面都不使用内页切换
-  }, [currentPage]);
-
-  // 更新 innerPageTotal
-  useEffect(() => {
-    const total = getTotal();
-    if (innerPageTotal !== total) {
-      setInnerPageTotal(total);
-    }
-  }, [getTotal, setInnerPageTotal, innerPageTotal]);
+  // The laptop deck has no inner pages: an arrow always goes to the neighbouring section. It neither reads nor writes
+  // the inner-page atoms, which belong to the phone deck's paged sections (SectionPager, Portfolio, Spectrum). It used
+  // to set their count to 0 whenever it was not 0; a tablet turned to landscape and back then came back to a paged
+  // section whose pages the phone's arrows no longer knew, and the first tap left the section.
 
   const isConnectPage = useMemo(() => {
     // Connect页面不展示向下箭头
@@ -60,11 +37,6 @@ function ArrowItem({ isUp, onClick }: { isUp?: boolean; onClick?: () => void }) 
   const currentPage = useAtomValue(currentPageAtom);
   const currentPageIndex = useAtomValue(currentPageIndexAtom);
   const setNavigateTo = useSetAtom(navigateToAtom);
-  const innerPageIndex = useAtomValue(innerPageIndexAtom);
-  const innerPageTotal = useAtomValue(innerPageTotalAtom);
-  const setInnerPageNavigateTo = useSetAtom(innerPageNavigateToAtom);
-  const { sendValueShowEvent } = useConnectShowEvent();
-
   const throttleTime = useMemo(() => {
     if (currentPage.id === 'connect_page') return 2000;
     return 500;
@@ -72,21 +44,6 @@ function ArrowItem({ isUp, onClick }: { isUp?: boolean; onClick?: () => void }) 
 
   const handleClick = useThrottle(() => {
     onClick?.();
-    if (hasInnerPage(currentPage.id) && innerPageTotal > 0) {
-      // 有小进度条
-      if (innerPageIndex === 0 && isUp) {
-        // 小进度开头 往上翻
-        setNavigateTo(NAV_LIST[currentPageIndex - 1]);
-        return;
-      } else if (innerPageIndex === innerPageTotal - 1 && !isUp) {
-        // 最后一个小进度 往下翻
-        setNavigateTo(NAV_LIST[currentPageIndex + 1]);
-        return;
-      }
-      setInnerPageNavigateTo(innerPageIndex + (isUp ? -1 : 1));
-      sendValueShowEvent(innerPageIndex + (isUp ? -1 : 1), 'click');
-      return;
-    }
     setNavigateTo(NAV_LIST[currentPageIndex + (isUp ? -1 : 1)]);
   }, throttleTime);
 

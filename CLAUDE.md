@@ -190,7 +190,10 @@ data-pointer>`); `useIsMobile()` is a wrapper. Never write `max-width: 768px` ag
   reports while it bounces there). Steps are at least 1 s apart, as the original's arrows were: a second tap on the same
   arrow, or a swipe either way, within that second waits and is taken when it has passed, so it never cuts the step
   before it (the tap of another arrow is ignored: `src/motion/phoneStep.ts`). The waiting step is dropped by whatever is
-  asked for after it (`goToSection`, a link, Back): what the visitor did last wins. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
+  asked for after it (`goToSection`, a link, Back): what the visitor did last wins. A paged section's inner pages (`innerPageIndexAtom`,
+  `innerPageTotalAtom`) belong to the phone deck: the section's own component sets them, the driver resets them only when
+  the section changes (not when the deck is put back on the same section after a turn), and the laptop deck's arrows
+  never touch them. A menu tap drops the items out first and closes the sheet 600 ms later, as the section changes.
   A section's entrance is given to itself: what a change animates begins with the first frame drawn after it
   (`src/motion/stall.ts`: the change is one long task on a phone, and GSAP had every entrance part of the way in by the
   next frame; a frame that comes on time moves nothing), and what can wait is done once it has played

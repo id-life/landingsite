@@ -139,7 +139,32 @@ const ADDITIONS = [
       "Public Longevity Group's address on Spectrum (the one the Presence map has used for this sponsor since 2025-08), approved by the owner on 2026-12-07",
     runs: ['sr-only link: https://publiclongevitygroup.framer.website/'],
   },
+  {
+    reason:
+      "H2L, a sponsorship made after his site was read (the team's note of 2026-12-28, on his word): its name, its address and its description in the summaries that list the sponsored bodies (src/content/grants.ts)",
+    runs: [
+      'sr-only: H2L',
+      'sr-only link: https://h2l.ngo/',
+      'sr-only: : International Organization for Health, Happiness and Longevity, a Singapore organization working to extend the human healthspan by 10 years within three decades; Immortal Dragons supported its inaugural conference, held at the National University of Singapore in December 2026.',
+      'sr-only: 国际健康、幸福与长寿组织，在新加坡注册，致力于在未来三十年内推动人类健康寿命延长10年；不朽真龙支持了其2026年12月在新加坡国立大学举办的首届大会。',
+    ],
+  },
 ];
+
+/**
+ * The feed in a hidden layer: on /insights the summary lists the newest News & Talks items of the CMS (at most twenty,
+ * each a title and its "source · date": InsightsSummary.tsx), between the section's heading and the next one. They are
+ * the feed's items on the day a page is built, not words of the site: his recorded copy holds those of the day it was
+ * read, and a build made later holds newer ones. Each side's items are left out of the comparison, and the build's are
+ * held to the feed's shape instead.
+ */
+const FEEDS = { '/insights': { from: 'sr-only: News & Talks', to: 'sr-only: Podcast', most: 40 } };
+export function splitFeed(route, runs) {
+  const feed = FEEDS[route];
+  const [start, end] = feed ? [runs.indexOf(feed.from), runs.indexOf(feed.to)] : [-1, -1];
+  if (start < 0 || end < start) return { held: runs, items: [] };
+  return { held: [...runs.slice(0, start + 1), ...runs.slice(end)], items: runs.slice(start + 1, end) };
+}
 
 // The disease tables the page draws (CON-14), in the server HTML inside the content wrapper that starts at opacity 0
 // for its entrance (shown by JavaScript, or by the noscript rule): drawn text, not hidden text.
@@ -161,9 +186,9 @@ const matches = (patterns, text) => patterns.some((p) => p.test(text));
 
 /** The held comparison for one route's built HTML: his hidden texts missing, and hidden texts nobody named. */
 export function holdHiddenLayer(route, html) {
-  const mine = hiddenLayer(html.replace(ROUTE_NOSCRIPT, ''));
+  const { held: mine, items: feedItems } = splitFeed(route, hiddenLayer(html.replace(ROUTE_NOSCRIPT, '')));
   const mineText = ` ${mine.map(runText).join(' ')} `;
-  const hisRuns = his.routes[route] ?? [];
+  const { held: hisRuns } = splitFeed(route, his.routes[route] ?? []);
   const hisText = ` ${hisRuns.map(runText).join(' ')} `;
   const outPatterns = ANSWERS.flatMap((a) => a.out);
   const inPatterns = ANSWERS.flatMap((a) => a.in);
@@ -196,7 +221,10 @@ export function holdHiddenLayer(route, html) {
     }
     return true;
   });
-  return { missing, unnamed };
+  // A feed item is hidden text of the summary and nothing else: no link, no label, and no more of them than the list holds.
+  const strayFeed = feedItems.filter((run) => !run.startsWith('sr-only: '));
+  if (feedItems.length > (FEEDS[route]?.most ?? 0)) strayFeed.push(`${feedItems.length} feed runs`);
+  return { missing, unnamed: [...unnamed, ...strayFeed] };
 }
 
 /**
@@ -233,6 +261,21 @@ describe('the hold itself', () => {
       'noscript: A noscript line outside the block',
       'sr-only: A stray hidden line',
     ]);
+  });
+  test('holds the feed on /insights to its shape, not to the items of the day it was read', () => {
+    const page = (items) =>
+      `<body><section class="sr-only"><h2>News &amp; Talks</h2><ul>${items}</ul><h2>Podcast</h2></section></body>`;
+    const item = (title) => `<li><h3>${title}</h3><p>A source · 2026-12-17</p></li>`;
+    const { held, items } = splitFeed('/insights', hiddenLayer(page(item('A title of today'))));
+    expect(items).toEqual(['sr-only: A title of today', 'sr-only: A source · 2026-12-17']);
+    expect(held).toEqual(['sr-only: News & Talks', 'sr-only: Podcast']);
+    expect(holdHiddenLayer('/insights', page(item('A title of today'))).unnamed).toEqual([]);
+    // Outside the feed, and on any other route, new hidden text is still caught.
+    expect(holdHiddenLayer('/insights', `${page('')}<div class="sr-only">A stray hidden line</div>`).unnamed).toEqual([
+      'sr-only: A stray hidden line',
+    ]);
+    expect(holdHiddenLayer('/news', page(item('A title of today'))).unnamed).toContain('sr-only: A title of today');
+    expect(splitFeed('/insights', his.routes['/insights']).items.length).toBeGreaterThan(0);
   });
 });
 

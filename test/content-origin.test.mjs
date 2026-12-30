@@ -70,6 +70,20 @@ describe('approval by origin', () => {
     expect(fingerprint({ ...a, child: { x: 1, approval: legacy() } })).toBe(fingerprint(a));
   });
 
+  test('a record added after the proof names its own source, never the origin', () => {
+    const stamped = [];
+    for (const [name, , data] of CONTENT_ENTRIES)
+      eachRecord(name, data, (key, rec) => {
+        if (key === 'content/grants.ts[h2l]') stamped.push(rec.approval);
+      });
+    expect(stamped).toHaveLength(1);
+    const [approval] = stamped;
+    expect(approval).toMatchObject({ status: 'approved', approvedAt: '2026-12-28' });
+    expect(approval.sources).toEqual([proof.rulings['content/grants.ts[h2l]'].source]);
+    expect(approval.sources[0].ref).toBe('https://h2l.ngo/');
+    expect(JSON.stringify(approval)).not.toContain(proof.provedAt);
+  });
+
   test('no file in src/content writes an approval by hand', () => {
     const dir = 'src/content';
     for (const name of readdirSync(dir).filter((n) => n.endsWith('.ts') && n !== 'origin.ts' && n !== 'schema.ts')) {

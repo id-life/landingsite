@@ -26,14 +26,18 @@ function show(item: NavItem) {
   noteSectionShown();
   // The section being left keeps showing its own inner page during its exit (MOT-05, src/motion/phoneHandover.ts).
   noteLeftInnerPage(jotaiStore.get(innerPageIndexAtom));
+  // Shown again while it is the current section (the deck put back on its section after a resize: a tablet turned to
+  // landscape and back): its inner pages are as its own component set them when it mounted. Resetting them here left
+  // the arrows believing the section had no pages, and the first tap left the section from its fifth page.
+  const again = jotaiStore.get(mobileCurrentPageAtom).id === item.id;
   jotaiStore.set(mobileCurrentPageAtom, item);
-  jotaiStore.set(innerPageIndexAtom, 0); // 切换页面时重置内页索引
+  if (!again) jotaiStore.set(innerPageIndexAtom, 0); // 切换页面时重置内页索引
   if (item.id !== NAV.connect_page.id) {
     // Connect is the one section that scrolls: leaving it returns the page to the top. Only when the page is not
     // there already: the tween read the page's scroll position on every frame of its 0.5 s, on every section change,
     // and each reading laid the page out in the middle of the entrance being played.
     if (window.scrollY !== 0) gsap.to(window, { scrollTo: 0, ...PHONE.connectLeave });
-    jotaiStore.set(innerPageTotalAtom, 0);
+    if (!again) jotaiStore.set(innerPageTotalAtom, 0);
   }
 }
 

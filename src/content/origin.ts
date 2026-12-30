@@ -70,7 +70,10 @@ export function eachRecord(name: string, value: unknown, visit: (key: string, re
 
 const proven: Record<string, string> = proof.records;
 // Records whose words the owner set himself by a ruling: the ruling is named, with its date, never a bare flag.
-const ruled: Record<string, { fingerprint: string; ruling: string; rulingAt: string }> = proof.rulings;
+// A ruling about a record made after the proof (a new sponsorship) names its own source: nothing of such a record was
+// in the origin on the day of the proof, and its approval must not say it was proven against it.
+const ruled: Record<string, { fingerprint: string; ruling: string; rulingAt: string; source?: { ref: string; note: string } }> =
+  proof.rulings;
 
 /** Stamps the records in `value` that the origin proof covers, unchanged since it, as approved by origin. */
 export function byOrigin<T>(name: string, value: T): T {
@@ -88,12 +91,12 @@ export function byOrigin<T>(name: string, value: T): T {
         sources: [{ ref: proof.origin, note: `the record's drawn text, word for word (scripts/prove-origin.mjs)` }],
       };
     } else if (ruled[key]?.fingerprint === print) {
-      const { ruling, rulingAt } = ruled[key];
+      const { ruling, rulingAt, source } = ruled[key];
       record.approval = {
         status: 'approved',
         approvedBy: `by ${ruling}`,
         approvedAt: rulingAt,
-        sources: [{ ref: ruling, note: `his words elsewhere, proven against ${proof.origin} on ${proof.provedAt}` }],
+        sources: [source ?? { ref: ruling, note: `his words elsewhere, proven against ${proof.origin} on ${proof.provedAt}` }],
       };
     }
   });
